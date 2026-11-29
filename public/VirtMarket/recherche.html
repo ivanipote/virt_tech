@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Recherche — VirtMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/recherche.css">
+</head>
+<body>
+
+<div class="sr-layout">
+
+    <!-- ═══════════ HEADER FIXE ═══════════ -->
+    <div class="sr-header">
+        <button class="sr-back" onclick="retour()" aria-label="Retour">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+
+        <div class="sr-search" id="srSearchBox">
+            <i class="fas fa-search sr-search-ico" id="srSearchIco"></i>
+            <div class="sr-tag-vert" id="srTagVert" style="display:none;">
+                <i class="fas fa-tag" id="srTagIco"></i>
+                <span id="srTagNom"></span>
+                <button onclick="retirerTagVert()" aria-label="Retirer la catégorie">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <input type="text" id="srInput" placeholder="Rechercher un produit..."
+                   autocomplete="off"
+                   onkeydown="if(event.key==='Enter') lancerRecherche()">
+            <button class="sr-search-clear" id="srClear" onclick="clearSearch()" aria-label="Effacer">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <button class="sr-go-btn" onclick="lancerRecherche()">
+            <i class="fas fa-search"></i> <span>Rechercher</span>
+        </button>
+
+        <button class="sr-filter-btn" id="srFilterBtn" onclick="toggleFilterMenu(event)">
+            <i class="fas fa-sliders-h"></i>
+            <span class="sr-badge" id="srBadge">0</span>
+        </button>
+
+        <!-- Menu flottant -->
+        <div class="sr-filter-menu" id="srFilterMenu">
+            <div class="sr-filter-head">
+                <div class="sr-filter-head-titre">
+                    <i class="fas fa-filter"></i> Filtrer par catégorie
+                </div>
+                <button class="sr-filter-reset" onclick="resetFiltre()">Réinitialiser</button>
+            </div>
+
+            <div class="sr-filter-list" id="srFilterList">
+                <div class="sr-hist-empty">Chargement…</div>
+            </div>
+
+            <!-- Historique -->
+            <div class="sr-hist" id="srHistZone" style="display:none;">
+                <div class="sr-hist-head">
+                    <div class="sr-hist-titre"><i class="fas fa-history"></i> Recherches récentes</div>
+                    <button class="sr-hist-clear" onclick="viderHistorique()">Effacer</button>
+                </div>
+                <div class="sr-hist-list" id="srHistList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ RÉSULTATS ═══════════ -->
+    <div class="sr-body" id="srBody">
+        <div class="sr-info" id="srInfoZone" style="display:none;">
+            <div class="sr-info-txt" id="srInfo"></div>
+            <div class="sr-chips" id="srChipZone"></div>
+        </div>
+
+        <div class="sr-grid" id="srGrid" style="display:none;"></div>
+
+        <!-- ⭐ Bannière pub (après les résultats) -->
+        <div id="srBanniereZone"></div>
+
+        <!-- ⭐ Top produits par catégorie -->
+        <div id="srSuggestionsZone"></div>
+
+        <!-- ⭐ Remerciement -->
+        <div class="sr-merci" id="srMerci" style="display:none;">
+            <div class="sr-merci-ico"><i class="fas fa-heart"></i></div>
+            <div class="sr-merci-titre">Merci d'utiliser VirtMark</div>
+            <div class="sr-merci-txt">Fait avec ❤️ pour les commerçants ivoiriens</div>
+            <div class="sr-merci-actions">
+                <a class="sr-merci-btn" href="/market">
+                    <i class="fas fa-store"></i> Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/shared.js"></script>
+<script src="/js/recherche.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Démo - Détail produit</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+    :root {
+        --blue: #156FE6;
+        --blue-dark: #0F1B4D;
+        --blue-light: #eaf1ff;
+        --green: #22c55e;
+        --red: #dc3545;
+        --yellow: #f59e0b;
+        --ink: #1a1a2e;
+        --muted: #6b7280;
+        --muted-light: #9ca3af;
+        --border: #e6e8ef;
+        --bg: #f5f6f9;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        padding-bottom: 100px;
+        overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* HEADER                                                        */
+    /* ═══════════════════════════════════════════════════════════ */
+    .dt-header {
+        background: white;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .dt-back {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f0f7ff;
+        border: none;
+        color: var(--blue);
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+    }
+
+    .dt-back:hover { background: #e0efff; }
+    .dt-back:active { transform: scale(0.92); }
+
+    .dt-header-title {
+        flex: 1;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dt-header-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .dt-header-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f0f7ff;
+        border: none;
+        color: var(--blue);
+        cursor: pointer;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .dt-header-btn:hover { background: #e0efff; }
+    .dt-header-btn.active { background: #fcebea; color: var(--red); }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* MAIN                                                          */
+    /* ═══════════════════════════════════════════════════════════ */
+    .dt-main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 12px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* GALERIE                                                       */
+    /* ═══════════════════════════════════════════════════════════ */
+    .dt-gallery {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        position: relative;
+    }
+
+    .dt-gallery-main {
+        aspect-ratio: 1 / 1;
+        background: #f0f7ff;
+        position: relative;
+        cursor: zoom-in;
+        overflow: hidden;
+    }
+
+    .dt-gallery-main img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s;
+    }
+
+    .dt-gallery-main:hover img { transform: scale(1.03); }
+
+    .dt-gallery-zoom {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        background: rgba(15, 27, 77, 0.8);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        backdrop-filter: blur(6px);
+    }
+
+    .dt-gallery-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: var(--red);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+    }
+
+    .dt-gallery-thumbs {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        padding: 8px;
+        background: #fafbfc;
+    }
+
+    .dt-thumb {
+        aspect-ratio: 1 / 1;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid var(--border);
+        background: #f0f7ff;
+        transition: all 0.15s;
+    }
+
+    .dt-thumb.active { border-color: var(--blue); }
+    .dt-thumb:hover { border-color: var(--blue-light); }
+    .dt-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* BLOC INFO                                                     */
+    /* ═══════════════════════════════════════════════════════════ */
+    .dt-card {
+        background: white;
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+    }
+
+    /* Catégorie */
+    .dt-cat {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--blue-light);
+        color: var(--blue);
+        padding: 4px 12px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+
+    /* Nom */
+    .dt-name {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        line-height: 1.25;
+        margin-bottom: 12px;
+    }
+
+    /* Prix */
+    .dt-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+    }
+
+    .dt-price {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        font-family: 'Courier New', monospace;
+    }
+
+    .dt-price.promo { color: var(--red); }
+
+    .dt-price-old {
+        font-size: 15px;
+        color: var(--muted-light);
+        text-decoration: line-through;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+    }
+
+    .dt-price-discount {
+        background: var(--red);
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Stock */
+    .dt-stock {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 6px;
+    }
+
+    .dt-stock.ok { color: var(--green); }
+    .dt-stock.low { color: var(--yellow); }
+    .dt-stock.zero { color: var(--red); }
+
+    /* Vendeur */
+    .dt-vendeur {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        background: #f8f9fc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-top: 14px;
+    }
+
+    .dt-vendeur-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .dt-vendeur-info { flex: 1; min-width: 0; }
+
+    .dt-vendeur-nom {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 2px;
+    }
+
+    .dt-vendeur-nom i { color: var(--green); font-size: 12px; }
+
+    .dt-vendeur-sub {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    /* Section title */
+    .dt-section-title {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--muted-light);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dt-section-title i { color: var(--blue); }
+
+    /* Description */
+    .dt-desc {
+        font-size: 14px;
+        color: #3a4152;
+        line-height: 1.6;
+    }
+
+    /* Variantes */
+    .dt-variantes-group {
+        margin-bottom: 16px;
+    }
+
+    .dt-variantes-group:last-child { margin-bottom: 0; }
+
+    .dt-variantes-label {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .dt-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .dt-chip {
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: #f8f9fc;
+        border: 2px solid var(--border);
+        font-size: 13px;
+        font-weight: 700;
+        color: #3a4152;
+        cursor: pointer;
+        transition: all 0.15s;
+        user-select: none;
+    }
+
+    .dt-chip:hover { border-color: var(--blue-light); }
+
+    .dt-chip.active {
+        background: var(--blue-light);
+        border-color: var(--blue);
+        color: var(--blue);
+    }
+
+    .dt-chip.color-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dt-chip .color-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1px solid rgba(0,0,0,0.15);
+        flex-shrink: 0;
+    }
+
+    /* Tiles info */
+    .dt-tiles {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .dt-tile {
+        background: #f8f9fc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+
+    .dt-tile.full { grid-column: 1 / -1; }
+
+    .dt-tile-label {
+        font-size: 9px;
+        font-weight: 800;
+        color: var(--muted-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .dt-tile-label i { color: var(--blue); font-size: 10px; }
+
+    .dt-tile-value {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--blue-dark);
+        word-break: break-word;
+    }
+
+    /* Champs perso */
+    .dt-flex-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        background: #f8f9fc;
+        border-radius: 10px;
+        margin-bottom: 6px;
+        font-size: 13px;
+        gap: 10px;
+    }
+
+    .dt-flex-row:last-child { margin-bottom: 0; }
+
+    .dt-flex-name {
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+    }
+
+    .dt-flex-value {
+        font-weight: 700;
+        color: var(--blue-dark);
+        text-align: right;
+    }
+
+    /* Suggestions */
+    .dt-suggestions {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+    }
+
+    .dt-suggestions::-webkit-scrollbar { display: none; }
+
+    .dt-suggestion {
+        flex: 0 0 130px;
+        background: #f8f9fc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .dt-suggestion:hover {
+        border-color: var(--blue-light);
+        transform: translateY(-2px);
+    }
+
+    .dt-suggestion-img {
+        aspect-ratio: 1 / 1;
+        background: #f0f7ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .dt-suggestion-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .dt-suggestion-info { padding: 8px 10px; }
+
+    .dt-suggestion-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--blue-dark);
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        min-height: 28px;
+        margin-bottom: 4px;
+    }
+
+    .dt-suggestion-price {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--blue);
+        font-family: 'Courier New', monospace;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* FOOTER FIXE                                                   */
+    /* ═══════════════════════════════════════════════════════════ */
+    .dt-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 30px rgba(15, 27, 77, 0.1);
+        border-radius: 20px 20px 0 0;
+        z-index: 90;
+    }
+
+    .dt-footer-inner {
+        max-width: 640px;
+        margin: 0 auto;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .dt-qty {
+        display: flex;
+        align-items: center;
+        background: #f8f9fc;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .dt-qty button {
+        width: 38px;
+        height: 46px;
+        border: none;
+        background: transparent;
+        color: var(--blue);
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: 800;
+        font-family: inherit;
+    }
+
+    .dt-qty button:hover:not(:disabled) { background: var(--blue-light); }
+    .dt-qty button:disabled { color: var(--muted-light); cursor: not-allowed; }
+
+    .dt-qty input {
+        width: 44px;
+        height: 46px;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        font-family: 'Courier New', monospace;
+        outline: none;
+    }
+
+    .dt-btn-cart {
+        flex: 1;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 4px 20px rgba(21, 111, 230, 0.25);
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .dt-btn-cart:hover { box-shadow: 0 6px 25px rgba(21, 111, 230, 0.4); }
+    .dt-btn-cart:active { transform: scale(0.98); }
+
+    .dt-btn-cart:disabled {
+        background: #d1d5db;
+        box-shadow: none;
+        cursor: not-allowed;
+        color: #6b7280;
+    }
+
+    /* Lightbox */
+    .dt-lightbox {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        z-index: 999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .dt-lightbox.active { display: flex; }
+
+    .dt-lightbox img {
+        max-width: 95%;
+        max-height: 95%;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+
+    .dt-lightbox-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* RESPONSIVE                                                    */
+    /* ═══════════════════════════════════════════════════════════ */
+    @media (min-width: 768px) {
+        .dt-main {
+            padding: 20px;
+            max-width: 900px;
+        }
+
+        .dt-gallery-main { aspect-ratio: 16 / 9; }
+
+        .dt-name { font-size: 26px; }
+        .dt-price { font-size: 32px; }
+    }
+
+    @media (max-width: 400px) {
+        .dt-name { font-size: 19px; }
+        .dt-price { font-size: 24px; }
+        .dt-gallery-thumbs { grid-template-columns: repeat(4, 1fr); }
+    }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- HEADER                                                    -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <header class="dt-header">
+        <button class="dt-back" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+
+        <div class="dt-header-title">Détail produit</div>
+
+        <div class="dt-header-actions">
+            <button class="dt-header-btn" onclick="toggleFav()" id="favBtn">
+                <i class="far fa-heart"></i>
+            </button>
+            <button class="dt-header-btn" onclick="shareProduct()">
+                <i class="fas fa-share-alt"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- MAIN                                                      -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <main class="dt-main">
+
+        <!-- GALERIE -->
+        <div class="dt-gallery">
+            <div class="dt-gallery-main" onclick="openLightbox()">
+                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&h=800&fit=crop" alt="Sneakers Adidas blanc homme" id="mainImage">
+                <span class="dt-gallery-badge">-25%</span>
+                <span class="dt-gallery-zoom">
+                    <i class="fas fa-search-plus"></i> Agrandir
+                </span>
+            </div>
+            <div class="dt-gallery-thumbs">
+                <div class="dt-thumb active" onclick="switchImage(this, 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&h=800&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=200&h=200&fit=crop" alt="">
+                </div>
+                <div class="dt-thumb" onclick="switchImage(this, 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=800&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop" alt="">
+                </div>
+                <div class="dt-thumb" onclick="switchImage(this, 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=800&h=800&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=200&h=200&fit=crop" alt="">
+                </div>
+                <div class="dt-thumb" onclick="switchImage(this, 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800&h=800&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=200&h=200&fit=crop" alt="">
+                </div>
+                <div class="dt-thumb" onclick="switchImage(this, 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&h=800&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=200&h=200&fit=crop" alt="">
+                </div>
+            </div>
+        </div>
+
+        <!-- INFOS PRINCIPALES -->
+        <div class="dt-card">
+            <span class="dt-cat">
+                <i class="fas fa-tag"></i> Chaussures
+            </span>
+
+            <h1 class="dt-name">Sneakers Adidas blanc homme</h1>
+
+            <div class="dt-price-row">
+                <span class="dt-price promo">22 000 F</span>
+                <span class="dt-price-old">29 500 F</span>
+                <span class="dt-price-discount">-25%</span>
+            </div>
+
+            <div class="dt-stock ok">
+                <i class="fas fa-check-circle"></i> En stock · 15 unités
+            </div>
+
+            <!-- Vendeur -->
+            <div class="dt-vendeur">
+                <div class="dt-vendeur-icon">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div class="dt-vendeur-info">
+                    <div class="dt-vendeur-nom">
+                        NIKE FOOT BETA <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="dt-vendeur-sub">
+                        Vendeur vérifié · Abidjan
+                    </div>
+                </div>
+                <button class="dt-header-btn" onclick="voirVendeur()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="dt-card">
+            <div class="dt-section-title">
+                <i class="fas fa-align-left"></i> Description
+            </div>
+            <p class="dt-desc">
+                Sneakers Adidas blanches pour homme, taille 42. Confort optimal, semelle amortissante, design moderne. Idéal pour un usage quotidien ou sportif. Livraison rapide dans tout Abidjan.
+            </p>
+        </div>
+
+        <!-- VARIANTES -->
+        <div class="dt-card">
+            <div class="dt-section-title">
+                <i class="fas fa-sliders-h"></i> Choisir les options
+            </div>
+
+            <div class="dt-variantes-group">
+                <div class="dt-variantes-label">Taille</div>
+                <div class="dt-chips">
+                    <div class="dt-chip" onclick="selectChip(this)">40</div>
+                    <div class="dt-chip" onclick="selectChip(this)">41</div>
+                    <div class="dt-chip active" onclick="selectChip(this)">42</div>
+                    <div class="dt-chip" onclick="selectChip(this)">43</div>
+                    <div class="dt-chip" onclick="selectChip(this)">44</div>
+                </div>
+            </div>
+
+            <div class="dt-variantes-group">
+                <div class="dt-variantes-label">Couleur</div>
+                <div class="dt-chips">
+                    <div class="dt-chip color-chip active" onclick="selectChip(this)">
+                        <span class="color-dot" style="background:#FFFFFF;"></span> Blanc
+                    </div>
+                    <div class="dt-chip color-chip" onclick="selectChip(this)">
+                        <span class="color-dot" style="background:#000000;"></span> Noir
+                    </div>
+                    <div class="dt-chip color-chip" onclick="selectChip(this)">
+                        <span class="color-dot" style="background:#dc3545;"></span> Rouge
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFOS COMPLÉMENTAIRES (flex) -->
+        <div class="dt-card">
+            <div class="dt-section-title">
+                <i class="fas fa-list-ul"></i> Informations complémentaires
+            </div>
+
+            <div class="dt-flex-row">
+                <span class="dt-flex-name">Marque</span>
+                <span class="dt-flex-value">Adidas</span>
+            </div>
+            <div class="dt-flex-row">
+                <span class="dt-flex-name">Matière</span>
+                <span class="dt-flex-value">Cuir synthétique</span>
+            </div>
+            <div class="dt-flex-row">
+                <span class="dt-flex-name">Genre</span>
+                <span class="dt-flex-value">Homme</span>
+            </div>
+            <div class="dt-flex-row">
+                <span class="dt-flex-name">Garantie</span>
+                <span class="dt-flex-value">3 mois</span>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="dt-card">
+            <div class="dt-section-title">
+                <i class="fas fa-chart-simple"></i> Statistiques
+            </div>
+
+            <div class="dt-tiles">
+                <div class="dt-tile">
+                    <div class="dt-tile-label"><i class="fas fa-shopping-bag"></i> Ventes</div>
+                    <div class="dt-tile-value">38</div>
+                </div>
+                <div class="dt-tile">
+                    <div class="dt-tile-label"><i class="fas fa-heart"></i> Likes</div>
+                    <div class="dt-tile-value">12</div>
+                </div>
+                <div class="dt-tile">
+                    <div class="dt-tile-label"><i class="fas fa-eye"></i> Vues</div>
+                    <div class="dt-tile-value">247</div>
+                </div>
+                <div class="dt-tile">
+                    <div class="dt-tile-label"><i class="fas fa-hashtag"></i> Réf.</div>
+                    <div class="dt-tile-value" style="font-family: monospace; font-size: 11px;">VTR-P17-12345</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUGGESTIONS -->
+        <div class="dt-card">
+            <div class="dt-section-title">
+                <i class="fas fa-fire"></i> Vous aimerez aussi
+            </div>
+
+            <div class="dt-suggestions">
+                <div class="dt-suggestion" onclick="voirProduit(1)">
+                    <div class="dt-suggestion-img">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&h=300&fit=crop" alt="">
+                    </div>
+                    <div class="dt-suggestion-info">
+                        <div class="dt-suggestion-name">Basket Nike rouge taille 42</div>
+                        <div class="dt-suggestion-price">15 000 F</div>
+                    </div>
+                </div>
+                <div class="dt-suggestion" onclick="voirProduit(2)">
+                    <div class="dt-suggestion-img">
+                        <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=300&h=300&fit=crop" alt="">
+                    </div>
+                    <div class="dt-suggestion-info">
+                        <div class="dt-suggestion-name">Sneakers Puma homme</div>
+                        <div class="dt-suggestion-price">18 500 F</div>
+                    </div>
+                </div>
+                <div class="dt-suggestion" onclick="voirProduit(3)">
+                    <div class="dt-suggestion-img">
+                        <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=300&h=300&fit=crop" alt="">
+                    </div>
+                    <div class="dt-suggestion-info">
+                        <div class="dt-suggestion-name">Chaussures running</div>
+                        <div class="dt-suggestion-price">25 000 F</div>
+                    </div>
+                </div>
+                <div class="dt-suggestion" onclick="voirProduit(4)">
+                    <div class="dt-suggestion-img">
+                        <img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=300&h=300&fit=crop" alt="">
+                    </div>
+                    <div class="dt-suggestion-info">
+                        <div class="dt-suggestion-name">Sneakers cuir noir</div>
+                        <div class="dt-suggestion-price">32 000 F</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- FOOTER FIXE                                               -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <footer class="dt-footer">
+        <div class="dt-footer-inner">
+            <div class="dt-qty">
+                <button onclick="decreaseQty()" id="btnMinus">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <input type="text" id="qtyInput" value="1" readonly>
+                <button onclick="increaseQty()" id="btnPlus">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+
+            <button class="dt-btn-cart" onclick="addToCart()">
+                <i class="fas fa-cart-plus"></i> Ajouter au panier
+            </button>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- LIGHTBOX                                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="dt-lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="dt-lightbox-close" onclick="closeLightbox()">
+            <i class="fas fa-times"></i>
+        </button>
+        <img src="" alt="" id="lightboxImg">
+    </div>
+
+    <script>
+    // ============================================================
+    // GALERIE
+    // ============================================================
+    function switchImage(thumb, url) {
+        document.querySelectorAll('.dt-thumb').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+        document.getElementById('mainImage').src = url;
+    }
+
+    function openLightbox() {
+        const src = document.getElementById('mainImage').src;
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightbox').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    // ============================================================
+    // FAVORI
+    // ============================================================
+    function toggleFav() {
+        const btn = document.getElementById('favBtn');
+        btn.classList.toggle('active');
+        const icon = btn.querySelector('i');
+        if (btn.classList.contains('active')) {
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+        } else {
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+        }
+    }
+
+    // ============================================================
+    // PARTAGE
+    // ============================================================
+    function shareProduct() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Sneakers Adidas blanc homme',
+                text: 'Regarde ce produit sur VirtMark !',
+                url: window.location.href
+            }).catch(() => {});
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            alert('Lien copié !');
+        }
+    }
+
+    // ============================================================
+    // SÉLECTION VARIANTES
+    // ============================================================
+    function selectChip(el) {
+        const parent = el.closest('.dt-chips');
+        parent.querySelectorAll('.dt-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    // ============================================================
+    // QUANTITÉ
+    // ============================================================
+    let qty = 1;
+    const maxQty = 15;
+
+    function updateQty() {
+        document.getElementById('qtyInput').value = qty;
+        document.getElementById('btnMinus').disabled = qty <= 1;
+        document.getElementById('btnPlus').disabled = qty >= maxQty;
+    }
+
+    function increaseQty() {
+        if (qty < maxQty) {
+            qty++;
+            updateQty();
+        }
+    }
+
+    function decreaseQty() {
+        if (qty > 1) {
+            qty--;
+            updateQty();
+        }
+    }
+
+    // ============================================================
+    // AJOUTER AU PANIER
+    // ============================================================
+    function addToCart() {
+        alert(`🔧 Ajout au panier :\n\nProduit: Sneakers Adidas blanc homme\nTaille: 42\nCouleur: Blanc\nQuantité: ${qty}\n\n(à connecter plus tard)`);
+    }
+
+    // ============================================================
+    // VOIR PRODUIT / VENDEUR
+    // ============================================================
+    function voirProduit(id) {
+        alert(`🔧 Navigation vers produit #${id}`);
+    }
+
+    function voirVendeur() {
+        alert(`🔧 Navigation vers la boutique du vendeur`);
+    }
+
+    // Init
+    updateQty();
+    </script>
+
+</body>
+</html>

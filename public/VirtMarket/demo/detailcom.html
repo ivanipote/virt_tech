@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Détail commande — VirtMark (Démo)</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ═══════════════════════════════════════════════════════════ */
+        /* BASE                                                        */
+        /* ═══════════════════════════════════════════════════════════ */
+        :root {
+            --blue: #156FE6;
+            --blue-dark: #0F1B4D;
+            --blue-light: #eaf1ff;
+            --green: #22c55e;
+            --red: #dc3545;
+            --yellow: #f59e0b;
+            --purple: #8b5cf6;
+            --orange: #f97316;
+            --bg: #f5f6f9;
+            --border: #e6e8ef;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --muted-light: #9ca3af;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* HEADER                                                      */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-header {
+            background: white;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(15, 27, 77, 0.05);
+        }
+
+        .dc-header-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+        }
+
+        .dc-back {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f7ff;
+            border: none;
+            color: var(--blue);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .dc-back:active { transform: scale(0.92); }
+
+        .dc-header-title {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dc-header-spacer { width: 40px; flex-shrink: 0; }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* MAIN                                                        */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-main {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 72px 12px 20px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* CARTE STATUT GLOBAL                                         */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-status-hero {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .dc-status-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 12px;
+            animation: dcPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes dcPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .dc-status-icon.en_attente       { background: #fef3c7; color: #b45309; }
+        .dc-status-icon.accepte          { background: #eaf1ff; color: var(--blue); }
+        .dc-status-icon.en_cours_expedition { background: #ede9fe; color: #6d28d9; }
+        .dc-status-icon.colis_arrive     { background: #ffedd5; color: #c2410c; }
+        .dc-status-icon.colis_livre_recupere { background: #e6f7ee; color: #0e7a49; }
+        .dc-status-icon.refuse           { background: #fcebea; color: #c0342a; }
+
+        .dc-status-label {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 6px;
+        }
+
+        .dc-status-sub {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* Référence */
+        .dc-ref {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #f0f2f5;
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+        }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* CARTE GÉNÉRIQUE                                             */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        .dc-card-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .dc-card-title i { color: var(--blue); font-size: 14px; }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* TIMELINE                                                    */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-timeline {
+            position: relative;
+            padding-left: 12px;
+        }
+
+        /* Ligne verticale */
+        .dc-timeline::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 24px;
+            bottom: 24px;
+            width: 2px;
+            background: linear-gradient(180deg, var(--blue) 0%, var(--blue) 60%, #e6e8ef 60%, #e6e8ef 100%);
+            border-radius: 2px;
+        }
+
+        /* Étape */
+        .dc-step {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            position: relative;
+            animation: dcStepIn 0.4s ease backwards;
+        }
+
+        .dc-step:nth-child(1) { animation-delay: 0.05s; }
+        .dc-step:nth-child(2) { animation-delay: 0.15s; }
+        .dc-step:nth-child(3) { animation-delay: 0.25s; }
+        .dc-step:nth-child(4) { animation-delay: 0.35s; }
+        .dc-step:nth-child(5) { animation-delay: 0.45s; }
+
+        @keyframes dcStepIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Point de timeline */
+        .dc-step-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 3px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 0 2px var(--border);
+            background: white;
+            color: var(--muted-light);
+        }
+
+        /* Étape FAITE → point bleu + check */
+        .dc-step.done .dc-step-dot {
+            background: var(--blue);
+            color: white;
+            box-shadow: 0 0 0 2px var(--blue);
+        }
+
+        /* Étape ACTUELLE → point bleu pulser */
+        .dc-step.current .dc-step-dot {
+            background: var(--blue);
+            color: white;
+            box-shadow: 0 0 0 2px var(--blue);
+            animation: dcDotPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes dcDotPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 2px var(--blue), 0 0 0 4px rgba(21, 111, 230, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 2px var(--blue), 0 0 0 8px rgba(21, 111, 230, 0.05);
+            }
+        }
+
+        /* Étape FUTURE → point gris */
+        .dc-step.future .dc-step-dot {
+            background: white;
+            color: var(--muted-light);
+            box-shadow: 0 0 0 2px var(--border);
+        }
+
+        /* Contenu de l'étape */
+        .dc-step-content {
+            flex: 1;
+            min-width: 0;
+            padding-top: 3px;
+        }
+
+        .dc-step-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 3px;
+            line-height: 1.3;
+        }
+
+        .dc-step.future .dc-step-title {
+            color: var(--muted-light);
+            font-weight: 700;
+        }
+
+        .dc-step-date {
+            font-size: 11px;
+            color: var(--muted-light);
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dc-step.current .dc-step-date {
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        .dc-step-desc {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* PRODUITS                                                    */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-product {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .dc-product:last-of-type { border-bottom: none; }
+
+        .dc-product-img {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            background: #f0f7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #c7d9fb;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .dc-product-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        .dc-product-info { flex: 1; min-width: 0; }
+
+        .dc-product-name {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dc-product-variants {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .dc-product-price {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--blue);
+            font-family: 'Courier New', monospace;
+        }
+
+        .dc-product-qty {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+        }
+
+        /* Totaux */
+        .dc-totals {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 2px dashed var(--border);
+        }
+
+        .dc-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+            gap: 12px;
+        }
+
+        .dc-total-row .lbl { color: var(--muted); }
+        .dc-total-row .val {
+            font-weight: 700;
+            color: var(--blue-dark);
+            font-family: 'Courier New', monospace;
+        }
+
+        .dc-total-row.main {
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 2px solid var(--blue-light);
+        }
+
+        .dc-total-row.main .lbl {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--blue);
+        }
+
+        .dc-total-row.main .val {
+            font-size: 22px;
+            color: var(--blue);
+            font-weight: 800;
+        }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* ADRESSE                                                     */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-address {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .dc-address-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--blue-light);
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .dc-address-info { flex: 1; min-width: 0; }
+
+        .dc-address-name {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 3px;
+        }
+
+        .dc-address-line {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .dc-address-phone {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'Courier New', monospace;
+            margin-top: 3px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* CODES (si payé)                                             */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-code-box {
+            background: linear-gradient(135deg, var(--blue-light), #d8e8ff);
+            border: 2px solid var(--blue);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .dc-code-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        .dc-code-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 8px;
+            margin-bottom: 8px;
+        }
+
+        .dc-code-hint {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* ACTIONS                                                     */
+        /* ═══════════════════════════════════════════════════════════ */
+        .dc-action-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(21, 111, 230, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 12px;
+        }
+
+        .dc-action-btn:hover { box-shadow: 0 6px 25px rgba(21, 111, 230, 0.45); }
+        .dc-action-btn:active { transform: scale(0.98); }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* BOTTOM NAV                                                  */
+        /* ═══════════════════════════════════════════════════════════ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            display: flex;
+            padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+            z-index: 90;
+            box-shadow: 0 -8px 30px rgba(15, 27, 77, 0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 6px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-item i { font-size: 18px; }
+        .nav-item.active { color: var(--blue); }
+
+        /* ═══════════════════════════════════════════════════════════ */
+        /* RESPONSIVE                                                  */
+        /* ═══════════════════════════════════════════════════════════ */
+        @media (min-width: 900px) {
+            body { max-width: 1200px; margin: 0 auto; }
+            .bottom-nav { display: none; }
+            .dc-main { padding-bottom: 40px; max-width: 800px; }
+        }
+
+        @media (max-width: 400px) {
+            .dc-status-label { font-size: 18px; }
+            .dc-code-value { font-size: 26px; letter-spacing: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- HEADER                                                      -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <header class="dc-header">
+        <div class="dc-header-top">
+            <button class="dc-back" onclick="history.back()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="dc-header-title">Détail de la commande</div>
+            <div class="dc-header-spacer"></div>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- MAIN                                                        -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <main class="dc-main">
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- HERO STATUT                                          -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="dc-status-hero">
+            <div class="dc-status-icon colis_arrive">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="dc-status-label">Votre colis est arrivé !</div>
+            <div class="dc-status-sub">
+                Le livreur est devant chez vous. Préparez votre paiement.
+            </div>
+            <div class="dc-ref">
+                Référence : VM-M1-MUIART5V-E66ED8
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- TIMELINE                                             -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="dc-card">
+            <div class="dc-card-title">
+                <i class="fas fa-stream"></i>
+                Suivi de la commande
+            </div>
+
+            <div class="dc-timeline">
+
+                <!-- Étape 1 — FAITE -->
+                <div class="dc-step done">
+                    <div class="dc-step-dot">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="dc-step-content">
+                        <div class="dc-step-title">Commande créée</div>
+                        <div class="dc-step-date">
+                            <i class="fas fa-clock"></i> Hier 18:42
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 2 — FAITE -->
+                <div class="dc-step done">
+                    <div class="dc-step-dot">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="dc-step-content">
+                        <div class="dc-step-title">Acceptée par le vendeur</div>
+                        <div class="dc-step-date">
+                            <i class="fas fa-clock"></i> Aujourd'hui 08:15
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 3 — FAITE -->
+                <div class="dc-step done">
+                    <div class="dc-step-dot">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="dc-step-content">
+                        <div class="dc-step-title">Colis en route</div>
+                        <div class="dc-step-date">
+                            <i class="fas fa-clock"></i> Aujourd'hui 09:30
+                        </div>
+                        <div class="dc-step-desc">
+                            Livreur : Virt L.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 4 — ACTUELLE -->
+                <div class="dc-step current">
+                    <div class="dc-step-dot">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="dc-step-content">
+                        <div class="dc-step-title">Colis arrivé</div>
+                        <div class="dc-step-date">
+                            <i class="fas fa-clock"></i> Il y a 5 min
+                        </div>
+                        <div class="dc-step-desc">
+                            Le livreur attend votre paiement.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 5 — FUTURE -->
+                <div class="dc-step future">
+                    <div class="dc-step-dot">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="dc-step-content">
+                        <div class="dc-step-title">Colis livré et payé</div>
+                        <div class="dc-step-date">
+                            En attente du paiement
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- PRODUITS                                             -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="dc-card">
+            <div class="dc-card-title">
+                <i class="fas fa-shopping-bag"></i>
+                Articles commandés
+            </div>
+
+            <div class="dc-product">
+                <div class="dc-product-img"><i class="fas fa-image"></i></div>
+                <div class="dc-product-info">
+                    <div class="dc-product-name">SAC POWERRANGER</div>
+                    <div class="dc-product-variants">
+                        <span>Taille : M</span>
+                        <span>Couleur : Rouge</span>
+                    </div>
+                    <div class="dc-product-price">20 F</div>
+                </div>
+                <div class="dc-product-qty">× 1</div>
+            </div>
+
+            <div class="dc-product">
+                <div class="dc-product-img"><i class="fas fa-image"></i></div>
+                <div class="dc-product-info">
+                    <div class="dc-product-name">Fleur de pro</div>
+                    <div class="dc-product-variants"><span>Unique</span></div>
+                    <div class="dc-product-price">23 F</div>
+                </div>
+                <div class="dc-product-qty">× 2</div>
+            </div>
+
+            <div class="dc-product">
+                <div class="dc-product-img"><i class="fas fa-image"></i></div>
+                <div class="dc-product-info">
+                    <div class="dc-product-name">POWER BANK</div>
+                    <div class="dc-product-variants"><span>Unique</span></div>
+                    <div class="dc-product-price">1 980 F</div>
+                </div>
+                <div class="dc-product-qty">× 1</div>
+            </div>
+
+            <!-- Totaux -->
+            <div class="dc-totals">
+                <div class="dc-total-row">
+                    <span class="lbl">Sous-total produits</span>
+                    <span class="val">2 023 F</span>
+                </div>
+                <div class="dc-total-row">
+                    <span class="lbl">Frais de livraison</span>
+                    <span class="val">12 F</span>
+                </div>
+                <div class="dc-total-row main">
+                    <span class="lbl">Total à payer</span>
+                    <span class="val">2 035 F</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- ADRESSE                                              -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="dc-card">
+            <div class="dc-card-title">
+                <i class="fas fa-map-marker-alt"></i>
+                Adresse de livraison
+            </div>
+
+            <div class="dc-address">
+                <div class="dc-address-icon"><i class="fas fa-home"></i></div>
+                <div class="dc-address-info">
+                    <div class="dc-address-name">BUY MEGANE</div>
+                    <div class="dc-address-line">
+                        Rue Vincent Badié · Palmeraie<br>
+                        Cocody, Abidjan<br>
+                        Repère : En face de la pharmacie X
+                    </div>
+                    <div class="dc-address-phone">+225 05 03 58 83 36</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- CODE DE COMMANDE (affiché car commande payée)        -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!--
+        <div class="dc-card">
+            <div class="dc-card-title">
+                <i class="fas fa-key"></i>
+                Votre code de commande
+            </div>
+            <div class="dc-code-box">
+                <div class="dc-code-label">🔐 Code à présenter au livreur</div>
+                <div class="dc-code-value">912 345</div>
+                <div class="dc-code-hint">
+                    Ce code vous sera demandé par le livreur pour confirmer la réception.
+                </div>
+            </div>
+        </div>
+        -->
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- ACTION — PAYER MAINTENANT                            -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <button class="dc-action-btn" onclick="alert('Redirection vers le paiement Jèko...')">
+            <i class="fas fa-credit-card"></i>
+            Payer maintenant — 2 035 F
+        </button>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- BOTTOM NAV                                                  -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <nav class="bottom-nav">
+        <a href="/market" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>Accueil</span>
+        </a>
+        <a href="/recherche.html" class="nav-item">
+            <i class="fas fa-search"></i>
+            <span>Rechercher</span>
+        </a>
+        <a href="/panier-virt.html" class="nav-item">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Panier</span>
+        </a>
+        <a href="/commandes.html" class="nav-item active">
+            <i class="fas fa-receipt"></i>
+            <span>Commandes</span>
+        </a>
+        <a href="/compte.html" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>Compte</span>
+        </a>
+    </nav>
+
+</body>
+</html>

@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Démo - Mon panier v4</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+    :root {
+        --blue: #156FE6;
+        --blue-dark: #0F1B4D;
+        --blue-light: #eaf1ff;
+        --green: #22c55e;
+        --red: #dc3545;
+        --yellow: #f59e0b;
+        --ink: #1a1a2e;
+        --muted: #6b7280;
+        --muted-light: #9ca3af;
+        --border: #e6e8ef;
+        --bg: #f5f6f9;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* HEADER                                                        */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-header {
+        background: white;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 100;
+        box-shadow: 0 2px 12px rgba(15, 27, 77, 0.05);
+    }
+
+    .pn-back {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f0f7ff;
+        border: none;
+        color: var(--blue);
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .pn-back:hover { background: #e0efff; }
+    .pn-back:active { transform: scale(0.92); }
+
+    .pn-header-title {
+        flex: 1;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        text-align: center;
+    }
+
+    .pn-header-count {
+        background: var(--blue);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+        flex-shrink: 0;
+        transition: opacity 0.3s;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* MAIN                                                          */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 72px 12px 12px;
+        padding-bottom: 200px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* SKELETON LOADER                                               */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-skeleton {
+        animation: pnFadeIn 0.3s ease;
+    }
+
+    .pn-skel-group {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+    .pn-skel-header {
+        padding: 14px 16px;
+        background: #fafbfc;
+        border-bottom: 1px solid #f0f2f5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pn-skel-item {
+        padding: 14px 16px;
+        display: flex;
+        gap: 12px;
+        border-bottom: 1px solid #f0f2f5;
+    }
+
+    .pn-skel-item:last-child { border-bottom: none; }
+
+    /* Blocs de base */
+    .pn-skel-block {
+        background: linear-gradient(90deg, #f0f2f5 25%, #e6e8ef 50%, #f0f2f5 75%);
+        background-size: 200% 100%;
+        animation: pnSkelShimmer 1.5s infinite;
+        border-radius: 8px;
+    }
+
+    @keyframes pnSkelShimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    .pn-skel-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .pn-skel-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        flex-shrink: 0;
+    }
+
+    .pn-skel-lines {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .pn-skel-line {
+        height: 12px;
+        border-radius: 6px;
+    }
+
+    .pn-skel-line.w-60 { width: 60%; }
+    .pn-skel-line.w-40 { width: 40%; }
+    .pn-skel-line.w-30 { width: 30%; }
+
+    .pn-skel-footer {
+        padding: 14px 16px;
+        background: #fafbfc;
+        border-top: 1px solid #f0f2f5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .pn-skel-btn {
+        width: 110px;
+        height: 36px;
+        border-radius: 10px;
+    }
+
+    @keyframes pnFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* GROUPE VENDEUR                                                */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-group {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        animation: pnGroupIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .pn-group:nth-child(1) { animation-delay: 0.05s; }
+    .pn-group:nth-child(2) { animation-delay: 0.15s; }
+    .pn-group:nth-child(3) { animation-delay: 0.25s; }
+    .pn-group:nth-child(4) { animation-delay: 0.35s; }
+
+    @keyframes pnGroupIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .pn-group-header {
+        padding: 14px 16px;
+        background: #fafbfc;
+        border-bottom: 1px solid #f0f2f5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pn-group-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .pn-group-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+    .pn-group-info { flex: 1; min-width: 0; }
+
+    .pn-group-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 2px;
+    }
+
+    .pn-group-name i { color: var(--green); font-size: 11px; }
+
+    .pn-group-sub {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* ARTICLE                                                       */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-item {
+        padding: 14px 16px;
+        display: flex;
+        gap: 12px;
+        border-bottom: 1px solid #f0f2f5;
+        transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .pn-item:last-child { border-bottom: none; }
+
+    .pn-item-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        background: #f0f7ff;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .pn-item-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .pn-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .pn-item-name {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        line-height: 1.3;
+        margin-bottom: 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        cursor: pointer;
+    }
+
+    .pn-item-name:hover { color: var(--blue); }
+
+    .pn-item-variants {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .pn-item-variants span { display: flex; align-items: center; gap: 4px; }
+
+    .pn-item-variants .color-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid rgba(0,0,0,0.15);
+    }
+
+    .pn-item-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .pn-item-price {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        font-family: 'Courier New', monospace;
+    }
+
+    .pn-item-price-old {
+        font-size: 11px;
+        color: var(--muted-light);
+        text-decoration: line-through;
+        font-family: 'Courier New', monospace;
+        margin-right: 5px;
+    }
+
+    .pn-qty {
+        display: flex;
+        align-items: center;
+        background: #f8f9fc;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .pn-qty button {
+        width: 28px;
+        height: 30px;
+        border: none;
+        background: transparent;
+        color: var(--blue);
+        font-size: 13px;
+        cursor: pointer;
+        font-weight: 800;
+        font-family: inherit;
+    }
+
+    .pn-qty button:hover:not(:disabled) { background: var(--blue-light); }
+    .pn-qty button:disabled { color: var(--muted-light); cursor: not-allowed; }
+
+    .pn-qty span {
+        width: 30px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        font-family: 'Courier New', monospace;
+    }
+
+    .pn-item-delete {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: transparent;
+        border: 1.5px solid var(--border);
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.15s;
+    }
+
+    .pn-item-delete:hover {
+        border-color: var(--red);
+        color: var(--red);
+        background: #fcebea;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* PIED DE GROUPE                                                */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-group-footer {
+        padding: 14px 16px;
+        background: #fafbfc;
+        border-top: 1px solid #f0f2f5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .pn-group-subtotal {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .pn-group-subtotal strong {
+        display: block;
+        font-size: 16px;
+        color: var(--blue-dark);
+        font-family: 'Courier New', monospace;
+        letter-spacing: 0;
+        text-transform: none;
+        margin-top: 2px;
+    }
+
+    .pn-btn-order {
+        padding: 10px 18px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        flex-shrink: 0;
+    }
+
+    .pn-btn-order:hover {
+        box-shadow: 0 4px 14px rgba(21, 111, 230, 0.4);
+        transform: scale(1.02);
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* RÉSUMÉ FIXE EN BAS (footer)                                   */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-resume-footer {
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: white;
+        padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 30px rgba(15, 27, 77, 0.12);
+        border-radius: 20px 20px 0 0;
+        z-index: 90;
+        transform: translateY(100%);
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pn-resume-footer.visible {
+        transform: translateY(0);
+    }
+
+    .pn-resume-inner { max-width: 640px; margin: 0 auto; }
+
+    .pn-resume-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f0f2f5;
+    }
+
+    .pn-resume-meta { display: flex; flex-direction: column; gap: 2px; }
+
+    .pn-resume-meta .lbl {
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--muted-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .pn-resume-meta .val {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--blue-dark);
+    }
+
+    .pn-resume-total { text-align: right; }
+
+    .pn-resume-total .lbl {
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--muted-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .pn-resume-total .val {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--blue);
+        font-family: 'Courier New', monospace;
+        line-height: 1;
+    }
+
+    .pn-footer-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .pn-btn-address {
+        padding: 10px;
+        background: #f0f7ff;
+        color: var(--blue);
+        border: 1.5px solid #c7d9fb;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .pn-btn-address:hover { background: #e0efff; border-color: var(--blue); }
+
+    .pn-btn-clear {
+        padding: 10px;
+        background: transparent;
+        color: var(--muted);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .pn-btn-clear:hover {
+        color: var(--red);
+        border-color: #f3c6c2;
+        background: #fcebea;
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* EMPTY STATE                                                   */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-empty {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 60px 24px;
+        text-align: center;
+    }
+
+    .pn-empty-icon {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: #f0f7ff;
+        color: var(--blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 20px;
+    }
+
+    .pn-empty h3 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        margin-bottom: 8px;
+    }
+
+    .pn-empty p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    .pn-empty-btn {
+        padding: 13px 24px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(21, 111, 230, 0.3);
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .pn-empty-btn:hover { box-shadow: 0 6px 20px rgba(21, 111, 230, 0.4); }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* OVERLAY CONFIRMATION                                          */
+    /* ═══════════════════════════════════════════════════════════ */
+    .pn-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 27, 77, 0.65);
+        backdrop-filter: blur(8px);
+        z-index: 500;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .pn-overlay.active { display: flex; opacity: 1; }
+
+    .pn-overlay-modal {
+        background: white;
+        border-radius: 24px;
+        padding: 28px 24px 22px;
+        max-width: 380px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(15, 27, 77, 0.4);
+        animation: pnModalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pnModalIn {
+        from { transform: translateY(30px) scale(0.96); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .pn-overlay-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #fcebea;
+        color: var(--red);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 18px;
+    }
+
+    .pn-overlay-icon.info {
+        background: #eaf1ff;
+        color: var(--blue);
+    }
+
+    .pn-overlay-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--blue-dark);
+        margin-bottom: 8px;
+    }
+
+    .pn-overlay-text {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 22px;
+    }
+
+    .pn-overlay-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .pn-overlay-btn {
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+    .pn-overlay-btn.secondary {
+        background: #f0f7ff;
+        color: var(--blue);
+        border: 2px solid #c7d9fb;
+    }
+
+    .pn-overlay-btn.secondary:hover { background: #e0efff; }
+
+    .pn-overlay-btn.danger {
+        background: linear-gradient(135deg, var(--red), #b02a37);
+        color: white;
+        box-shadow: 0 4px 14px rgba(220, 53, 69, 0.3);
+    }
+
+    .pn-overlay-btn.danger:hover { box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4); }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* RESPONSIVE                                                    */
+    /* ═══════════════════════════════════════════════════════════ */
+    @media (min-width: 900px) {
+        body { max-width: 1200px; margin: 0 auto; }
+        .pn-main { padding-bottom: 240px; max-width: 800px; }
+        .pn-resume-footer { max-width: 800px; left: 50%; transform: translateX(-50%) translateY(100%); }
+        .pn-resume-footer.visible { transform: translateX(-50%) translateY(0); }
+    }
+    </style>
+</head>
+<body>
+
+    <header class="pn-header">
+        <button class="pn-back" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="pn-header-title">Mon panier</div>
+        <span class="pn-header-count" id="headerCount" style="opacity:0;">—</span>
+    </header>
+
+    <main class="pn-main" id="pnMain">
+        <!-- SKELETON (injecté par JS) -->
+        <div class="pn-skeleton" id="pnSkeleton">
+            <div class="pn-skel-group">
+                <div class="pn-skel-header">
+                    <div class="pn-skel-block pn-skel-icon"></div>
+                    <div style="flex:1;">
+                        <div class="pn-skel-block pn-skel-line w-60" style="margin-bottom:6px;"></div>
+                        <div class="pn-skel-block pn-skel-line w-30"></div>
+                    </div>
+                </div>
+                <div class="pn-skel-item">
+                    <div class="pn-skel-block pn-skel-img"></div>
+                    <div class="pn-skel-lines">
+                        <div class="pn-skel-block pn-skel-line w-60"></div>
+                        <div class="pn-skel-block pn-skel-line w-40"></div>
+                        <div class="pn-skel-block pn-skel-line w-30"></div>
+                    </div>
+                </div>
+                <div class="pn-skel-item">
+                    <div class="pn-skel-block pn-skel-img"></div>
+                    <div class="pn-skel-lines">
+                        <div class="pn-skel-block pn-skel-line w-60"></div>
+                        <div class="pn-skel-block pn-skel-line w-40"></div>
+                        <div class="pn-skel-block pn-skel-line w-30"></div>
+                    </div>
+                </div>
+                <div class="pn-skel-footer">
+                    <div class="pn-skel-block pn-skel-line w-30"></div>
+                    <div class="pn-skel-block pn-skel-btn"></div>
+                </div>
+            </div>
+
+            <div class="pn-skel-group">
+                <div class="pn-skel-header">
+                    <div class="pn-skel-block pn-skel-icon"></div>
+                    <div style="flex:1;">
+                        <div class="pn-skel-block pn-skel-line w-60" style="margin-bottom:6px;"></div>
+                        <div class="pn-skel-block pn-skel-line w-30"></div>
+                    </div>
+                </div>
+                <div class="pn-skel-item">
+                    <div class="pn-skel-block pn-skel-img"></div>
+                    <div class="pn-skel-lines">
+                        <div class="pn-skel-block pn-skel-line w-60"></div>
+                        <div class="pn-skel-block pn-skel-line w-40"></div>
+                        <div class="pn-skel-block pn-skel-line w-30"></div>
+                    </div>
+                </div>
+                <div class="pn-skel-footer">
+                    <div class="pn-skel-block pn-skel-line w-30"></div>
+                    <div class="pn-skel-block pn-skel-btn"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="pn-resume-footer" id="pnResumeFooter">
+        <div class="pn-resume-inner">
+            <div class="pn-resume-top">
+                <div class="pn-resume-meta">
+                    <span class="lbl">Panier</span>
+                    <span class="val" id="resumeMeta">—</span>
+                </div>
+                <div class="pn-resume-total">
+                    <div class="lbl">Total général</div>
+                    <div class="val" id="resumeTotal">0 F</div>
+                </div>
+            </div>
+
+            <div class="pn-footer-actions">
+                <button class="pn-btn-address" onclick="changerAdresse()">
+                    <i class="fas fa-map-marker-alt"></i> Adresse
+                </button>
+                <button class="pn-btn-clear" onclick="demanderVidage()">
+                    <i class="fas fa-trash-alt"></i> Vider
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="pn-overlay" id="confirmOverlay">
+        <div class="pn-overlay-modal" onclick="event.stopPropagation()">
+            <div class="pn-overlay-icon" id="ovIcon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <div class="pn-overlay-title" id="ovTitle">Confirmation</div>
+            <div class="pn-overlay-text" id="ovText">Êtes-vous sûr ?</div>
+            <div class="pn-overlay-actions">
+                <button class="pn-overlay-btn secondary" onclick="closeOverlay()">Annuler</button>
+                <button class="pn-overlay-btn danger" id="ovConfirmBtn" onclick="confirmAction()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ============================================================
+    // DONNÉES DÉMO
+    // ============================================================
+    const ARTICLES_DEMO = {
+        1: { produit_id: 8, prix: 22000, qte: 1, vendeur: 17, stock: 15,
+             image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=200&h=200&fit=crop',
+             nom: 'Sneakers Adidas blanc homme',
+             taille: '42', couleur: 'Blanc', couleur_hex: '#ffffff',
+             vendeur_nom: 'NIKE FOOT BETA', vendeur_ville: 'Abidjan' },
+        2: { produit_id: 9, prix: 15000, prix_original: 18000, qte: 2, vendeur: 17, stock: 10,
+             image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop',
+             nom: 'Basket Nike rouge taille 42',
+             taille: '42', couleur: 'Rouge', couleur_hex: '#dc3545',
+             vendeur_nom: 'NIKE FOOT BETA', vendeur_ville: 'Abidjan' },
+        3: { produit_id: 2, prix: 7000, qte: 1, vendeur: 18, stock: 5,
+             image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=200&h=200&fit=crop',
+             nom: 'Robe wax élégante taille M',
+             taille: 'M', couleur: null,
+             vendeur_nom: 'AYA FASHION', vendeur_ville: 'Treichville' }
+    };
+
+    let articles = {};
+    let totalActuel = 0;
+    let pendingAction = null;
+
+    // ============================================================
+    // SKELETON → CONTENU RÉEL
+    // ============================================================
+    function afficherSkeleton() {
+        // Le skeleton est déjà dans le HTML
+    }
+
+    function cacherSkeletonEtAfficherPanier() {
+        // 1. Préparer les données
+        articles = JSON.parse(JSON.stringify(ARTICLES_DEMO));
+
+        // 2. Construire le HTML du panier
+        const html = construireHtmlPanier();
+
+        // 3. Fade out du skeleton
+        const skeleton = document.getElementById('pnSkeleton');
+        if (skeleton) {
+            skeleton.style.transition = 'opacity 0.3s';
+            skeleton.style.opacity = '0';
+        }
+
+        // 4. Après 300ms → remplacer par le vrai contenu
+        setTimeout(() => {
+            document.getElementById('pnMain').innerHTML = html;
+            updateAffichage();
+
+            // 5. Faire apparaître le footer (slide up)
+            setTimeout(() => {
+                document.getElementById('pnResumeFooter').classList.add('visible');
+                document.getElementById('headerCount').style.opacity = '1';
+            }, 300);
+
+        }, 300);
+    }
+
+    // ============================================================
+    // CONSTRUCTION HTML PANIER
+    // ============================================================
+    function construireHtmlPanier() {
+        // Grouper par vendeur
+        const parVendeur = {};
+        Object.entries(articles).forEach(([id, art]) => {
+            if (!parVendeur[art.vendeur]) {
+                parVendeur[art.vendeur] = {
+                    vendeur_nom: art.vendeur_nom,
+                    vendeur_ville: art.vendeur_ville,
+                    items: []
+                };
+            }
+            parVendeur[art.vendeur].items.push({ id, ...art });
+        });
+
+        let html = '';
+
+        Object.entries(parVendeur).forEach(([vendeurId, groupe]) => {
+            html += `
+                <div class="pn-group" data-vendeur="${vendeurId}">
+                    <div class="pn-group-header">
+                        <div class="pn-group-icon"><i class="fas fa-store"></i></div>
+                        <div class="pn-group-info">
+                            <div class="pn-group-name">${groupe.vendeur_nom} <i class="fas fa-check-circle"></i></div>
+                            <div class="pn-group-sub">${groupe.items.length} article${groupe.items.length > 1 ? 's' : ''} · ${groupe.vendeur_ville}</div>
+                        </div>
+                    </div>
+                    ${groupe.items.map(art => renderItem(art)).join('')}
+                    <div class="pn-group-footer">
+                        <div class="pn-group-subtotal">
+                            Sous-total
+                            <strong id="subtotal-${vendeurId}">—</strong>
+                        </div>
+                        <button class="pn-btn-order" onclick="commander(${vendeurId})">
+                            <i class="fas fa-arrow-right"></i> Commander
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        return html;
+    }
+
+    function renderItem(art) {
+        const isPromo = art.prix_original && art.prix_original > art.prix;
+
+        return `
+            <div class="pn-item" data-panier-id="${art.id}">
+                <div class="pn-item-img" onclick="voirProduit(${art.produit_id})">
+                    <img src="${art.image}" alt="">
+                </div>
+                <div class="pn-item-info">
+                    <div class="pn-item-name" onclick="voirProduit(${art.produit_id})">${art.nom}</div>
+                    <div class="pn-item-variants">
+                        ${art.taille ? `<span><i class="fas fa-ruler"></i> ${art.taille}</span>` : ''}
+                        ${art.couleur ? `<span><span class="color-dot" style="background:${art.couleur_hex};"></span> ${art.couleur}</span>` : ''}
+                    </div>
+                    <div class="pn-item-bottom">
+                        <div class="pn-item-price">
+                            ${isPromo ? `<span class="pn-item-price-old">${formatFCFA(art.prix_original)} F</span>` : ''}
+                            ${formatFCFA(art.prix)} F
+                        </div>
+                        <div class="pn-qty">
+                            <button onclick="decreaseQty(${art.id})">−</button>
+                            <span id="qty-${art.id}">${art.qte}</span>
+                            <button onclick="increaseQty(${art.id})">+</button>
+                        </div>
+                        <button class="pn-item-delete" onclick="demanderSuppression(${art.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ============================================================
+    // QUANTITÉ
+    // ============================================================
+    function increaseQty(id) {
+        const art = articles[id];
+        if (!art || art.qte >= art.stock) return;
+        art.qte++;
+        updateAffichage();
+    }
+
+    function decreaseQty(id) {
+        const art = articles[id];
+        if (!art || art.qte <= 1) return;
+        art.qte--;
+        updateAffichage();
+    }
+
+    // ============================================================
+    // OVERLAY
+    // ============================================================
+    function openOverlay({ icon, iconClass, title, text, confirmLabel, onConfirm }) {
+        document.getElementById('ovIcon').className = 'pn-overlay-icon ' + (iconClass || '');
+        document.getElementById('ovIcon').innerHTML = `<i class="fas ${icon}"></i>`;
+        document.getElementById('ovTitle').textContent = title;
+        document.getElementById('ovText').textContent = text;
+        document.getElementById('ovConfirmBtn').innerHTML = confirmLabel || 'Confirmer';
+
+        pendingAction = onConfirm;
+        document.getElementById('confirmOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeOverlay() {
+        document.getElementById('confirmOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+        pendingAction = null;
+    }
+
+    function confirmAction() {
+        if (typeof pendingAction === 'function') {
+            const fn = pendingAction;
+            closeOverlay();
+            setTimeout(() => fn(), 100);
+        } else {
+            closeOverlay();
+        }
+    }
+
+    // ============================================================
+    // SUPPRESSION
+    // ============================================================
+    function demanderSuppression(id) {
+        openOverlay({
+            icon: 'fa-trash-alt',
+            title: 'Supprimer cet article ?',
+            text: 'Cet article sera retiré de votre panier.',
+            confirmLabel: '<i class="fas fa-trash-alt"></i> Supprimer',
+            onConfirm: () => supprimerArticle(id)
+        });
+    }
+
+    function supprimerArticle(id) {
+        const item = document.querySelector(`.pn-item[data-panier-id="${id}"]`);
+        if (item) {
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(-20px)';
+            setTimeout(() => {
+                delete articles[id];
+                item.remove();
+                updateAffichage();
+                checkEmpty();
+            }, 300);
+        }
+    }
+
+    // ============================================================
+    // VIDER
+    // ============================================================
+    function demanderVidage() {
+        openOverlay({
+            icon: 'fa-trash-alt',
+            title: 'Vider tout le panier ?',
+            text: 'Tous les articles seront supprimés. Cette action est irréversible.',
+            confirmLabel: '<i class="fas fa-trash-alt"></i> Tout vider',
+            onConfirm: viderPanier
+        });
+    }
+
+    function viderPanier() {
+        document.querySelectorAll('.pn-group').forEach(g => {
+            g.style.transition = 'opacity 0.3s, transform 0.3s';
+            g.style.opacity = '0';
+            g.style.transform = 'translateX(-20px)';
+        });
+        setTimeout(() => {
+            document.querySelectorAll('.pn-group').forEach(g => g.remove());
+            Object.keys(articles).forEach(k => delete articles[k]);
+            updateAffichage();
+            checkEmpty();
+        }, 300);
+    }
+
+    // ============================================================
+    // AUTRES
+    // ============================================================
+    function changerAdresse() {
+        window.location.href = '/set-adresse.html';
+    }
+
+    function commander(vendeurId) {
+        openOverlay({
+            icon: 'fa-shopping-bag',
+            iconClass: 'info',
+            title: 'Commande à venir',
+            text: `La page de commande (vendeur #${vendeurId}) sera bientôt disponible.`,
+            confirmLabel: '<i class="fas fa-check"></i> Compris',
+            onConfirm: null
+        });
+    }
+
+    function voirProduit(produitId) {
+        window.location.href = `/detail-produit.html?id=${produitId}`;
+    }
+
+    // ============================================================
+    // UPDATE AFFICHAGE
+    // ============================================================
+    function updateAffichage() {
+        let totalGeneral = 0;
+        let totalArticles = 0;
+        const totauxVendeur = {};
+        const nbVendeurs = new Set();
+
+        Object.entries(articles).forEach(([id, art]) => {
+            const qtyEl = document.getElementById(`qty-${id}`);
+            if (qtyEl) qtyEl.textContent = art.qte;
+
+            const item = document.querySelector(`.pn-item[data-panier-id="${id}"]`);
+            if (item) {
+                const btns = item.querySelectorAll('.pn-qty button');
+                if (btns[0]) btns[0].disabled = art.qte <= 1;
+                if (btns[1]) btns[1].disabled = art.qte >= art.stock;
+            }
+
+            const sousTotal = art.prix * art.qte;
+            totauxVendeur[art.vendeur] = (totauxVendeur[art.vendeur] || 0) + sousTotal;
+            totalGeneral += sousTotal;
+            totalArticles += art.qte;
+            nbVendeurs.add(art.vendeur);
+        });
+
+        Object.entries(totauxVendeur).forEach(([vendeurId, montant]) => {
+            const el = document.getElementById(`subtotal-${vendeurId}`);
+            if (el) el.textContent = formatFCFA(montant) + ' F';
+        });
+
+        const metaEl = document.getElementById('resumeMeta');
+        if (metaEl) {
+            metaEl.textContent = `${nbVendeurs.size} vendeur${nbVendeurs.size > 1 ? 's' : ''} · ${totalArticles} article${totalArticles > 1 ? 's' : ''}`;
+        }
+
+        const headerCount = document.getElementById('headerCount');
+        if (headerCount) headerCount.textContent = `${totalArticles} article${totalArticles > 1 ? 's' : ''}`;
+
+        animateTotal(totalActuel, totalGeneral);
+        totalActuel = totalGeneral;
+    }
+
+    // ============================================================
+    // ANIMATION TOTAL
+    // ============================================================
+    function animateTotal(start, end, duration = 700) {
+        const el = document.getElementById('resumeTotal');
+        if (!el) return;
+
+        if (start === end) {
+            el.textContent = formatFCFA(end) + ' F';
+            return;
+        }
+
+        const startTime = performance.now();
+
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = Math.floor(start + (end - start) * eased);
+
+            el.textContent = formatFCFA(current) + ' F';
+
+            if (progress < 1) requestAnimationFrame(update);
+            else el.textContent = formatFCFA(end) + ' F';
+        }
+
+        requestAnimationFrame(update);
+    }
+
+    // ============================================================
+    // CHECK EMPTY
+    // ============================================================
+    function checkEmpty() {
+        if (Object.keys(articles).length === 0) {
+            const footer = document.getElementById('pnResumeFooter');
+            if (footer) footer.classList.remove('visible');
+
+            setTimeout(() => {
+                if (footer) footer.style.display = 'none';
+            }, 500);
+
+            document.getElementById('pnMain').innerHTML = `
+                <div class="pn-empty">
+                    <div class="pn-empty-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <h3>Votre panier est vide</h3>
+                    <p>Découvrez des milliers de produits proposés par nos vendeurs partenaires.</p>
+                    <button class="pn-empty-btn" onclick="window.location.href='/market'">
+                        <i class="fas fa-store"></i> Explorer le marché
+                    </button>
+                </div>
+            `;
+            document.getElementById('headerCount').textContent = '0 article';
+        }
+    }
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function formatFCFA(n) {
+        return (Math.round(Number(n) || 0)).toLocaleString('fr-FR').replace(/\s/g, ' ');
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('resumeTotal').textContent = '0 F';
+
+        document.getElementById('confirmOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'confirmOverlay') closeOverlay();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeOverlay();
+        });
+
+        // Délai simulant le chargement API (2s) → puis affichage
+        setTimeout(() => {
+            cacherSkeletonEtAfficherPanier();
+        }, 1800);
+    });
+    </script>
+
+</body>
+</html>

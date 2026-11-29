@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#156FE6">
+    <title>Connexion — VirtMark</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- ZONE BLEUE (header)                                      -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="header">
+        <h1>Connectez-vous pour retrouver vos commandes.</h1>
+
+        <div class="shapes">
+            <i class="fas fa-shopping-bag shape-bag"></i>
+            <i class="fas fa-store shape-store-sm"></i>
+            <div class="shape-circle c1"></div>
+            <div class="shape-circle c2"></div>
+            <div class="shape-circle c3"></div>
+            <div class="shape-dot"></div>
+            <i class="fas fa-cart-shopping shape-cart"></i>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- SLIDE BLANC                                              -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="form-card">
+        <h2>Connexion</h2>
+
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label for="identifier">Email ou nom d'utilisateur</label>
+                <div class="input-wrapper">
+                    <input type="text" id="identifier" placeholder="exemple@email.com ou @ivan_ipote" autocomplete="username" required>
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" class="toggle-password" id="togglePassword" aria-label="Afficher le mot de passe">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="forgot-link">
+                <a href="#" id="forgotBtn">Mot de passe oublié ?</a>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Se connecter</span>
+            </button>
+        </form>
+
+        <div class="divider">
+            <span>ou</span>
+        </div>
+
+        <div class="alt-actions">
+            <button class="btn-alt" type="button" id="guestBtn">
+                <i class="fas fa-user"></i> Sans compte
+            </button>
+            <button class="btn-alt" type="button" id="googleBtn">
+                <i class="fab fa-google"></i> Google
+            </button>
+        </div>
+
+        <div class="bottom-link">
+            Pas encore de compte ? <a href="/register">S'inscrire</a>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/shared.js"></script>
+    <script src="/js/login.js"></script>
+
+</body>
+</html>

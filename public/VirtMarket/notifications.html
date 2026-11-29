@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Notifications — VirtMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/notifications.css">
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="nf-header">
+    <button class="nf-back" onclick="retour()" aria-label="Retour">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="nf-header-txt">
+        <div class="nf-header-titre">Notifications</div>
+        <div class="nf-header-sub" id="nfSousTitre">Chargement…</div>
+    </div>
+    <button class="nf-tout-lire" id="nfToutLire" onclick="toutMarquerLu()" disabled>
+        <i class="fas fa-check-double"></i> Tout lire
+    </button>
+</div>
+
+<!-- ═══════════ FILTRES ═══════════ -->
+<div class="nf-filtres" id="nfFiltres">
+    <button class="nf-filtre active" data-filtre="tous" onclick="changerFiltre('tous', this)">Toutes</button>
+    <button class="nf-filtre" data-filtre="non-lu" onclick="changerFiltre('non-lu', this)">Non lues</button>
+    <button class="nf-filtre" data-filtre="commande" onclick="changerFiltre('commande', this)">Commandes</button>
+    <button class="nf-filtre" data-filtre="annonce" onclick="changerFiltre('annonce', this)">Annonces</button>
+</div>
+
+<!-- ═══════════ LISTE ═══════════ -->
+<div class="nf-liste" id="nfListe">
+    <div class="nf-chargement">
+        <div class="nf-spinner"></div>
+        <div>Chargement de vos notifications…</div>
+    </div>
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/shared.js"></script>
+<script src="/js/notifications.js"></script>
+
+</body>
+</html>

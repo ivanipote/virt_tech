@@ -4,6 +4,7 @@
 const express = require('express');
 const router = express.Router();
 const service = require('../services/coursService');
+const { exigerConnexion } = require('../middleware/auth');
 
 function admin(req, res, next) {
     const attendu = process.env.ADMIN_TOKEN;
@@ -32,7 +33,7 @@ function gerer(fonction) {
     };
 }
 
-router.get('/', gerer(async () => {
+router.get('/', exigerConnexion, gerer(async () => {
     return { cours: await service.lister() };
 }));
 
@@ -40,11 +41,11 @@ router.get('/admin/tous', admin, gerer(async () => {
     return { cours: await service.listerTous() };
 }));
 
-router.get('/:slug', gerer(async (req) => {
+router.get('/:slug', exigerConnexion, gerer(async (req) => {
     return { cours: await service.lire(req.params.slug) };
 }));
 
-router.post('/:slug/vue', gerer(async (req) => {
+router.post('/:slug/vue', exigerConnexion, gerer(async (req) => {
     return await service.ajouterVue(req.params.slug);
 }));
 

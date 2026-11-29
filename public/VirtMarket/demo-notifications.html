@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>DÉMO — Notifications | VirtMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --blue: #156FE6;
+            --blue-dark: #0F1B4D;
+            --blue-light: #eaf1ff;
+            --green: #22c55e;
+            --red: #dc3545;
+            --yellow: #f59e0b;
+            --bg: #eef1f7;
+            --border: #e6e8ef;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+
+        /* ═══════════ HEADER ═══════════ */
+        .nf-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--blue);
+            color: #fff;
+            padding: calc(12px + var(--safe-top)) 16px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(21,111,230,.25);
+        }
+        .nf-back {
+            width: 38px; height: 38px;
+            border-radius: 11px;
+            background: rgba(255,255,255,.18);
+            border: none;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: .15s;
+        }
+        .nf-back:active { background: rgba(255,255,255,.32); transform: scale(.95); }
+
+        .nf-header-txt { flex: 1; min-width: 0; }
+        .nf-header-titre { font-size: 15.5px; font-weight: 800; }
+        .nf-header-sub { font-size: 11px; opacity: .85; margin-top: 1px; }
+
+        .nf-tout-lire {
+            background: rgba(255,255,255,.18);
+            border: none;
+            color: #fff;
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: .15s;
+        }
+        .nf-tout-lire:active { background: rgba(255,255,255,.32); }
+        .nf-tout-lire:disabled { opacity: .45; cursor: default; }
+
+        /* ═══════════ FILTRES ═══════════ */
+        .nf-filtres {
+            display: flex;
+            gap: 8px;
+            padding: 12px 14px 4px;
+            max-width: 620px;
+            margin: 0 auto;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nf-filtres::-webkit-scrollbar { display: none; }
+
+        .nf-filtre {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            color: var(--muted);
+            border-radius: 20px;
+            padding: 7px 15px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: .15s;
+            flex-shrink: 0;
+        }
+        .nf-filtre.active {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+        }
+
+        /* ═══════════ LISTE ═══════════ */
+        .nf-liste {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 10px 14px;
+        }
+
+        .nf-item {
+            display: flex;
+            gap: 13px;
+            padding: 14px;
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 9px;
+            cursor: pointer;
+            transition: .15s;
+            position: relative;
+            overflow: hidden;
+        }
+        .nf-item:active { transform: scale(.99); }
+        .nf-item:hover { box-shadow: 0 4px 14px rgba(15,27,77,.08); }
+
+        /* Non lu : bordure gauche colorée + fond léger */
+        .nf-item.non-lu { background: #fafcff; }
+        .nf-item.non-lu::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3.5px;
+            background: var(--blue);
+        }
+
+        .nf-ico {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .nf-ico.haute   { background: #fee2e2; color: var(--red); }
+        .nf-ico.moyenne { background: #fef3c7; color: var(--yellow); }
+        .nf-ico.basse   { background: var(--blue-light); color: var(--blue); }
+
+        .nf-corps { flex: 1; min-width: 0; }
+        .nf-titre {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            line-height: 1.35;
+        }
+        .nf-msg {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-top: 3px;
+        }
+        .nf-date {
+            font-size: 10.5px;
+            color: #9ca3af;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nf-pastille {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--blue);
+            flex-shrink: 0;
+            align-self: center;
+        }
+        .nf-chevron {
+            color: #c7ccd6;
+            font-size: 13px;
+            align-self: center;
+            flex-shrink: 0;
+        }
+
+        /* ═══════════ ÉTATS ═══════════ */
+        .nf-vide {
+            text-align: center;
+            padding: 60px 24px;
+            color: var(--muted);
+        }
+        .nf-vide i {
+            font-size: 42px;
+            color: #c7d9fb;
+            display: block;
+            margin-bottom: 15px;
+        }
+        .nf-vide div {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+        }
+        .nf-vide span {
+            font-size: 12.5px;
+            display: block;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        /* ═══════════ RESPONSIVE ═══════════ */
+        @media (min-width: 620px) {
+            .nf-liste { padding: 12px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="nf-header">
+    <button class="nf-back" onclick="retour()"><i class="fas fa-arrow-left"></i></button>
+    <div class="nf-header-txt">
+        <div class="nf-header-titre">Notifications</div>
+        <div class="nf-header-sub" id="nfSousTitre">—</div>
+    </div>
+    <button class="nf-tout-lire" id="nfToutLire" onclick="toutMarquerLu()">
+        <i class="fas fa-check-double"></i> Tout lire
+    </button>
+</div>
+
+<!-- ═══════════ FILTRES ═══════════ -->
+<div class="nf-filtres" id="nfFiltres">
+    <button class="nf-filtre active" data-filtre="tous" onclick="changerFiltre('tous', this)">Toutes</button>
+    <button class="nf-filtre" data-filtre="non-lu" onclick="changerFiltre('non-lu', this)">Non lues</button>
+    <button class="nf-filtre" data-filtre="commande" onclick="changerFiltre('commande', this)">Commandes</button>
+</div>
+
+<!-- ═══════════ LISTE ═══════════ -->
+<div class="nf-liste" id="nfListe"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DÉMO — PAGE NOTIFICATIONS
+   Même rendu que la sidebar du vendeur.
+   Données fictives : le clic redirige (simulation).
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+
+    // ─── Icônes par type (reprises du vendeur) ───
+    const ICONES = {
+        nouvelle_commande:   'fa-shopping-cart',
+        commande_payee:      'fa-money-check-dollar',
+        commande_creee:      'fa-receipt',
+        commande_acceptee:   'fa-check',
+        commande_refusee:    'fa-ban',
+        commande_recuperee:  'fa-flag-checkered',
+        commande_livree:     'fa-truck-fast',
+        paiement_recu:       'fa-money-bill-wave',
+        retour_demande:      'fa-rotate-left',
+        echec_livraison:     'fa-triangle-exclamation',
+        solde_credite:       'fa-coins',
+        rupture_stock:       'fa-box-open',
+        message_admin:       'fa-comment-dots',
+        annonce:             'fa-bullhorn',
+        rappel_recuperation: 'fa-clock',
+        client_arrive:       'fa-person-walking'
+    };
+
+    const COULEURS = {
+        haute: 'haute',
+        moyenne: 'moyenne',
+        basse: 'basse'
+    };
+
+    // ─── Notifications de démo ───
+    let NOTIFICATIONS = [
+        {
+            id: 1, type: 'commande_recuperee', priorite: 'haute', lu: false,
+            titre: 'Commande terminée ✅',
+            message: 'Votre commande VM-M2-MULEN7X7 est terminée. Merci !',
+            lien: '/detailcom2.html?id=13',
+            minutes: 3
+        },
+        {
+            id: 2, type: 'paiement_recu', priorite: 'haute', lu: false,
+            titre: 'Paiement confirmé',
+            message: '20 F reçus pour la commande VM-M2-MULEN7X7',
+            lien: '/detailcom2.html?id=13',
+            minutes: 12
+        },
+        {
+            id: 3, type: 'commande_acceptee', priorite: 'haute', lu: false,
+            titre: 'Commande acceptée',
+            message: 'NIKE FOOT BETA a accepté votre commande',
+            lien: '/commandes.html',
+            minutes: 45
+        },
+        {
+            id: 4, type: 'rappel_recuperation', priorite: 'haute', lu: true,
+            titre: '⏰ Rappel — Récupérez votre colis',
+            message: 'Il vous reste 36h pour récupérer votre commande',
+            lien: '/detailcom2.html?id=13',
+            minutes: 180
+        },
+        {
+            id: 5, type: 'commande_livree', priorite: 'haute', lu: true,
+            titre: 'Commande livrée',
+            message: 'Votre commande VM-M1-MUIXW1BZ a été livrée',
+            lien: '/detailcom.html?id=10',
+            minutes: 1500
+        },
+        {
+            id: 6, type: 'annonce', priorite: 'moyenne', lu: true,
+            titre: '🎉 Nouvelle boutique disponible',
+            message: 'ARTICLE_TECH vient de rejoindre VirtMark',
+            lien: '/market',
+            minutes: 2800
+        },
+        {
+            id: 7, type: 'message_admin', priorite: 'moyenne', lu: true,
+            titre: 'Message de VirtMark',
+            message: 'Bienvenue sur VirtMark ! Découvrez les boutiques près de chez vous.',
+            lien: '/market',
+            minutes: 10000
+        }
+    ];
+
+    let filtreActif = 'tous';
+
+    // ─── Utilitaires ───
+    function escapeHtml(s) {
+        if (s === null || s === undefined) return '';
+        return String(s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function tempsRelatif(minutes) {
+        if (minutes < 1) return "À l'instant";
+        if (minutes < 60) return `Il y a ${minutes} min`;
+        const h = Math.floor(minutes / 60);
+        if (h < 24) return `Il y a ${h}h`;
+        const j = Math.floor(h / 24);
+        if (j === 1) return 'Hier';
+        if (j < 7) return `Il y a ${j} jours`;
+        return `Il y a ${Math.floor(j / 7)} sem.`;
+    }
+
+    window.retour = function () {
+        if (document.referrer) history.back();
+        else window.location.href = '/market';
+    };
+
+    // ═══════════════════════════════════════════════════════════
+    // RENDU
+    // ═══════════════════════════════════════════════════════════
+    function rendre() {
+        let liste = NOTIFICATIONS;
+
+        // ─── Filtrer ───
+        if (filtreActif === 'non-lu') {
+            liste = liste.filter(n => !n.lu);
+        } else if (filtreActif === 'commande') {
+            liste = liste.filter(n =>
+                n.type.includes('commande') ||
+                n.type.includes('paiement') ||
+                n.type.includes('livraison') ||
+                n.type.includes('recuperation')
+            );
+        }
+
+        const nonLues = NOTIFICATIONS.filter(n => !n.lu).length;
+
+        // ─── Sous-titre ───
+        document.getElementById('nfSousTitre').textContent =
+            nonLues > 0
+                ? `${nonLues} non lue${nonLues > 1 ? 's' : ''}`
+                : 'Tout est à jour';
+
+        // ─── Bouton « tout lire » ───
+        document.getElementById('nfToutLire').disabled = nonLues === 0;
+
+        // ─── Liste ───
+        const zone = document.getElementById('nfListe');
+
+        if (!liste.length) {
+            zone.innerHTML = `
+                <div class="nf-vide">
+                    <i class="fas fa-bell-slash"></i>
+                    <div>${filtreActif === 'non-lu' ? 'Aucune notification non lue' : 'Aucune notification'}</div>
+                    <span>${filtreActif === 'non-lu'
+                        ? 'Vous êtes à jour !'
+                        : 'Vous recevrez ici les nouvelles de vos commandes.'}</span>
+                </div>`;
+            return;
+        }
+
+        zone.innerHTML = `<div>${liste.map(n => {
+            const ico = ICONES[n.type] || 'fa-bell';
+            const coul = COULEURS[n.priorite] || 'basse';
+
+            return `
+                <div class="nf-item ${!n.lu ? 'non-lu' : ''}" onclick="ouvrirNotif(${n.id})">
+                    <div class="nf-ico ${coul}"><i class="fas ${ico}"></i></div>
+                    <div class="nf-corps">
+                        <div class="nf-titre">${escapeHtml(n.titre)}</div>
+                        ${n.message ? `<div class="nf-msg">${escapeHtml(n.message)}</div>` : ''}
+                        <div class="nf-date">
+                            <i class="far fa-clock"></i> ${tempsRelatif(n.minutes)}
+                        </div>
+                    </div>
+                    ${!n.lu
+                        ? '<div class="nf-pastille"></div>'
+                        : '<i class="fas fa-chevron-right nf-chevron"></i>'}
+                </div>
+            `;
+        }).join('')}</div>`;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ACTIONS
+    // ═══════════════════════════════════════════════════════════
+    window.changerFiltre = function (filtre, el) {
+        filtreActif = filtre;
+        document.querySelectorAll('.nf-filtre').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        rendre();
+    };
+
+    window.ouvrirNotif = function (id) {
+        const n = NOTIFICATIONS.find(x => x.id === id);
+        if (!n) return;
+
+        // Marquer comme lue
+        n.lu = true;
+        rendre();
+
+        // Rediriger vers la page concernée
+        if (n.lien) {
+            // Démo : on affiche la destination au lieu de naviguer
+            alert(`Démo : redirection vers ${n.lien}`);
+            // En vrai :
+            // window.location.href = n.lien;
+        }
+    };
+
+    window.toutMarquerLu = function () {
+        NOTIFICATIONS.forEach(n => { n.lu = true; });
+        rendre();
+    };
+
+    // ─── Démarrage ───
+    document.addEventListener('DOMContentLoaded', rendre);
+
+})();
+</script>
+
+</body>
+</html>

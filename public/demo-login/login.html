@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#156FE6">
+    <title>Connexion — VirtTech</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/virttech.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- ZONE BLEUE (header)                                      -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <header class="header banniere-login">
+    <div class="header-bg"></div>
+    <div class="header-glow"></div>
+
+    <div class="header-contenu">
+        <span class="header-marque">VirtTech <small>by Ipote</small></span>
+        <h1>Connecte-toi pour retrouver ton espace VirtTech.</h1>
+
+        <div class="header-reseaux">
+            <a class="btn-reseau btn-wa" href="https://chat.whatsapp.com/E0R5J94ianv8fZDJGkkMBG" target="_blank" rel="noopener">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
+            </a>
+            <a class="btn-reseau btn-tt" href="https://www.tiktok.com/@virttechdev" target="_blank" rel="noopener">
+                <i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok
+            </a>
+        </div>
+    </div>
+</header>
+
+    <div class="form-card">
+        <h2>Connexion</h2>
+
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label for="identifier">Email ou nom d'utilisateur</label>
+                <div class="input-wrapper">
+                    <input type="text" id="identifier" placeholder="exemple@email.com ou @ivan_ipote" autocomplete="username" required>
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" class="toggle-password" id="togglePassword" aria-label="Afficher le mot de passe">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="forgot-link">
+                <a href="#" id="forgotBtn">Mot de passe oublié ?</a>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Se connecter</span>
+            </button>
+        </form>
+
+        <div class="divider">
+            <span>ou</span>
+        </div>
+
+        <div class="alt-actions">
+            <button class="btn-alt" type="button" id="guestBtn">
+                <i class="fas fa-user"></i> Sans compte
+            </button>
+            <button class="btn-alt" type="button" id="googleBtn">
+                <i class="fab fa-google"></i> Google
+            </button>
+        </div>
+
+        <div class="bottom-link">
+            Pas encore de compte ? <a href="/register">S'inscrire</a>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/demo-api.js"></script>
+    <script src="js/login.js"></script>
+
+</body>
+</html>

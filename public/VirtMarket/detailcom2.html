@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#7c3aed">
+    <title>Ma commande — VirtMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --violet: #7c3aed;
+            --violet-dark: #5b21b6;
+            --violet-light: #f3e8ff;
+            --blue: #156FE6;
+            --green: #22c55e;
+            --green-dark: #15803d;
+            --red: #dc3545;
+            --yellow: #f59e0b;
+            --bg: #eef1f7;
+            --border: #e6e8ef;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: calc(30px + var(--safe-bottom));
+        }
+
+        /* ═══════════ HEADER ═══════════ */
+        .dc-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--violet);
+            color: #fff;
+            padding: calc(12px + var(--safe-top)) 16px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(124,58,237,.25);
+        }
+        .dc-back {
+            width: 38px; height: 38px;
+            border-radius: 11px;
+            background: rgba(255,255,255,.18);
+            border: none;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: .15s;
+        }
+        .dc-back:active { background: rgba(255,255,255,.3); transform: scale(.95); }
+        .dc-header-txt { flex: 1; min-width: 0; }
+        .dc-header-titre { font-size: 15.5px; font-weight: 800; }
+        .dc-header-ref {
+            font-size: 10.5px;
+            opacity: .85;
+            font-family: 'Courier New', monospace;
+            margin-top: 1px;
+        }
+
+        /* ═══════════ CONTENEUR ═══════════ */
+        .dc-wrap {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .dc-card {
+            background: #fff;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(15,27,77,.05);
+        }
+
+        /* ═══════════ STATUT ═══════════ */
+        .dc-statut {
+            padding: 18px 16px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+        .dc-statut.attente { background: linear-gradient(135deg,#fffbf0,#fef3c7); }
+        .dc-statut.pret    { background: linear-gradient(135deg,#faf7ff,#f3e8ff); }
+        .dc-statut.route   { background: linear-gradient(135deg,#eef6ff,#dbeafe); }
+        .dc-statut.fini    { background: linear-gradient(135deg,#f0fbf5,#e6f7ee); }
+        .dc-statut.refuse  { background: linear-gradient(135deg,#fff5f5,#fee2e2); }
+
+        .dc-statut-ico {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .dc-statut.attente .dc-statut-ico { background: var(--yellow); }
+        .dc-statut.pret    .dc-statut-ico { background: var(--violet); }
+        .dc-statut.route   .dc-statut-ico { background: var(--blue); animation: pulse 1.8s infinite; }
+        .dc-statut.fini    .dc-statut-ico { background: var(--green); }
+        .dc-statut.refuse  .dc-statut-ico { background: var(--red); }
+
+        @keyframes pulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%     { opacity: .6; transform: scale(.9); }
+        }
+
+        .dc-statut-txt { flex: 1; min-width: 0; }
+        .dc-statut-titre { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.25; }
+        .dc-statut-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+        /* ─── Chrono ─── */
+        .dc-chrono {
+            margin: 0 16px 16px;
+            padding: 12px 14px;
+            background: #fffbf0;
+            border: 1.5px solid #fde68a;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .dc-chrono.urgent { background: #fff5f5; border-color: #fecaca; }
+        .dc-chrono-ico {
+            width: 34px; height: 34px;
+            border-radius: 9px;
+            background: #fef3c7;
+            color: #b45309;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .dc-chrono.urgent .dc-chrono-ico { background: #fee2e2; color: var(--red); }
+        .dc-chrono-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+        .dc-chrono-val {
+            font-size: 17px;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            color: #b45309;
+            margin-top: 1px;
+            letter-spacing: .5px;
+        }
+        .dc-chrono.urgent .dc-chrono-val { color: var(--red); }
+
+        /* ═══════════ BOUTIQUE ═══════════ */
+        .dc-sec-titre {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--muted);
+            padding: 14px 16px 9px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .dc-sec-titre i { color: var(--violet); }
+
+        .dc-boutique-nom {
+            padding: 0 16px;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--violet-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dc-boutique-bloc {
+            margin: 11px 16px;
+            background: #faf7ff;
+            border: 1.5px solid #e9d5ff;
+            border-radius: 12px;
+            padding: 13px 14px;
+        }
+        .dc-boutique-adr {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.4;
+        }
+        .dc-boutique-instr {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.5;
+            font-style: italic;
+        }
+        .dc-boutique-gps {
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            color: var(--muted);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dc-boutique-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+            padding: 0 16px 16px;
+        }
+        .dc-btn-map {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 13px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: .15s;
+            border: 1.5px solid;
+        }
+        .dc-btn-map.carte {
+            background: var(--violet);
+            color: #fff;
+            border-color: var(--violet);
+        }
+        .dc-btn-map.carte:active { background: var(--violet-dark); }
+        .dc-btn-map.appel {
+            background: #fff;
+            color: var(--violet);
+            border-color: #e9d5ff;
+        }
+        .dc-btn-map.appel:active { background: var(--violet-light); }
+
+        /* ═══════════ ARTICLES ═══════════ */
+        .dc-article {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-top: 1px solid #f2f4f8;
+        }
+        .dc-article-img {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            background: #f0f2f5;
+            display: flex; align-items: center; justify-content: center;
+            color: #b8bec9;
+            font-size: 16px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .dc-article-img img { width: 100%; height: 100%; object-fit: cover; }
+        .dc-article-info { flex: 1; min-width: 0; }
+        .dc-article-nom {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .dc-article-var { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .dc-article-qte {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--violet);
+            background: var(--violet-light);
+            padding: 3px 9px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .dc-article-prix {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            min-width: 66px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* ─── Totaux ─── */
+        .dc-totaux {
+            padding: 14px 16px 16px;
+            border-top: 2px dashed var(--border);
+        }
+        .dc-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 13px;
+        }
+        .dc-total-row .lbl { color: var(--muted); font-weight: 600; }
+        .dc-total-row .val { font-weight: 700; color: var(--text); }
+        .dc-total-row.grand {
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .dc-total-row.grand .lbl { font-size: 15px; font-weight: 800; color: var(--text); }
+        .dc-total-row.grand .val { font-size: 22px; font-weight: 800; color: var(--violet); }
+
+        /* ═══════════ BOUTON J'ARRIVE ═══════════ */
+        .dc-cta {
+            padding: 16px;
+        }
+        .dc-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 19px;
+            font-family: inherit;
+            font-size: 16.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: .15s;
+        }
+        .dc-btn:active { transform: scale(.98); }
+        .dc-btn:disabled { opacity: .6; cursor: wait; }
+        .dc-btn.arrive {
+            background: linear-gradient(135deg, var(--violet), #a78bfa);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(124,58,237,.35);
+            font-size: 18px;
+            padding: 22px;
+        }
+        .dc-btn.arrive:active { box-shadow: 0 3px 12px rgba(124,58,237,.35); }
+
+        .dc-cta-note {
+            font-size: 11.5px;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.5;
+            margin-top: 11px;
+            padding: 0 6px;
+        }
+
+        /* ─── Déjà signalé ─── */
+        .dc-signale {
+            background: linear-gradient(135deg,#eef6ff,#dbeafe);
+            border: 1.5px solid #93c5fd;
+            border-radius: 14px;
+            padding: 17px;
+            margin: 16px;
+            text-align: center;
+        }
+        .dc-signale-ico {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: var(--blue);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 21px;
+            margin: 0 auto 11px;
+        }
+        .dc-signale-titre { font-size: 16px; font-weight: 800; color: #1e40af; margin-bottom: 5px; }
+        .dc-signale-txt { font-size: 12.5px; color: #1e3a8a; line-height: 1.5; }
+
+        /* ═══════════ CHOIX PAIEMENT ═══════════ */
+        .dc-paiement-titre {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            text-align: center;
+            padding: 4px 16px 3px;
+        }
+        .dc-paiement-sub {
+            font-size: 12.5px;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.5;
+            padding: 0 20px 14px;
+        }
+
+        .dc-paiement-choix {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 0 16px 16px;
+        }
+
+        .dc-choix {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
+            transition: .15s;
+            width: 100%;
+        }
+        .dc-choix:active { transform: scale(.985); }
+        .dc-choix:disabled { opacity: .6; cursor: wait; }
+        .dc-choix.cash:active { border-color: var(--violet); background: #faf7ff; }
+        .dc-choix.ligne:active { border-color: var(--green); background: #f0fbf5; }
+
+        .dc-choix-ico {
+            width: 48px; height: 48px;
+            border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .dc-choix.cash .dc-choix-ico { background: var(--violet); }
+        .dc-choix.ligne .dc-choix-ico { background: var(--green); }
+
+        .dc-choix-txt { flex: 1; min-width: 0; }
+        .dc-choix-titre { font-size: 15px; font-weight: 800; color: var(--text); }
+        .dc-choix-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+        .dc-choix-go { color: var(--muted); font-size: 15px; flex-shrink: 0; }
+
+        /* ─── Paiement choisi ─── */
+        .dc-paye-choix {
+            margin: 16px;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            border: 1.5px solid;
+        }
+        .dc-paye-choix.cash { background: #faf7ff; border-color: #e9d5ff; }
+        .dc-paye-choix.ligne { background: #f0fbf5; border-color: #bfebd3; }
+        .dc-paye-choix-ico {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .dc-paye-choix.cash .dc-paye-choix-ico { background: var(--violet); }
+        .dc-paye-choix.ligne .dc-paye-choix-ico { background: var(--green); }
+        .dc-paye-choix-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+        .dc-paye-choix.cash .dc-paye-choix-lbl { color: var(--violet-dark); }
+        .dc-paye-choix.ligne .dc-paye-choix-lbl { color: var(--green-dark); }
+        .dc-paye-choix-titre { font-size: 15.5px; font-weight: 800; margin-top: 2px; color: var(--text); }
+        .dc-paye-choix-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+        /* ═══════════ DÉROULÉ ═══════════ */
+        .dc-tl { padding: 6px 16px 18px; position: relative; }
+        .dc-tl-etape {
+            display: flex;
+            gap: 13px;
+            padding-bottom: 16px;
+            position: relative;
+        }
+        .dc-tl-etape:last-child { padding-bottom: 0; }
+        .dc-tl-etape::before {
+            content: '';
+            position: absolute;
+            left: 11px; top: 24px; bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+        .dc-tl-etape:last-child::before { display: none; }
+        .dc-tl-etape.fait::before { background: #bbf7d0; }
+
+        .dc-tl-dot {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px;
+            color: #b8bec9;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+        .dc-tl-etape.fait .dc-tl-dot { background: var(--green); border-color: var(--green); color: #fff; }
+        .dc-tl-etape.en_cours .dc-tl-dot {
+            background: var(--violet); border-color: var(--violet); color: #fff;
+            animation: pulse 1.8s infinite;
+        }
+
+        .dc-tl-corps { flex: 1; min-width: 0; padding-top: 1px; }
+        .dc-tl-label { font-size: 13.5px; font-weight: 800; color: var(--text); }
+        .dc-tl-etape.a_venir .dc-tl-label { color: #b0b7c3; }
+        .dc-tl-note { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+        .dc-tl-date {
+            font-size: 10.5px;
+            font-family: 'Courier New', monospace;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        /* ═══════════ CHARGEMENT / ERREUR ═══════════ */
+        .dc-loading {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 20px;
+            text-align: center;
+        }
+        .dc-spinner {
+            width: 34px; height: 34px;
+            border: 3px solid var(--border);
+            border-top-color: var(--violet);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .dc-alerte {
+            background: #fff5f5;
+            border: 1.5px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            gap: 9px;
+            line-height: 1.5;
+        }
+        .dc-alerte i { margin-top: 2px; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+
+<div class="dc-header">
+    <button class="dc-back" onclick="retour()"><i class="fas fa-arrow-left"></i></button>
+    <div class="dc-header-txt">
+        <div class="dc-header-titre">Ma commande</div>
+        <div class="dc-header-ref" id="hRef">—</div>
+    </div>
+</div>
+
+<div id="contenu">
+    <div class="dc-loading">
+        <div class="dc-spinner"></div>
+        <div>Chargement de votre commande…</div>
+    </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DÉTAIL COMMANDE MODE 2 — côté CLIENT (mobile)
+   Toutes les valeurs viennent du SERVEUR.
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+
+    const POLLING_MS = 15000;
+
+    let commande = null;
+    let produits = [];
+    let boutique = null;
+    let infosClient = null;
+    let etapes = [];
+    let envoiEnCours = false;
+    let pollTimer = null;
+    let chronoTimer = null;
+    let dernierStatut = null;
+    let dejaArrive = false;
+
+    const $ = id => document.getElementById(id);
+
+    function esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    const fcfa = n => Number(n || 0).toLocaleString('fr-FR');
+
+    async function api(url, options = {}) {
+        const res = await fetch(url, {
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            ...options
+        });
+        let data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        return { ok: res.ok, status: res.status, data };
+    }
+
+    function idCommande() {
+        return parseInt(new URLSearchParams(window.location.search).get('id'));
+    }
+
+    window.retour = function () {
+        window.location.href = '/commandes.html';
+    };
+
+    // ═══════════════════════════════════════════════════════════
+    // CHARGEMENT
+    // ═══════════════════════════════════════════════════════════
+    async function charger(silencieux = false) {
+        const id = idCommande();
+        if (!id) { window.location.href = '/commandes.html'; return; }
+
+        const { ok, status, data } = await api(`/api/client/commande/mode2/client/${id}`);
+
+        if (status === 401 || status === 403) {
+            window.location.href = '/login';
+            return;
+        }
+        if (!ok || !data || !data.success) {
+            $('contenu').innerHTML = `
+                <div class="dc-loading">
+                    <i class="fas fa-exclamation-triangle" style="font-size:38px;color:#f59e0b;"></i>
+                    <div style="font-weight:800;color:#1a1a2e;font-size:15px;">Commande introuvable</div>
+                    <div style="font-size:13px;line-height:1.5;">${esc(data?.error || 'Impossible de charger cette commande.')}</div>
+                    <button class="dc-btn" style="background:#f4f6fa;border:1.5px solid #e6e8ef;margin-top:8px;max-width:280px;"
+                        onclick="retour()">Retour à mes commandes</button>
+                </div>`;
+            return;
+        }
+
+        commande = data.commande || {};
+        produits = data.produits || [];
+        boutique = data.boutique || null;
+        infosClient = data.client || {};
+        etapes = (data.detail && data.detail.etapes) || [];
+
+        $('hRef').textContent = commande.reference || '—';
+
+        // Re-rendu seulement si quelque chose de visible a changé
+        const signature = [
+            commande.statut,
+            commande.mode_paiement || '',
+            commande.date_client_arrive || ''
+        ].join('|');
+
+        if (silencieux && signature === dernierStatut) return;
+        dernierStatut = signature;
+
+        rendre();
+        demarrerChrono();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // RENDU
+    // ═══════════════════════════════════════════════════════════
+    function rendre() {
+        dejaArrive = !!commande.date_client_arrive;
+        $('contenu').innerHTML = `
+            <div class="dc-wrap">
+                ${blocStatut()}
+                ${blocBoutique()}
+                ${blocArticles()}
+                ${blocAction()}
+                ${blocDeroule()}
+            </div>
+        `;
+    }
+
+    // ─── 1. STATUT + CHRONO ───
+    function blocStatut() {
+        const st = commande.statut;
+        let cls, ico, titre, sub;
+
+        if (st === 'refuse') {
+            cls = 'refuse'; ico = 'fa-times';
+            titre = 'Commande refusée';
+            sub = commande.raison_refus
+                ? `Motif : « ${esc(commande.raison_refus)} »`
+                : 'La boutique n\'a pas pu honorer cette commande.';
+
+        } else if (st === 'paye_et_recupere') {
+            cls = 'fini'; ico = 'fa-check';
+            titre = 'Commande récupérée';
+            sub = 'Merci pour votre achat !';
+
+        } else if (st === 'en_attente') {
+            cls = 'attente'; ico = 'fa-hourglass-half';
+            titre = 'En attente de la boutique';
+            sub = 'Le vendeur va examiner votre commande.';
+
+        } else if (dejaArrive) {
+            cls = 'route'; ico = 'fa-person-walking';
+            titre = 'Vous êtes en route !';
+            sub = 'La boutique a été prévenue de votre arrivée.';
+
+        } else {
+            cls = 'pret'; ico = 'fa-store';
+            titre = 'Votre commande est prête';
+            sub = 'Rendez-vous à la boutique pour la récupérer.';
+        }
+
+        const showChrono = st === 'accepte' && commande.date_limite_recuperation;
+
+        return `
+            <div class="dc-card">
+                <div class="dc-statut ${cls}">
+                    <div class="dc-statut-ico"><i class="fas ${ico}"></i></div>
+                    <div class="dc-statut-txt">
+                        <div class="dc-statut-titre">${titre}</div>
+                        <div class="dc-statut-sub">${sub}</div>
+                    </div>
+                </div>
+                ${showChrono ? `
+                    <div class="dc-chrono" id="chronoBox" style="margin-top:0;">
+                        <div class="dc-chrono-ico"><i class="fas fa-hourglass-half"></i></div>
+                        <div>
+                            <div class="dc-chrono-lbl">Temps restant pour récupérer</div>
+                            <div class="dc-chrono-val" id="chronoVal">—</div>
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }
+
+    // ─── CHRONO VIVANT ───
+    function demarrerChrono() {
+        if (chronoTimer) { clearInterval(chronoTimer); chronoTimer = null; }
+
+        const limite = commande.date_limite_recuperation;
+        if (!limite || commande.statut !== 'accepte') return;
+
+        const maj = () => {
+            const el = $('chronoVal');
+            const box = $('chronoBox');
+            if (!el) return;
+
+            const reste = new Date(limite) - new Date();
+            if (reste <= 0) {
+                el.textContent = 'Délai dépassé';
+                if (box) box.classList.add('urgent');
+                return;
+            }
+
+            const s = Math.floor(reste / 1000);
+            const j = Math.floor(s / 86400);
+            const h = Math.floor((s % 86400) / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            const p = n => String(n).padStart(2, '0');
+
+            el.textContent = j > 0
+                ? `${j} j ${p(h)}:${p(m)}:${p(sec)}`
+                : `${p(h)}:${p(m)}:${p(sec)}`;
+
+            if (box) box.classList.toggle('urgent', reste < 6 * 3600 * 1000);
+        };
+
+        maj();
+        chronoTimer = setInterval(maj, 1000);
+    }
+
+    // ─── 2. LA BOUTIQUE ───
+    function blocBoutique() {
+        if (!boutique || (!boutique.adresse && !boutique.latitude)) return '';
+
+        const aMap = (boutique.latitude && boutique.longitude)
+            ? `https://www.google.com/maps?q=${encodeURIComponent(boutique.latitude)},${encodeURIComponent(boutique.longitude)}`
+            : (boutique.adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(boutique.adresse + ' ' + (boutique.commune || ''))}` : null);
+
+        return `
+            <div class="dc-card">
+                <div class="dc-sec-titre"><i class="fas fa-store"></i> Où récupérer votre commande</div>
+
+                ${boutique.nom_boutique ? `
+                    <div class="dc-boutique-nom">
+                        <i class="fas fa-shop" style="font-size:13px;"></i>
+                        ${esc(boutique.nom_boutique)}
+                    </div>` : ''}
+
+                <div class="dc-boutique-bloc">
+                    <div class="dc-boutique-adr">${esc(boutique.adresse || 'Adresse non renseignée')}</div>
+                    ${boutique.instructions ? `<div class="dc-boutique-instr">« ${esc(boutique.instructions)} »</div>` : ''}
+                    ${boutique.commune ? `<div class="dc-boutique-instr" style="font-style:normal;">${esc(boutique.commune)}</div>` : ''}
+                    ${(boutique.latitude && boutique.longitude) ? `
+                        <div class="dc-boutique-gps">
+                            <i class="fas fa-location-dot"></i>
+                            <span>${esc(String(boutique.latitude).substring(0,12))}, ${esc(String(boutique.longitude).substring(0,12))}</span>
+                        </div>` : ''}
+                </div>
+
+                <div class="dc-boutique-actions">
+                    ${aMap ? `<a class="dc-btn-map carte" href="${aMap}" target="_blank" rel="noopener">
+                        <i class="fas fa-map-location-dot"></i> Itinéraire
+                    </a>` : '<div></div>'}
+                    ${boutique.telephone ? `<a class="dc-btn-map appel" href="tel:${esc(boutique.telephone.replace(/\\s/g,''))}">
+                        <i class="fas fa-phone"></i> Appeler
+                    </a>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    // ─── 3. ARTICLES ───
+    function blocArticles() {
+        if (!produits.length) return '';
+
+        const liste = produits.map(p => {
+            const variantes = [p.taille, p.couleur].filter(Boolean).join(' · ');
+            return `
+                <div class="dc-article">
+                    <div class="dc-article-img">
+                        ${p.image_produit ? `<img src="${esc(p.image_produit)}" alt="">` : '<i class="fas fa-image"></i>'}
+                    </div>
+                    <div class="dc-article-info">
+                        <div class="dc-article-nom">${esc(p.nom_produit || '—')}</div>
+                        ${variantes ? `<div class="dc-article-var">${esc(variantes)}</div>` : ''}
+                    </div>
+                    <div class="dc-article-qte">×${p.quantite || 1}</div>
+                    <div class="dc-article-prix">${fcfa(p.sous_total)} F</div>
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="dc-card">
+                <div class="dc-sec-titre"><i class="fas fa-shopping-bag"></i> Vos articles (${produits.length})</div>
+                ${liste}
+                <div class="dc-totaux">
+                    <div class="dc-total-row">
+                        <span class="lbl">Sous-total</span>
+                        <span class="val">${fcfa(commande.montant_produits)} F</span>
+                    </div>
+                    <div class="dc-total-row grand">
+                        <span class="lbl">Total à payer</span>
+                        <span class="val">${fcfa(commande.montant_total)} F</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ─── 4. L'ACTION ───
+    function blocAction() {
+        const st = commande.statut;
+
+        if (st === 'en_attente') {
+            return `
+                <div class="dc-card">
+                    <div class="dc-cta">
+                        <div style="text-align:center;font-size:13px;color:#6b7280;line-height:1.55;">
+                            Vous pourrez signaler votre arrivée dès que la boutique aura accepté votre commande.
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        if (st === 'refuse' || st === 'paye_et_recupere') return '';
+
+        // ─── Pas encore signalé : bouton « J'arrive » ───
+        if (!dejaArrive) {
+            return `
+                <div class="dc-card">
+                    <div class="dc-cta">
+                        <button class="dc-btn arrive" id="btnArrive" onclick="signalerArrivee()">
+                            <i class="fas fa-person-walking"></i> J'arrive !
+                        </button>
+                        <div class="dc-cta-note">
+                            Appuyez quand vous partez vers la boutique : le vendeur sera prévenu et préparera votre commande.
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // ─── Déjà signalé : choix du paiement ───
+        const pv = commande.mode_paiement;
+
+        if (pv === 'cash') {
+            return `
+                <div class="dc-card">
+                    <div class="dc-signale" style="margin:16px 16px 0;">
+                        <div class="dc-signale-ico"><i class="fas fa-check"></i></div>
+                        <div class="dc-signale-titre">La boutique est prévenue</div>
+                        <div class="dc-signale-txt">Votre commande vous attend.</div>
+                    </div>
+                    <div class="dc-paye-choix cash">
+                        <div class="dc-paye-choix-ico"><i class="fas fa-money-bill-wave"></i></div>
+                        <div>
+                            <div class="dc-paye-choix-lbl">Paiement sur place</div>
+                            <div class="dc-paye-choix-titre">${fcfa(commande.montant_total)} F en espèces</div>
+                            <div class="dc-paye-choix-sub">Réglez directement le vendeur en récupérant votre commande.</div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        if (pv === 'virtpay' || pv === 'jeko') {
+            return `
+                <div class="dc-card">
+                    <div class="dc-signale" style="margin:16px 16px 0;">
+                        <div class="dc-signale-ico" style="background:#22c55e;"><i class="fas fa-check"></i></div>
+                        <div class="dc-signale-titre" style="color:#15803d;">La boutique est prévenue</div>
+                        <div class="dc-signale-txt" style="color:#166534;">Votre commande vous attend.</div>
+                    </div>
+                    <div class="dc-paye-choix ligne">
+                        <div class="dc-paye-choix-ico"><i class="fas fa-credit-card"></i></div>
+                        <div>
+                            <div class="dc-paye-choix-lbl">Paiement en ligne</div>
+                            <div class="dc-paye-choix-titre">${fcfa(commande.montant_total)} F</div>
+                            <div class="dc-paye-choix-sub">Le vendeur validera dès réception du paiement.</div>
+                        </div>
+                    </div>
+                    <div class="dc-cta" style="padding-top:0;">
+                        <a class="dc-btn arrive" style="text-decoration:none;background:linear-gradient(135deg,#22c55e,#4ade80);"
+                           href="/virtpay.html?commande=${commande.id}">
+                            <i class="fas fa-mobile-screen-button"></i> Payer maintenant
+                        </a>
+                    </div>
+                </div>`;
+        }
+
+        // ─── Doit choisir son paiement ───
+        return `
+            <div class="dc-card">
+                <div class="dc-signale" style="margin:16px 16px 0;">
+                    <div class="dc-signale-ico"><i class="fas fa-check"></i></div>
+                    <div class="dc-signale-titre">La boutique est prévenue</div>
+                    <div class="dc-signale-txt">Choisissez comment vous souhaitez payer.</div>
+                </div>
+
+                <div class="dc-paiement-titre" style="padding-top:16px;">Comment souhaitez-vous payer ?</div>
+                <div class="dc-paiement-sub">
+                    Vous réglerez <strong>${fcfa(commande.montant_total)} F</strong>
+                </div>
+
+                <div class="dc-paiement-choix">
+                    <button class="dc-choix cash" id="btnCash" onclick="choisirPaiement('cash')">
+                        <div class="dc-choix-ico"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="dc-choix-txt">
+                            <div class="dc-choix-titre">Espèces</div>
+                            <div class="dc-choix-sub">Je paie sur place en récupérant ma commande</div>
+                        </div>
+                        <i class="fas fa-chevron-right dc-choix-go"></i>
+                    </button>
+
+                    <button class="dc-choix ligne" id="btnLigne" onclick="choisirPaiement('virtpay')">
+                        <div class="dc-choix-ico"><i class="fas fa-credit-card"></i></div>
+                        <div class="dc-choix-txt">
+                            <div class="dc-choix-titre">Payer en ligne</div>
+                            <div class="dc-choix-sub">Par Mobile Money, avant de récupérer</div>
+                        </div>
+                        <i class="fas fa-chevron-right dc-choix-go"></i>
+                    </button>
+                </div>
+
+                <div id="erreurPaiement" style="padding:0 16px 16px;"></div>
+            </div>
+        `;
+    }
+
+    // ─── 5. DÉROULÉ ───
+    function blocDeroule() {
+        if (!etapes.length) return '';
+
+        const html = etapes.map(e => {
+            const icone = e.etat === 'fait' ? 'fa-check' : 'fa-circle';
+            const date = e.date
+                ? new Date(e.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) +
+                  ' ' + String(new Date(e.date).getHours()).padStart(2,'0') +
+                  ':' + String(new Date(e.date).getMinutes()).padStart(2,'0')
+                : '';
+
+            return `
+                <div class="dc-tl-etape ${e.etat}">
+                    <div class="dc-tl-dot"><i class="fas ${icone}"></i></div>
+                    <div class="dc-tl-corps">
+                        <div class="dc-tl-label">${esc(e.label)}</div>
+                        ${e.note ? `<div class="dc-tl-note">${esc(e.note)}</div>` : ''}
+                        ${date ? `<div class="dc-tl-date">${date}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="dc-card">
+                <div class="dc-sec-titre"><i class="fas fa-stream"></i> Suivi de la commande</div>
+                <div class="dc-tl">${html}</div>
+            </div>
+        `;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ACTIONS
+    // ═══════════════════════════════════════════════════════════
+
+    // ─── « J'ARRIVE » ───
+    window.signalerArrivee = async function () {
+        if (envoiEnCours) return;
+        envoiEnCours = true;
+
+        const btn = $('btnArrive');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi…';
+        }
+
+        const { ok, data } = await api(`/api/client/commande/mode2/client/${commande.id}/jarrive`, {
+            method: 'POST',
+            body: JSON.stringify({})
+        });
+
+        envoiEnCours = false;
+
+        if (!ok || !data || !data.success) {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-person-walking"></i> J\'arrive !';
+            }
+            afficherErreurAction(data?.error || 'Impossible de signaler votre arrivée.');
+            return;
+        }
+
+        await charger();
+    };
+
+    // ─── CHOIX DU PAIEMENT ───
+    window.choisirPaiement = async function (mode) {
+        if (envoiEnCours) return;
+        envoiEnCours = true;
+
+        const btn = $(mode === 'cash' ? 'btnCash' : 'btnLigne');
+        if (btn) {
+            btn.disabled = true;
+            const txt = btn.querySelector('.dc-choix-sub');
+            if (txt) txt.textContent = 'Enregistrement…';
+        }
+
+        const { ok, data } = await api(`/api/client/commande/mode2/client/${commande.id}/choisir-paiement`, {
+            method: 'POST',
+            body: JSON.stringify({ mode })
+        });
+
+        envoiEnCours = false;
+
+        if (!ok || !data || !data.success) {
+            if (btn) btn.disabled = false;
+            const z = $('erreurPaiement');
+            if (z) z.innerHTML = `<div class="dc-alerte">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>${esc(data?.error || 'Impossible d\'enregistrer votre choix.')}</div></div>`;
+            return;
+        }
+
+        // Si paiement en ligne → on envoie le client payer
+        if (mode === 'virtpay') {
+            window.location.href = `/virtpay.html?commande=${commande.id}`;
+            return;
+        }
+
+        await charger();
+    };
+
+    function afficherErreurAction(msg) {
+        const wrap = document.querySelector('.dc-wrap');
+        if (!wrap) return;
+        const existant = $('erreurActionGlobale');
+        if (existant) existant.remove();
+
+        const div = document.createElement('div');
+        div.id = 'erreurActionGlobale';
+        div.className = 'dc-alerte';
+        div.innerHTML = `<i class="fas fa-exclamation-triangle"></i><div>${esc(msg)}</div>`;
+        wrap.prepend(div);
+        setTimeout(() => div.remove(), 8000);
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // POLLING
+    // ═══════════════════════════════════════════════════════════
+    function demarrerPolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+            if (document.hidden) return;
+            if (envoiEnCours) return;
+            charger(true);
+        }, POLLING_MS);
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // INIT
+    // ═══════════════════════════════════════════════════════════
+    charger().then(demarrerPolling);
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,529 @@
+/* ================================================================
+   FICHIER : VirtMarket/css/boutique.css
+   DESCRIPTION : Page boutique — carte store bleue + catalogue
+   VERSION : 1.0
+   ================================================================ */
+
+:root {
+    --bq-blue: #156FE6;
+    --bq-blue-dark: #0F1B4D;
+    --bq-blue-light: #eaf1ff;
+    --bq-green: #22c55e;
+    --bq-green-dark: #15803d;
+    --bq-red: #dc3545;
+    --bq-bg: #eef1f7;
+    --bq-border: #e6e8ef;
+    --bq-text: #1a1a2e;
+    --bq-muted: #6b7280;
+    --bq-safe-top: env(safe-area-inset-top, 0px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bq-bg);
+    color: var(--bq-text);
+    min-height: 100vh;
+    padding-bottom: 30px;
+}
+
+/* ═══════════ HEADER ═══════════ */
+.bq-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bq-blue);
+    color: #fff;
+    padding: calc(12px + var(--bq-safe-top)) 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 12px rgba(21, 111, 230, 0.25);
+}
+
+.bq-back {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: 0.15s;
+}
+
+.bq-back:active {
+    background: rgba(255, 255, 255, 0.32);
+    transform: scale(0.95);
+}
+
+.bq-header-titre {
+    font-size: 15.5px;
+    font-weight: 800;
+}
+
+/* ═══════════ CONTENEUR ═══════════ */
+.bq-wrap {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 14px;
+}
+
+/* ═══════════ CARTE STORE (bleue) ═══════════ */
+.bq-store {
+    background: linear-gradient(135deg, #156FE6 0%, #0F1B4D 100%);
+    border-radius: 18px;
+    padding: 20px;
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(15, 27, 77, 0.28);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.bq-store::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.bq-store::after {
+    content: '';
+    position: absolute;
+    bottom: -70px;
+    left: -30px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.bq-store-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.bq-store-logo {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+}
+
+.bq-store-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.bq-store-infos {
+    flex: 1;
+    min-width: 0;
+}
+
+.bq-store-nom {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+    word-break: break-word;
+}
+
+.bq-store-id {
+    font-size: 11.5px;
+    font-family: 'Courier New', monospace;
+    opacity: 0.85;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* ─── Ligne de stats ─── */
+.bq-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.bq-stat {
+    background: rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    backdrop-filter: blur(4px);
+}
+
+.bq-stat-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.bq-stat-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.8;
+}
+
+.bq-stat-val {
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 2px;
+    line-height: 1.1;
+}
+
+.bq-stat-val small {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.8;
+    margin-left: 3px;
+}
+
+/* ─── Bouton WhatsApp ─── */
+.bq-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 13px;
+    padding: 15px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.15s;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+    flex-wrap: wrap;
+}
+
+.bq-whatsapp:active {
+    transform: scale(0.985);
+}
+
+.bq-whatsapp:hover {
+    background: #20bd5a;
+}
+
+.bq-whatsapp i {
+    font-size: 19px;
+}
+
+.bq-whatsapp-tel {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.9;
+    font-family: 'Courier New', monospace;
+}
+
+/* ─── Section produits ─── */
+.bq-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 6px 2px 12px;
+    gap: 10px;
+}
+
+.bq-section-titre {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--bq-blue-dark);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.bq-section-titre::before {
+    content: '';
+    width: 4px;
+    height: 16px;
+    border-radius: 3px;
+    background: var(--bq-blue);
+}
+
+.bq-section-nb {
+    font-size: 12px;
+    color: var(--bq-muted);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* ═══════════ GRILLE PRODUITS ═══════════ */
+.bq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.bq-card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--bq-border);
+    cursor: pointer;
+    transition: 0.16s;
+    box-shadow: 0 2px 8px rgba(15, 27, 77, 0.05);
+    display: flex;
+    flex-direction: column;
+}
+
+.bq-card:active {
+    transform: scale(0.98);
+}
+
+.bq-card:hover {
+    box-shadow: 0 6px 18px rgba(15, 27, 77, 0.1);
+}
+
+.bq-card-img {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #f0f2f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c7d9fb;
+    font-size: 30px;
+    overflow: hidden;
+    position: relative;
+}
+
+.bq-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.bq-badge-promo {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--bq-red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 7px;
+}
+
+.bq-badge-rupture {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 27, 77, 0.6);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.bq-card-info {
+    padding: 10px 11px 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.bq-card-nom {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bq-text);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 35px;
+}
+
+.bq-card-cat {
+    font-size: 10.5px;
+    color: var(--bq-muted);
+    margin-top: 3px;
+}
+
+.bq-card-prix-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+    flex-wrap: wrap;
+}
+
+.bq-card-prix {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--bq-blue);
+}
+
+.bq-card-prix.promo {
+    color: var(--bq-red);
+}
+
+.bq-card-prix-old {
+    font-size: 11px;
+    color: var(--bq-muted);
+    text-decoration: line-through;
+}
+
+/* ─── État vide ─── */
+.bq-vide {
+    text-align: center;
+    padding: 44px 20px;
+    color: var(--bq-muted);
+}
+
+.bq-vide i {
+    font-size: 38px;
+    color: #c7d9fb;
+    display: block;
+    margin-bottom: 14px;
+}
+
+.bq-vide div {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--bq-blue-dark);
+}
+
+.bq-vide span {
+    font-size: 12.5px;
+    display: block;
+    margin-top: 5px;
+}
+
+/* ─── Erreur ─── */
+.bq-erreur {
+    text-align: center;
+    padding: 50px 24px;
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.bq-erreur i {
+    font-size: 40px;
+    color: #f59e0b;
+    display: block;
+    margin-bottom: 16px;
+}
+
+.bq-erreur div {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--bq-blue-dark);
+    margin-bottom: 7px;
+}
+
+.bq-erreur span {
+    font-size: 13px;
+    color: var(--bq-muted);
+    line-height: 1.5;
+    display: block;
+}
+
+.bq-erreur button {
+    margin-top: 20px;
+    background: var(--bq-blue);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    padding: 13px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+/* ─── Chargement ─── */
+.bq-loading {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--bq-muted);
+    font-size: 13px;
+}
+
+.bq-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--bq-border);
+    border-top-color: var(--bq-blue);
+    border-radius: 50%;
+    animation: bqSpin 0.8s linear infinite;
+}
+
+@keyframes bqSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* ═══════════ RESPONSIVE ═══════════ */
+@media (min-width: 560px) {
+    .bq-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 820px) {
+    .bq-wrap {
+        max-width: 900px;
+    }
+    .bq-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}

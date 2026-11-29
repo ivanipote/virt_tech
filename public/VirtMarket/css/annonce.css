@@ -1,0 +1,450 @@
+/* ================================================================
+   FICHIER : VirtMarket/css/annonce.css
+   DESCRIPTION : Page annonce client
+       - header fixe (bouton retour)
+       - cadre bleu boutique FIXE (fourni par boutique.css)
+       - contenus défilants
+   VERSION : 1.0
+   ================================================================ */
+
+:root {
+    --an-blue: #156FE6;
+    --an-blue-dark: #0F1B4D;
+    --an-blue-light: #eaf1ff;
+    --an-green: #22c55e;
+    --an-red: #dc3545;
+    --an-yellow: #facc15;
+    --an-border: #e6e8ef;
+    --an-muted: #6b7280;
+    --an-bg: #eef1f7;
+    --safe-top: env(safe-area-inset-top, 0px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--an-bg);
+    color: #1a1a2e;
+    min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* HEADER FIXE                                                 */
+/* ═══════════════════════════════════════════════════════════ */
+.an-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #fff;
+    border-bottom: 1px solid var(--an-border);
+    padding: 12px 16px;
+    padding-top: calc(12px + var(--safe-top));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 12px rgba(15, 27, 77, 0.05);
+}
+
+.an-back {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--an-blue-light);
+    border: none;
+    color: var(--an-blue);
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: 0.15s;
+}
+.an-back:active { background: #d8e6fd; transform: scale(0.94); }
+
+.an-header-titre {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--an-blue-dark);
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* ⭐ CADRE BLEU BOUTIQUE — FIXE                               */
+/*                                                             */
+/*   On réutilise .bq-store de boutique.css (même carte).      */
+/*   Il reste collé sous le header pendant le défilement.      */
+/* ═══════════════════════════════════════════════════════════ */
+.an-boutique-fixe {
+    position: sticky;
+    top: calc(62px + var(--safe-top));
+    z-index: 90;
+    background: var(--an-bg);
+    padding: 14px 16px 10px;
+}
+
+/* La carte empruntée : on ajuste un peu les marges */
+.an-boutique-fixe .bq-store {
+    margin-bottom: 0;
+    padding: 16px;
+}
+
+.an-boutique-fixe .bq-store-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    font-size: 22px;
+}
+
+.an-boutique-fixe .bq-store-nom { font-size: 17px; }
+.an-boutique-fixe .bq-stats { margin-bottom: 12px; }
+.an-boutique-fixe .bq-stat { padding: 9px 11px; }
+.an-boutique-fixe .bq-whatsapp { padding: 11px 14px; font-size: 13.5px; }
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CONTENU DÉFILANT                                            */
+/* ═══════════════════════════════════════════════════════════ */
+.an-scroll {
+    padding: 0 16px 40px;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* ─── Titre de l'annonce ─── */
+.an-titre-bloc {
+    padding: 6px 0 16px;
+}
+
+.an-titre {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--an-blue-dark);
+    line-height: 1.28;
+}
+
+.an-message {
+    font-size: 13.5px;
+    color: var(--an-muted);
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+.an-meta {
+    font-size: 11.5px;
+    color: #9ca3af;
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.an-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ─── Couverture ─── */
+.an-couverture {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--an-blue-dark);
+    aspect-ratio: 16/9;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(15, 27, 77, 0.16);
+}
+.an-couverture img,
+.an-couverture video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.an-couverture-texte {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 26px;
+    color: #fff;
+}
+
+.an-couv-motif {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.85;
+    margin-bottom: 8px;
+}
+
+.an-couv-titre { font-size: 23px; font-weight: 800; line-height: 1.25; }
+.an-couv-sub { font-size: 13px; opacity: 0.9; margin-top: 8px; }
+
+/* Badge NEW sur la couverture */
+.an-badge-new {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--an-yellow);
+    color: #422006;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 5px 11px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    animation: anPulseNew 1.8s ease-in-out infinite;
+    z-index: 3;
+}
+
+@keyframes anPulseNew {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(250, 204, 21, 0.65);
+    }
+    50% {
+        transform: scale(1.07);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 0 9px rgba(250, 204, 21, 0);
+    }
+}
+
+/* Bouton son (vidéos) */
+.an-son {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 4;
+    transition: 0.18s;
+    padding: 0;
+}
+.an-son:active { transform: scale(0.92); }
+.an-son.son-actif {
+    background: var(--an-yellow);
+    border-color: var(--an-yellow);
+    color: #422006;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* ⭐ CONTENUS DE L'ANNONCE (cliquables → boutique)             */
+/* ═══════════════════════════════════════════════════════════ */
+.an-contenus {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.an-bloc {
+    background: #fff;
+    border: 1px solid var(--an-border);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: 0.16s;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(15, 27, 77, 0.04);
+}
+.an-bloc:active { transform: scale(0.985); }
+.an-bloc:hover {
+    border-color: #c7d9fb;
+    box-shadow: 0 8px 20px rgba(15, 27, 77, 0.1);
+}
+
+/* Flèche « aller à la boutique » */
+.an-bloc::after {
+    content: '\f054';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: #cbd5e1;
+    transition: 0.16s;
+}
+.an-bloc:hover::after { color: var(--an-blue); right: 11px; }
+
+/* Bloc texte */
+.an-bloc-titre {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--an-blue-dark);
+    margin-bottom: 6px;
+    padding-right: 20px;
+}
+
+.an-bloc-corps {
+    font-size: 13.5px;
+    color: #3a4152;
+    line-height: 1.65;
+    padding-right: 20px;
+}
+
+/* Bloc image / vidéo */
+.an-bloc-media {
+    border-radius: 11px;
+    overflow: hidden;
+    background: #f0f2f5;
+    margin-bottom: 10px;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c7d9fb;
+    font-size: 30px;
+}
+.an-bloc-media img,
+.an-bloc-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.an-bloc-legende {
+    font-size: 13px;
+    color: var(--an-muted);
+    line-height: 1.5;
+    padding-right: 20px;
+}
+
+/* ─── Appel à l'action final ─── */
+.an-cta {
+    margin-top: 22px;
+    text-align: center;
+}
+
+.an-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    background: linear-gradient(135deg, var(--an-blue), var(--an-blue-dark));
+    color: #fff;
+    text-decoration: none;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 24px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(21, 111, 230, 0.3);
+    transition: 0.16s;
+}
+.an-cta-btn:active { transform: scale(0.975); }
+.an-cta-btn i { font-size: 15px; }
+
+/* ═══════════════════════════════════════════════════════════ */
+/* ÉTATS                                                       */
+/* ═══════════════════════════════════════════════════════════ */
+.an-loading {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--an-muted);
+    font-size: 13px;
+}
+.an-loading .bq-spinner { margin: 0 auto 14px; }
+
+.an-vide {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--an-muted);
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.an-vide-ico {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--an-blue-light), #dbeafe);
+    color: var(--an-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 18px;
+}
+
+.an-vide-titre {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--an-blue-dark);
+    margin-bottom: 7px;
+}
+
+.an-vide-txt { font-size: 13px; line-height: 1.6; }
+
+.an-vide-btn {
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--an-blue);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+/* Aucun contenu */
+.an-aucun {
+    text-align: center;
+    padding: 26px;
+    background: #fff;
+    border: 1px dashed var(--an-border);
+    border-radius: 14px;
+    color: var(--an-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.an-aucun i {
+    font-size: 22px;
+    color: #cbd5e1;
+    display: block;
+    margin-bottom: 9px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* RESPONSIVE                                                  */
+/* ═══════════════════════════════════════════════════════════ */
+@media (max-width: 420px) {
+    .an-titre { font-size: 18.5px; }
+    .an-couv-titre { font-size: 19px; }
+    .an-boutique-fixe .bq-store { padding: 14px; }
+    .an-boutique-fixe .bq-store-logo { width: 46px; height: 46px; font-size: 19px; }
+    .an-boutique-fixe .bq-store-nom { font-size: 15.5px; }
+    .an-bloc { padding: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .an-badge-new { animation: none !important; }
+    .an-bloc:active, .an-cta-btn:active { transform: none; }
+}

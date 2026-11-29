@@ -5,6 +5,7 @@ const path = require('path');
 const morgan = require('morgan');
 const { envoyerAlerteVisites } = require('./services/alerteService');
 const { initDB } = require('./database');
+const { chargerUtilisateur, exigerConnexion } = require('./middleware/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -66,6 +67,22 @@ app.use(morgan('virttech', {
 }));
 
 // Fichiers statiques
+// Fichiers HTML sensibles : jamais en accès direct
+const FICHIERS_PROTEGES = [
+    '/virtemulator.html', '/virtemulator-pc.html',
+    '/cours.html', '/transformlink.html',
+    '/astuces.html', '/historique.html'
+];
+
+app.use(function (req, res, next) {
+    if (FICHIERS_PROTEGES.indexOf(req.path) === -1) return next();
+
+    chargerUtilisateur(req, res, function () {
+        if (req.utilisateur) return next();
+        return res.redirect('/connexion?suite=' + encodeURIComponent(req.path));
+    });
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ==========================================
@@ -87,18 +104,22 @@ app.get('/accueil', (req, res) => res.redirect('/'));
 app.get('/virt-dev', (req, res) => res.sendFile(path.join(__dirname, 'public', 'resultats.html')));
 app.get('/virt-dev/resultat', (req, res) => res.sendFile(path.join(__dirname, 'public', 'resultats.html')));
 app.get('/historique', (req, res) => res.sendFile(path.join(__dirname, 'public', 'historique.html')));
-app.get('/cours', (req, res) => res.sendFile(path.join(__dirname, 'public', 'cours.html')));
+app.get('/cours', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'cours.html')));
 app.get('/admin-cours', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin-cours.html')));
+app.get('/demo-login', (req, res) => res.redirect('/demo-login/register.html'));
+app.get('/inscription', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'inscription.html')));
+app.get('/connexion', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'connexion.html')));
+app.get('/verification', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'verification.html')));
 app.get('/contact', (req, res) => res.sendFile(path.join(__dirname, 'public', 'contact.html')));
-app.get('/virtemulator', (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtemulator.html')));
-app.get('/virtemulator-pc', (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtemulator-pc.html')));
-app.get('/transformlink', (req, res) => res.sendFile(path.join(__dirname, 'public', 'transformlink.html')));
+app.get('/virtemulator', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtemulator.html')));
+app.get('/virtemulator-pc', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtemulator-pc.html')));
+app.get('/transformlink', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'transformlink.html')));
 
 app.get('/hommage/mrAttoubre', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'hommage.html'));
 });
 // Page Astuces
-app.get('/astuces', (req, res) => res.sendFile(path.join(__dirname, 'public', 'astuces.html')));
+app.get('/astuces', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'astuces.html')));
 
 // Pages Ã©ditoriales
 app.get('/actualites', (req, res) => res.sendFile(path.join(__dirname, 'public', 'actualites.html')));
@@ -116,10 +137,12 @@ const astucesRoutes = require('./routes/astuces');
 const coursRoutes = require('./routes/cours');
 const sitesRoutes = require('./routes/sites');
 const sauvegardesRoutes = require('./routes/sauvegardes');
-app.use('/api/astuces', astucesRoutes);
-app.use('/api/cours', coursRoutes);
-app.use('/api/sites', sitesRoutes.router);
-app.use('/api/sauvegardes', sauvegardesRoutes);
+const authRoutes = require('./routes/auth');
+app.use('/api/astuces', chargerUtilisateur, astucesRoutes);
+app.use('/api/cours', chargerUtilisateur, coursRoutes);
+app.use('/api/sites', chargerUtilisateur, exigerConnexion, sitesRoutes.router);
+app.use('/api/sauvegardes', chargerUtilisateur, exigerConnexion, sauvegardesRoutes);
+app.use('/api/auth', authRoutes.router);
 app.use('/l/:slug', sitesRoutes.servir);
 
 // Compteur de clics Â« Run Â» de la page Historique
@@ -128,10 +151,10 @@ app.use('/api/activites', activitesRoutes);
 
 // Assistant IA (mode texte)
 const iaRoutes = require('./routes/ia');
-app.use('/api/ia', iaRoutes);
+app.use('/api/ia', chargerUtilisateur, exigerConnexion, iaRoutes);
 
 const shortenRoutes = require('./routes/shorten');
-app.use('/api/shorten', shortenRoutes);
+app.use('/api/shorten', chargerUtilisateur, exigerConnexion, shortenRoutes);
 app.use('/', shortenRoutes);
 
 // ==========================================

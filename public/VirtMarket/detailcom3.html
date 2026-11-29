@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0d9488">
+    <title>Ma commande — VirtMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/detailcom3.css">
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="d3-header">
+    <button class="d3-back" onclick="retour()" aria-label="Retour">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="d3-header-txt">
+        <div class="d3-header-titre">Ma commande</div>
+        <div class="d3-header-ref" id="d3Ref">—</div>
+    </div>
+</div>
+
+<!-- ═══════════ CONTENU ═══════════ -->
+<div class="d3-main" id="d3Main">
+    <div class="d3-loading">
+        <div class="d3-spinner"></div>
+        <div>Chargement de votre commande…</div>
+    </div>
+</div>
+
+<!-- ═══════════ SIDEBAR SIGNALEMENT ═══════════ -->
+<div class="d3-ov" id="ovSignal" onclick="fermerSiFond(event, 'ovSignal')">
+    <div class="d3-side" id="d3Side">
+        <div class="d3-side-head">
+            <div class="d3-side-head-txt">
+                <div class="d3-side-titre"><i class="fas fa-triangle-exclamation"></i> Signaler un problème</div>
+                <div class="d3-side-sub">VirtMark et le vendeur seront alertés</div>
+            </div>
+            <button class="d3-side-close" onclick="fermerSignal()" aria-label="Fermer">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="d3-side-body" id="d3SideBody">
+            <!-- Motifs injectés par le JS -->
+        </div>
+
+        <div class="d3-side-foot">
+            <button class="d3-btn" onclick="fermerSignal()">Annuler</button>
+            <button class="d3-btn d3-btn-danger" id="d3BtnEnvoyer" onclick="envoyerSignalement()" disabled>
+                <i class="fas fa-paper-plane"></i> Envoyer
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ OVERLAY CONFIRMATION ═══════════ -->
+<div class="d3-ov" id="ovConfirm" onclick="fermerSiFond(event, 'ovConfirm')">
+    <div class="d3-conf">
+        <div class="d3-conf-ico"><i class="fas fa-circle-check"></i></div>
+        <div class="d3-conf-titre" id="confTitre">Confirmer ?</div>
+        <div class="d3-conf-txt" id="confTxt">—</div>
+        <div class="d3-conf-actions">
+            <button class="d3-btn" onclick="fermerOverlay('ovConfirm')">Annuler</button>
+            <button class="d3-btn d3-btn-green" id="confBtn">Confirmer</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/shared.js"></script>
+<script src="/js/detailcom3.js"></script>
+
+</body>
+</html>

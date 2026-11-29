@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Adresse de livraison — VirtMark</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/set-adresse.css">
+</head>
+<body>
+
+    <header class="ad-header">
+        <button class="ad-back" onclick="goBack()" aria-label="Retour">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="ad-header-title">Adresse de livraison</div>
+        <div class="ad-header-spacer"></div>
+    </header>
+
+    <main class="ad-main" id="adMain">
+        <!-- Skeleton -->
+        <div class="ad-skeleton" id="adSkeleton">
+            <div class="ad-skel-card">
+                <div class="ad-skel-block" style="height:14px;width:40%;margin-bottom:16px;"></div>
+                <div class="ad-skel-block" style="height:70px;"></div>
+            </div>
+            <div class="ad-skel-card">
+                <div class="ad-skel-block" style="height:14px;width:40%;margin-bottom:16px;"></div>
+                <div class="ad-skel-block" style="height:50px;margin-bottom:12px;"></div>
+                <div class="ad-skel-block" style="height:50px;margin-bottom:12px;"></div>
+                <div class="ad-skel-block" style="height:50px;"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="ad-footer" id="adFooter" style="display:none;">
+        <div class="ad-footer-inner">
+            <button class="ad-btn-save" id="btnSave" onclick="saveAdresse()">
+                <i class="fas fa-check"></i> Enregistrer mon adresse
+            </button>
+        </div>
+    </footer>
+
+        <!-- OVERLAY ERREUR -->
+    <div class="ad-overlay" id="errorOverlay">
+        <div class="ad-overlay-modal" onclick="event.stopPropagation()">
+            <div class="ad-overlay-icon danger">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="ad-overlay-title" id="errorTitle">Erreur</div>
+            <div class="ad-overlay-text" id="errorText">Une erreur est survenue.</div>
+            <button class="ad-overlay-btn danger" onclick="closeErrorOverlay()">
+                <i class="fas fa-check"></i> Compris
+            </button>
+        </div>
+    </div>
+
+    <div class="ad-overlay" id="successOverlay">
+       <div class="ad-overlay-modal" onclick="event.stopPropagation()">
+            <div class="ad-overlay-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="ad-overlay-title">Adresse enregistrée !</div>
+            <div class="ad-overlay-text">
+                Votre adresse de livraison a été mise à jour avec succès.
+            </div>
+            <button class="ad-overlay-btn" onclick="closeSuccessAndGoBack()">
+                <i class="fas fa-check"></i> Terminer
+            </button>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/shared.js"></script>
+    <script src="/js/set-adresse.js"></script>
+
+</body>
+</html>

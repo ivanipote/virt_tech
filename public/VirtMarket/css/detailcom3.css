@@ -1,0 +1,1098 @@
+﻿/* ================================================================
+   FICHIER : VirtMarket/css/detailcom3.css
+   DESCRIPTION : Suivi commande Mode 3 (prÃ©paiement)
+       - header fixe
+       - carte statut
+       - rÃ©capitulatif des montants
+       - 3 boutons : J'ai reÃ§u Â· WhatsApp Â· Signaler
+       - sidebar de signalement (6 motifs)
+   VERSION : 1.0
+   ================================================================ */
+
+:root {
+    --d3-teal: #0d9488;
+    --d3-teal-dark: #0f766e;
+    --d3-teal-light: #ccfbf1;
+    --d3-blue: #156FE6;
+    --d3-blue-dark: #0F1B4D;
+    --d3-green: #22c55e;
+    --d3-green-dark: #15803d;
+    --d3-red: #dc3545;
+    --d3-yellow: #f59e0b;
+    --d3-wa: #25D366;
+    --d3-bg: #eef1f7;
+    --d3-border: #e6e8ef;
+    --d3-text: #1a1a2e;
+    --d3-muted: #6b7280;
+    --d3-safe-top: env(safe-area-inset-top, 0px);
+    --d3-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--d3-bg);
+    color: var(--d3-text);
+    min-height: 100vh;
+    padding-bottom: calc(30px + var(--d3-safe-bottom));
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* HEADER                                                      */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, var(--d3-teal), var(--d3-teal-dark));
+    padding: 14px 16px;
+    padding-top: calc(14px + var(--d3-safe-top));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 18px rgba(13, 148, 136, 0.25);
+}
+
+.d3-back {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: 0.15s;
+}
+.d3-back:active { background: rgba(255, 255, 255, 0.32); transform: scale(0.94); }
+
+.d3-header-txt { flex: 1; min-width: 0; }
+
+.d3-header-titre {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.d3-header-ref {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: monospace;
+    margin-top: 2px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* CONTENU                                                     */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-main {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+/* â”€â”€â”€ Carte statut â”€â”€â”€ */
+.d3-statut {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 20px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 14px rgba(15, 27, 77, 0.06);
+    border: 1px solid var(--d3-border);
+}
+
+.d3-statut-ico {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    margin: 0 auto 14px;
+}
+
+.d3-statut-ico.attente  { background: #fef3c7; color: #b45309; }
+.d3-statut-ico.payer    { background: #dbeafe; color: var(--d3-blue); }
+.d3-statut-ico.prepare  { background: #e0e7ff; color: #4338ca; }
+.d3-statut-ico.route    { background: #d1fae5; color: var(--d3-green-dark); }
+.d3-statut-ico.fini     { background: #dcfce7; color: var(--d3-green-dark); }
+.d3-statut-ico.litige   { background: #fee2e2; color: var(--d3-red); }
+.d3-statut-ico.refuse   { background: #f1f3f7; color: var(--d3-muted); }
+
+/* Pulsation douce pour Â« en route Â» */
+.d3-statut-ico.route { animation: d3Pulse 2s ease-in-out infinite; }
+
+@keyframes d3Pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+    50%      { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+}
+
+.d3-statut-titre {
+    font-size: 17.5px;
+    font-weight: 800;
+    color: var(--d3-blue-dark);
+    margin-bottom: 7px;
+}
+
+.d3-statut-txt {
+    font-size: 13px;
+    color: var(--d3-muted);
+    line-height: 1.6;
+}
+
+/* â”€â”€â”€ Message du vendeur â”€â”€â”€ */
+.d3-message {
+    background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+    border-left: 4px solid var(--d3-teal);
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 14px;
+}
+
+.d3-message-head {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--d3-teal-dark);
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.d3-message-txt {
+    font-size: 13.5px;
+    color: #134e4a;
+    line-height: 1.6;
+}
+
+/* â”€â”€â”€ Compte Ã  rebours â”€â”€â”€ */
+.d3-chrono {
+    background: #fff;
+    border: 1px solid var(--d3-border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.d3-chrono-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #fef3c7;
+    color: #b45309;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.d3-chrono-txt { flex: 1; min-width: 0; }
+.d3-chrono-titre { font-size: 12.5px; font-weight: 800; color: var(--d3-blue-dark); }
+.d3-chrono-sub { font-size: 11.5px; color: var(--d3-muted); margin-top: 2px; }
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* â­ LES 3 BOUTONS D'ACTION                                    */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.d3-action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    border-radius: 14px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s;
+    text-decoration: none;
+    text-align: left;
+    width: 100%;
+}
+.d3-action:active { transform: scale(0.98); }
+
+.d3-action-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.d3-action-txt { flex: 1; min-width: 0; }
+.d3-action-titre { font-size: 14px; font-weight: 800; }
+.d3-action-sub { font-size: 11.5px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+
+/* â”€â”€â”€ J'ai reÃ§u â”€â”€â”€ */
+.d3-action-recu {
+    background: linear-gradient(135deg, var(--d3-green), var(--d3-green-dark));
+    color: #fff;
+    box-shadow: 0 5px 16px rgba(34, 197, 94, 0.3);
+}
+
+/* â”€â”€â”€ WhatsApp â”€â”€â”€ */
+.d3-action-wa {
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff;
+    box-shadow: 0 5px 16px rgba(37, 211, 102, 0.28);
+}
+
+/* â”€â”€â”€ Signaler â”€â”€â”€ */
+.d3-action-signal {
+    background: #fff;
+    color: var(--d3-red);
+    border: 1.5px solid #fecaca;
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.08);
+}
+.d3-action-signal .d3-action-ico {
+    background: #fee2e2;
+    color: var(--d3-red);
+}
+
+/* â”€â”€â”€ Paiement â”€â”€â”€ */
+.d3-action-payer {
+    background: linear-gradient(135deg, var(--d3-blue), var(--d3-blue-dark));
+    color: #fff;
+    box-shadow: 0 5px 16px rgba(21, 111, 230, 0.3);
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* RÃ‰CAPITULATIF DES MONTANTS                                  */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-card {
+    background: #fff;
+    border: 1px solid var(--d3-border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.d3-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--d3-muted);
+    margin-bottom: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.d3-card-title i { color: var(--d3-teal); }
+
+.d3-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid #f4f6fa;
+    font-size: 13.5px;
+}
+.d3-row:last-child { border-bottom: none; }
+
+.d3-row-label { color: var(--d3-muted); display: flex; align-items: center; gap: 7px; }
+.d3-row-value { font-weight: 700; color: var(--d3-blue-dark); font-family: monospace; }
+
+.d3-row-value.remise { color: var(--d3-green-dark); }
+.d3-row-value.gratuit { color: var(--d3-green-dark); }
+
+.d3-row.total {
+    border-top: 2px solid var(--d3-border);
+    border-bottom: none;
+    margin-top: 5px;
+    padding-top: 13px;
+    font-size: 16px;
+}
+.d3-row.total .d3-row-label { color: var(--d3-blue-dark); font-weight: 800; }
+.d3-row.total .d3-row-value { font-size: 18px; color: var(--d3-teal); }
+
+/* Badge remise */
+.d3-badge-remise {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #dcfce7;
+    color: var(--d3-green-dark);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-left: 7px;
+}
+
+/* â”€â”€â”€ Livraison â”€â”€â”€ */
+.d3-livraison {
+    background: #f8fafc;
+    border-radius: 11px;
+    padding: 13px 14px;
+    font-size: 13px;
+    color: #3a4152;
+    line-height: 1.65;
+    border-left: 3px solid var(--d3-teal);
+}
+.d3-livraison i { color: var(--d3-teal); margin-right: 5px; }
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* SIDEBAR SIGNALEMENT                                         */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-ov {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 27, 77, 0.55);
+    z-index: 900;
+    display: none;
+    justify-content: flex-end;
+    animation: d3Fade 0.18s ease;
+}
+.d3-ov.open { display: flex; }
+
+@keyframes d3Fade { from { opacity: 0; } to { opacity: 1; } }
+
+.d3-side {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    animation: d3Slide 0.24s cubic-bezier(0.34, 1.2, 0.64, 1);
+    box-shadow: -10px 0 40px rgba(15, 27, 77, 0.25);
+}
+
+@keyframes d3Slide {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+}
+
+.d3-side-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    padding-top: calc(18px + var(--d3-safe-top));
+    border-bottom: 1px solid var(--d3-border);
+    flex-shrink: 0;
+}
+
+.d3-side-head-txt { flex: 1; min-width: 0; }
+
+.d3-side-titre {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--d3-blue-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.d3-side-titre i { color: var(--d3-red); font-size: 14px; }
+
+.d3-side-sub { font-size: 11.5px; color: var(--d3-muted); margin-top: 3px; }
+
+.d3-side-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #f4f6fa;
+    border: none;
+    color: var(--d3-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: 0.15s;
+}
+.d3-side-close:active { background: #e6e8ef; }
+
+.d3-side-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    min-height: 0;
+}
+
+.d3-side-foot {
+    padding: 14px 16px;
+    padding-bottom: calc(14px + var(--d3-safe-bottom));
+    border-top: 1px solid var(--d3-border);
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    background: #fafbfd;
+}
+
+/* â”€â”€â”€ Motif (option) â”€â”€â”€ */
+.d3-motif {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1.5px solid var(--d3-border);
+    border-radius: 12px;
+    margin-bottom: 9px;
+    cursor: pointer;
+    transition: 0.14s;
+    background: #fff;
+}
+.d3-motif:active { transform: scale(0.99); }
+.d3-motif.selected {
+    border-color: var(--d3-red);
+    background: #fef2f2;
+}
+
+.d3-motif-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #f4f6fa;
+    color: var(--d3-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    transition: 0.14s;
+}
+.d3-motif.selected .d3-motif-ico {
+    background: var(--d3-red);
+    color: #fff;
+}
+
+.d3-motif-label {
+    flex: 1;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--d3-blue-dark);
+}
+
+.d3-motif-check {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    border: 2px solid #cfd4dd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 10px;
+    flex-shrink: 0;
+    transition: 0.14s;
+}
+.d3-motif.selected .d3-motif-check {
+    background: var(--d3-red);
+    border-color: var(--d3-red);
+}
+.d3-motif-check i { opacity: 0; }
+.d3-motif.selected .d3-motif-check i { opacity: 1; }
+
+/* â”€â”€â”€ Champ description â”€â”€â”€ */
+.d3-champ { margin-top: 16px; }
+
+.d3-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--d3-blue-dark);
+    margin-bottom: 7px;
+}
+.d3-label span { color: var(--d3-muted); font-weight: 600; }
+
+.d3-textarea {
+    width: 100%;
+    border: 1.5px solid var(--d3-border);
+    border-radius: 11px;
+    padding: 12px 13px;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--d3-text);
+    background: #fbfcfe;
+    outline: none;
+    resize: vertical;
+    min-height: 96px;
+    line-height: 1.55;
+    transition: 0.15s;
+}
+.d3-textarea:focus {
+    border-color: var(--d3-red);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.d3-info {
+    background: #f0f9ff;
+    border-left: 3px solid var(--d3-blue);
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 12px;
+    color: #1e3a8a;
+    line-height: 1.55;
+    margin-top: 14px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* BOUTONS                                                     */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-btn {
+    flex: 1;
+    height: 44px;
+    border-radius: 11px;
+    border: 1.5px solid var(--d3-border);
+    background: #fff;
+    color: var(--d3-blue-dark);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: 0.15s;
+}
+.d3-btn:active { transform: scale(0.97); }
+.d3-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.d3-btn-danger {
+    background: var(--d3-red);
+    border-color: var(--d3-red);
+    color: #fff;
+}
+.d3-btn-danger:disabled { background: #f1aeb5; border-color: #f1aeb5; }
+
+.d3-btn-green {
+    background: var(--d3-green);
+    border-color: var(--d3-green);
+    color: #fff;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* OVERLAY CONFIRMATION                                        */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-ov#ovConfirm { align-items: center; justify-content: center; padding: 20px; }
+
+.d3-conf {
+    background: #fff;
+    border-radius: 18px;
+    padding: 26px 22px 20px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    animation: d3Pop 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes d3Pop {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.d3-conf-ico {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: var(--d3-green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    margin: 0 auto 15px;
+}
+
+.d3-conf-titre {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--d3-blue-dark);
+    margin-bottom: 8px;
+}
+
+.d3-conf-txt {
+    font-size: 13px;
+    color: var(--d3-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.d3-conf-actions { display: flex; gap: 10px; }
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* Ã‰TATS                                                       */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-loading {
+    text-align: center;
+    padding: 70px 24px;
+    color: var(--d3-muted);
+    font-size: 13px;
+}
+
+.d3-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--d3-border);
+    border-top-color: var(--d3-teal);
+    border-radius: 50%;
+    animation: d3Spin 0.8s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes d3Spin { to { transform: rotate(360deg); } }
+
+.d3-vide {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--d3-muted);
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.d3-vide-ico {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--d3-teal-light), #99f6e4);
+    color: var(--d3-teal-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 18px;
+}
+
+.d3-vide-titre {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--d3-blue-dark);
+    margin-bottom: 7px;
+}
+
+.d3-vide-txt { font-size: 13px; line-height: 1.6; }
+
+.d3-vide-btn {
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--d3-teal);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+/* â”€â”€â”€ Litige en cours â”€â”€â”€ */
+.d3-litige {
+    background: #fef2f2;
+    border: 1.5px solid #fecaca;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.d3-litige-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--d3-red);
+    margin-bottom: 9px;
+}
+
+.d3-litige-txt {
+    font-size: 12.5px;
+    color: #7f1d1d;
+    line-height: 1.6;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* RESPONSIVE                                                  */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+@media (max-width: 420px) {
+    .d3-main { padding: 13px; }
+    .d3-statut { padding: 19px 16px; }
+    .d3-statut-titre { font-size: 16px; }
+    .d3-action { padding: 13px 14px; }
+    .d3-action-ico { width: 36px; height: 36px; font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .d3-statut-ico.route, .d3-spinner, .d3-side, .d3-conf { animation: none !important; }
+    .d3-action:active, .d3-btn:active { transform: none; }
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* â­ TIMELINE DE STATUT â€” 5 Ã©tapes                              */
+/*                                                             */
+/*   Montre OÃ™ EN EST la commande. Miroir client/vendeur.      */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-tl-statut {
+    background: #fff;
+    border: 1px solid var(--d3-border);
+    border-radius: 14px;
+    padding: 16px 14px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(15, 27, 77, 0.04);
+}
+
+.d3-tl-head {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--d3-muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.d3-tl-head i { color: var(--d3-teal); font-size: 12px; }
+
+.d3-tl-steps {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    gap: 2px;
+}
+
+/* Ligne de fond */
+.d3-tl-line {
+    position: absolute;
+    top: 13px;
+    left: 9%;
+    right: 9%;
+    height: 2px;
+    background: #e6e8ef;
+    border-radius: 2px;
+    z-index: 0;
+}
+
+/* Ligne de progression */
+.d3-tl-fill {
+    position: absolute;
+    top: 13px;
+    left: 9%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--d3-teal), #22c55e);
+    border-radius: 2px;
+    z-index: 1;
+    transition: width 0.4s ease;
+    max-width: 82%;
+}
+
+.d3-tl-statut.echec .d3-tl-fill { background: var(--d3-red); }
+.d3-tl-statut.done .d3-tl-fill { background: #22c55e; }
+
+/* â”€â”€â”€ Une Ã©tape â”€â”€â”€ */
+.d3-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.d3-step-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #e6e8ef;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    transition: 0.2s;
+    flex-shrink: 0;
+}
+
+/* Fait */
+.d3-step.done .d3-step-dot {
+    background: #22c55e;
+    border-color: #22c55e;
+    color: #fff;
+}
+
+/* (aucune étape « en cours » : voir règle du flux) */
+
+
+@keyframes d3StepPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4); }
+    50%      { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); }
+}
+
+/* Ã‰chec */
+.d3-step.echec .d3-step-dot {
+    background: var(--d3-red);
+    border-color: var(--d3-red);
+    color: #fff;
+}
+
+/* â”€â”€â”€ LibellÃ© â”€â”€â”€ */
+.d3-step-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-align: center;
+    line-height: 1.25;
+    word-break: break-word;
+    padding: 0 1px;
+}
+
+.d3-step.done .d3-step-label { color: #15803d; }
+
+.d3-step.echec .d3-step-label { color: var(--d3-red); }
+
+.d3-step-date {
+    font-size: 8.5px;
+    color: #cbd5e1;
+    text-align: center;
+    font-family: monospace;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* â­ TIMELINE D'ACTION â€” TEXTE SEUL                             */
+/*                                                             */
+/*   Dit au client CE QU'IL DOIT FAIRE.                        */
+/*   Les boutons restent dans la zone d'action, en dessous.    */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+.d3-tl-action {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-radius: 13px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--d3-teal);
+    background: #f0fdfa;
+}
+
+.d3-tl-action-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    background: var(--d3-teal);
+    color: #fff;
+}
+
+.d3-tl-action-txt {
+    flex: 1;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #134e4a;
+    line-height: 1.55;
+    padding-top: 6px;
+}
+
+/* â”€â”€â”€ Variantes â”€â”€â”€ */
+
+/* Attente â€” gris/jaune */
+.d3-tl-action.attente {
+    background: #f8fafc;
+    border-left-color: #94a3b8;
+}
+.d3-tl-action.attente .d3-tl-action-ico { background: #94a3b8; }
+.d3-tl-action.attente .d3-tl-action-txt { color: #475569; }
+
+/* Payer â€” bleu (action requise) */
+.d3-tl-action.payer {
+    background: #eff6ff;
+    border-left-color: var(--d3-blue);
+}
+.d3-tl-action.payer .d3-tl-action-ico { background: var(--d3-blue); }
+.d3-tl-action.payer .d3-tl-action-txt { color: #1e3a8a; }
+
+/* En route â€” vert */
+.d3-tl-action.route {
+    background: #f0fdf4;
+    border-left-color: var(--d3-green);
+}
+.d3-tl-action.route .d3-tl-action-ico { background: var(--d3-green); }
+.d3-tl-action.route .d3-tl-action-txt { color: #14532d; }
+
+/* TerminÃ© */
+.d3-tl-action.fini {
+    background: #f0fdf4;
+    border-left-color: #16a34a;
+}
+.d3-tl-action.fini .d3-tl-action-ico { background: #16a34a; }
+.d3-tl-action.fini .d3-tl-action-txt { color: #14532d; }
+
+/* Litige */
+.d3-tl-action.litige {
+    background: #fef2f2;
+    border-left-color: var(--d3-red);
+}
+.d3-tl-action.litige .d3-tl-action-ico { background: var(--d3-red); }
+.d3-tl-action.litige .d3-tl-action-txt { color: #7f1d1d; }
+
+/* RefusÃ© */
+.d3-tl-action.refuse {
+    background: #f8fafc;
+    border-left-color: #94a3b8;
+}
+.d3-tl-action.refuse .d3-tl-action-ico { background: #94a3b8; }
+.d3-tl-action.refuse .d3-tl-action-txt { color: #475569; }
+
+/* â”€â”€â”€ Responsive â”€â”€â”€ */
+@media (max-width: 420px) {
+    .d3-tl-statut { padding: 14px 10px 12px; }
+    .d3-step-dot { width: 23px; height: 23px; font-size: 9px; }
+    .d3-step-label { font-size: 8.5px; }
+    .d3-step-date { font-size: 7.5px; }
+    .d3-tl-action { padding: 12px 13px; gap: 10px; }
+    .d3-tl-action-ico { width: 30px; height: 30px; font-size: 13px; }
+    .d3-tl-action-txt { font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    
+    .d3-tl-fill { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* ⭐ ÉTATS DES ÉTAPES                                          */
+/*                                                             */
+/*   fait    : ✅ franchie (l'action a été faite)              */
+/*   avenir  : ⚪ pas encore atteinte                           */
+/*   echec   : ❌ refus ou litige                              */
+/*                                                             */
+/*   ⚠️ Il n'existe AUCUN état « en cours » : une étape est    */
+/*      franchie seulement quand son action est faite.         */
+/* ═══════════════════════════════════════════════════════════ */
+
+/* ─── À venir (par défaut) ─── */
+.d3-step.avenir .d3-step-dot {
+    background: #fff;
+    border: 2px solid #e6e8ef;
+    color: #cbd5e1;
+}
+
+.d3-step.avenir .d3-step-label { color: #9ca3af; font-weight: 600; }
+
+/* ─── Échec ─── */
+.d3-step.echec .d3-step-dot {
+    background: var(--d3-red);
+    border-color: var(--d3-red);
+    color: #fff;
+}
+
+.d3-step.echec .d3-step-label {
+    color: var(--d3-red);
+    font-weight: 800;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* ⭐ TIMELINE D'ACTION — corps + étiquette « qui agit »        */
+/* ═══════════════════════════════════════════════════════════ */
+.d3-tl-action-corps { flex: 1; min-width: 0; }
+
+.d3-tl-action-qui {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    opacity: 0.75;
+    margin-bottom: 3px;
+}
+
+/* ─── Action requise (le client doit agir) ─── */
+.d3-tl-action.action {
+    background: #eff6ff;
+    border-left-color: var(--d3-blue);
+    box-shadow: 0 3px 14px rgba(21, 111, 230, 0.12);
+}
+.d3-tl-action.action .d3-tl-action-ico { background: var(--d3-blue); }
+.d3-tl-action.action .d3-tl-action-txt { color: #1e3a8a; font-weight: 800; }
+.d3-tl-action.action .d3-tl-action-qui { color: var(--d3-blue); opacity: 1; }
+
+/* Les anciennes classes restent mappées pour compatibilité */
+.d3-tl-action.payer { background: #eff6ff; border-left-color: var(--d3-blue); }
+.d3-tl-action.payer .d3-tl-action-ico { background: var(--d3-blue); }
+.d3-tl-action.payer .d3-tl-action-txt { color: #1e3a8a; font-weight: 800; }
+
+/* ═══════════════════════════════════════════════════════════ */
+/* ⭐ VARIANTES DU BLOC LITIGE selon son statut                 */
+/* ═══════════════════════════════════════════════════════════ */
+
+/* En cours d'analyse — bleu */
+.d3-litige.analyse {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+.d3-litige.analyse .d3-litige-head { color: var(--d3-blue, #156FE6); }
+.d3-litige.analyse .d3-litige-txt { color: #1e3a8a; }
+
+/* Le client a gagné (remboursé) — vert */
+.d3-litige.gagne {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+.d3-litige.gagne .d3-litige-head { color: #15803d; }
+.d3-litige.gagne .d3-litige-txt { color: #14532d; }
+
+/* Le client a perdu — gris neutre */
+.d3-litige.perdu {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+.d3-litige.perdu .d3-litige-head { color: #475569; }
+.d3-litige.perdu .d3-litige-txt { color: #475569; }
+
+.d3-litige-note {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.85;
+}
+
+/* ─── Timeline d'action : variante REMBOURSÉ ─── */
+.d3-tl-action.rembourse {
+    background: #f0fdf4;
+    border-left-color: #16a34a;
+}
+.d3-tl-action.rembourse .d3-tl-action-ico { background: #16a34a; }
+.d3-tl-action.rembourse .d3-tl-action-txt { color: #14532d; }

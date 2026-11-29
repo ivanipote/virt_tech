@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#156FE6">
+    <title>Vérification — VirtMark</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/verifyid.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- ZONE BLEUE (header)                                      -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="header">
+        <h1>Consultez votre boîte mail et entrez le code.</h1>
+
+        <div class="shapes">
+            <i class="fas fa-envelope-open-text shape-envelope"></i>
+            <i class="fas fa-store shape-store-sm"></i>
+            <div class="shape-circle c1"></div>
+            <div class="shape-circle c2"></div>
+            <div class="shape-circle c3"></div>
+            <div class="shape-dot"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- SLIDE BLANC                                              -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="form-card">
+        <h2>Vérification</h2>
+        <p class="subtitle">
+            Un code à 4 chiffres a été envoyé à<br>
+            <strong id="emailDisplay">chargement...</strong>
+        </p>
+
+        <form id="verifyForm" novalidate>
+            <div class="code-inputs" id="codeInputs">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" data-index="0">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="1">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="2">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="3">
+            </div>
+
+            <div class="timer" id="timer">
+                <i class="fas fa-hourglass-half"></i>
+                <span id="timerText">10:00</span>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <i class="fas fa-check-circle"></i>
+                <span>Vérifier le code</span>
+            </button>
+        </form>
+
+        <div class="resend">
+            Vous n'avez pas reçu le code ?
+            <a href="#" id="resendBtn">Renvoyer</a>
+        </div>
+
+        <div class="back-link">
+            <a href="/register"><i class="fas fa-arrow-left"></i> Retour à l'inscription</a>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/shared.js"></script>
+    <script src="/js/verifyid.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+﻿
+        :root {
+    /* Repris de la démo validée */
+            --blue: #156FE6;
+            --blue-dark: #0F1B4D;
+            --blue-light: #eaf1ff;
+            --green: #22c55e;
+            --red: #dc3545;
+            --yellow: #f59e0b;
+            --bg: #eef1f7;
+            --border: #e6e8ef;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â• HEADER â•â•â•â•â•â•â•â•â•â•â• */
+        .nf-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--blue);
+            color: #fff;
+            padding: calc(12px + var(--safe-top)) 16px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(21,111,230,.25);
+        }
+        .nf-back {
+            width: 38px; height: 38px;
+            border-radius: 11px;
+            background: rgba(255,255,255,.18);
+            border: none;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: .15s;
+        }
+        .nf-back:active { background: rgba(255,255,255,.32); transform: scale(.95); }
+
+        .nf-header-txt { flex: 1; min-width: 0; }
+        .nf-header-titre { font-size: 15.5px; font-weight: 800; }
+        .nf-header-sub { font-size: 11px; opacity: .85; margin-top: 1px; }
+
+        .nf-tout-lire {
+            background: rgba(255,255,255,.18);
+            border: none;
+            color: #fff;
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: .15s;
+        }
+        .nf-tout-lire:active { background: rgba(255,255,255,.32); }
+        .nf-tout-lire:disabled { opacity: .45; cursor: default; }
+
+        /* â•â•â•â•â•â•â•â•â•â•â• FILTRES â•â•â•â•â•â•â•â•â•â•â• */
+        .nf-filtres {
+            display: flex;
+            gap: 8px;
+            padding: 12px 14px 4px;
+            max-width: 620px;
+            margin: 0 auto;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nf-filtres::-webkit-scrollbar { display: none; }
+
+        .nf-filtre {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            color: var(--muted);
+            border-radius: 20px;
+            padding: 7px 15px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: .15s;
+            flex-shrink: 0;
+        }
+        .nf-filtre.active {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â• LISTE â•â•â•â•â•â•â•â•â•â•â• */
+        .nf-liste {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 10px 14px;
+        }
+
+        .nf-item {
+            display: flex;
+            gap: 13px;
+            padding: 14px;
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 9px;
+            cursor: pointer;
+            transition: .15s;
+            position: relative;
+            overflow: hidden;
+        }
+        .nf-item:active { transform: scale(.99); }
+        .nf-item:hover { box-shadow: 0 4px 14px rgba(15,27,77,.08); }
+
+        /* Non lu : bordure gauche colorÃ©e + fond lÃ©ger */
+        .nf-item.non-lu { background: #fafcff; }
+        .nf-item.non-lu::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3.5px;
+            background: var(--blue);
+        }
+
+        .nf-ico {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .nf-ico.haute   { background: #fee2e2; color: var(--red); }
+        .nf-ico.moyenne { background: #fef3c7; color: var(--yellow); }
+        .nf-ico.basse   { background: var(--blue-light); color: var(--blue); }
+
+        .nf-corps { flex: 1; min-width: 0; }
+        .nf-titre {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            line-height: 1.35;
+        }
+        .nf-msg {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-top: 3px;
+        }
+        .nf-date {
+            font-size: 10.5px;
+            color: #9ca3af;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nf-pastille {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--blue);
+            flex-shrink: 0;
+            align-self: center;
+        }
+        .nf-chevron {
+            color: #c7ccd6;
+            font-size: 13px;
+            align-self: center;
+            flex-shrink: 0;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â• Ã‰TATS â•â•â•â•â•â•â•â•â•â•â• */
+        .nf-vide {
+            text-align: center;
+            padding: 60px 24px;
+            color: var(--muted);
+        }
+        .nf-vide i {
+            font-size: 42px;
+            color: #c7d9fb;
+            display: block;
+            margin-bottom: 15px;
+        }
+        .nf-vide div {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+        }
+        .nf-vide span {
+            font-size: 12.5px;
+            display: block;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        /* â•â•â•â•â•â•â•â•â•â•â• RESPONSIVE â•â•â•â•â•â•â•â•â•â•â• */
+        @media (min-width: 620px) {
+            .nf-liste { padding: 12px 18px; }
+        }
+    
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CHARGEMENT                                                   */
+/* ═══════════════════════════════════════════════════════════ */
+.nf-chargement {
+    min-height: 55vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.nf-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: nfSpin 0.8s linear infinite;
+}
+
+@keyframes nfSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* ─── Erreur ─── */
+.nf-erreur {
+    text-align: center;
+    padding: 50px 24px;
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.nf-erreur i {
+    font-size: 40px;
+    color: #f59e0b;
+    display: block;
+    margin-bottom: 16px;
+}
+
+.nf-erreur div {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--blue-dark);
+    margin-bottom: 7px;
+}
+
+.nf-erreur span {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    display: block;
+}
+
+.nf-erreur button {
+    margin-top: 20px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    padding: 13px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+/* ─── Animation d'entrée des items ─── */
+.nf-item {
+    animation: nfApparition 0.3s ease both;
+}
+
+@keyframes nfApparition {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nf-item, .nf-spinner { animation: none !important; }
+}

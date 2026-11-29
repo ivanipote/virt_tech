@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Annonce — VirtMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/boutique.css">
+    <link rel="stylesheet" href="/css/annonce.css">
+</head>
+<body>
+
+<!-- ═══════════ HEADER (fixe) ═══════════ -->
+<div class="an-header">
+    <button class="an-back" onclick="retour()" aria-label="Retour">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+    <div class="an-header-titre">Annonce</div>
+</div>
+
+<!-- ═══════════ CADRE BLEU BOUTIQUE (fixe) ═══════════ -->
+<div class="an-boutique-fixe" id="anBoutiqueFixe" style="display:none;"></div>
+
+<!-- ═══════════ CONTENU (défilant) ═══════════ -->
+<div class="an-scroll" id="anScroll">
+    <div class="an-loading">
+        <div class="bq-spinner"></div>
+        <div>Chargement de l'annonce…</div>
+    </div>
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/shared.js"></script>
+<script src="/js/annonce.js"></script>
+
+</body>
+</html>

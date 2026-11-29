@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#156FE6">
+    <title>Vérification — VirtTech</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/verifyid.css">
+    <link rel="stylesheet" href="css/virttech.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- ZONE BLEUE (header)                                      -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <header class="header banniere-login">
+    <div class="header-bg"></div>
+    <div class="header-glow"></div>
+
+    <div class="header-contenu">
+        <span class="header-marque">VirtTech <small>by Ipote</small></span>
+        <h1>Consulte ta boîte mail et entre le code.</h1>
+
+        <div class="header-reseaux">
+            <a class="btn-reseau btn-wa" href="https://chat.whatsapp.com/E0R5J94ianv8fZDJGkkMBG" target="_blank" rel="noopener">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
+            </a>
+            <a class="btn-reseau btn-tt" href="https://www.tiktok.com/@virttechdev" target="_blank" rel="noopener">
+                <i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok
+            </a>
+        </div>
+    </div>
+</header>
+
+    <div class="form-card">
+        <h2>Vérification</h2>
+        <p class="subtitle">
+            Un code à 4 chiffres a été envoyé à<br>
+            <strong id="emailDisplay">chargement...</strong>
+        </p>
+
+        <p class="demo-code" id="demoCodeBox">Code de démo : <strong id="demoCode">----</strong></p>
+
+        <form id="verifyForm" novalidate>
+            <div class="code-inputs" id="codeInputs">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" data-index="0">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="1">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="2">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="3">
+            </div>
+
+            <div class="timer" id="timer">
+                <i class="fas fa-hourglass-half"></i>
+                <span id="timerText">10:00</span>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                <i class="fas fa-check-circle"></i>
+                <span>Vérifier le code</span>
+            </button>
+        </form>
+
+        <div class="resend">
+            Vous n'avez pas reçu le code ?
+            <a href="#" id="resendBtn">Renvoyer</a>
+        </div>
+
+        <div class="back-link">
+            <a href="/register"><i class="fas fa-arrow-left"></i> Retour à l'inscription</a>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/demo-api.js"></script>
+    <script src="js/verifyid.js"></script>
+
+<script>
+(function () {
+    function afficher() {
+        try {
+            const p = JSON.parse(localStorage.getItem('virttech_demo_pending') || 'null');
+            const el = document.getElementById('demoCode');
+            if (p && el) el.textContent = p.code;
+        } catch (e) { /* rien */ }
+    }
+    document.addEventListener('DOMContentLoaded', afficher);
+    setInterval(afficher, 600);
+})();
+</script>
+</body>
+</html>

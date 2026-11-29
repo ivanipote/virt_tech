@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Commande — VirtMark (Démo finale)</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ============================================================ */
+        /* VARIABLES                                                     */
+        /* ============================================================ */
+        :root {
+            --blue: #156FE6;
+            --blue-dark: #0F1B4D;
+            --blue-light: #eaf1ff;
+            --green: #22c55e;
+            --red: #dc3545;
+            --yellow: #f59e0b;
+            --gray-bg: #f5f6f9;
+            --gray-border: #e6e8ef;
+            --gray-text: #6b7280;
+            --gray-light: #9ca3af;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gray-bg);
+            color: #1a1a2e;
+            min-height: 100vh;
+            padding-bottom: 120px;
+        }
+
+        /* ============================================================ */
+        /* HEADER                                                        */
+        /* ============================================================ */
+        .cv-header {
+            background: white;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            gap: 12px;
+            border-bottom: 1px solid var(--gray-border);
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(15, 27, 77, 0.05);
+        }
+
+        .cv-back {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: #f0f7ff;
+            border: none;
+            color: var(--blue);
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .cv-header-title {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            text-align: center;
+        }
+
+        .cv-header-spacer { width: 40px; flex-shrink: 0; }
+
+        /* ============================================================ */
+        /* MAIN                                                          */
+        /* ============================================================ */
+        .cv-main {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 72px 12px 20px;
+        }
+
+        /* ============================================================ */
+        /* CADRE GÉNÉRIQUE                                              */
+        /* ============================================================ */
+        .cv-card {
+            background: white;
+            border: 1px solid var(--gray-border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(15, 27, 77, 0.04);
+        }
+
+        .cv-card-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .cv-card-title i { color: var(--blue); font-size: 14px; }
+
+        /* ============================================================ */
+        /* CADRE 1 — RÉCAP PRODUITS                                     */
+        /* ============================================================ */
+        .cv-product {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .cv-product:last-of-type { border-bottom: none; padding-bottom: 4px; }
+
+        .cv-product-img {
+            width: 56px; height: 56px;
+            border-radius: 10px;
+            background: #f0f7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #c7d9fb;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .cv-product-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        .cv-product-info { flex: 1; min-width: 0; }
+
+        .cv-product-name {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .cv-product-variants {
+            font-size: 11px;
+            color: var(--gray-text);
+            margin-bottom: 4px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cv-product-price {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--blue);
+            font-family: 'Courier New', monospace;
+        }
+
+        .cv-product-qty {
+            font-size: 11px;
+            color: var(--gray-text);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Séparateur + totaux */
+        .cv-totals {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 2px dashed var(--gray-border);
+        }
+
+        .cv-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 13px;
+            gap: 12px;
+        }
+
+        .cv-total-row .lbl { color: var(--gray-text); }
+        .cv-total-row .val {
+            font-weight: 700;
+            color: var(--blue-dark);
+            font-family: 'Courier New', monospace;
+        }
+
+        .cv-total-row.main {
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 2px solid var(--blue-light);
+        }
+
+        .cv-total-row.main .lbl {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--blue);
+        }
+
+        .cv-total-row.main .val {
+            font-size: 22px;
+            color: var(--blue);
+            font-weight: 800;
+        }
+
+        /* ============================================================ */
+        /* CADRE 2 — CHOIX DU MODE                                      */
+        /* ============================================================ */
+        .cv-modes {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .cv-mode {
+            padding: 14px 16px;
+            border: 2px solid var(--gray-border);
+            border-radius: 14px;
+            background: #f8f9fc;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            position: relative;
+        }
+
+        .cv-mode:hover:not(.disabled) {
+            border-color: var(--blue);
+            background: #f0f7ff;
+        }
+
+        .cv-mode.selected {
+            border-color: var(--blue);
+            background: var(--blue-light);
+            box-shadow: 0 2px 12px rgba(21, 111, 230, 0.1);
+        }
+
+        .cv-mode.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+        }
+
+        .cv-mode-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .cv-mode.mode1 .cv-mode-icon {
+            background: linear-gradient(135deg, #156FE6, #0F1B4D);
+            color: white;
+        }
+
+        .cv-mode.mode2 .cv-mode-icon {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+        }
+
+        .cv-mode.mode3 .cv-mode-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .cv-mode-body { flex: 1; min-width: 0; }
+
+        .cv-mode-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cv-mode-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .cv-mode-badge.coming {
+            background: #f0f2f5;
+            color: var(--gray-text);
+        }
+
+        .cv-mode-badge.recommended {
+            background: #e6f7ee;
+            color: #0e7a49;
+        }
+
+        .cv-mode-desc {
+            font-size: 11.5px;
+            color: var(--gray-text);
+            line-height: 1.4;
+        }
+
+        .cv-mode-check {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--gray-border);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: transparent;
+            transition: all 0.2s;
+        }
+
+        .cv-mode.selected .cv-mode-check {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: white;
+        }
+
+        /* ============================================================ */
+        /* CADRE 2.5 — CHOIX COMMUNE (apparaît après mode 1)            */
+        /* ============================================================ */
+        .cv-commune-card {
+            display: none;
+            background: white;
+            border: 1px solid var(--gray-border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(15, 27, 77, 0.04);
+        }
+
+        .cv-commune-card.visible {
+            display: block;
+            animation: slideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Liste déroulante */
+        .cv-select-wrap {
+            position: relative;
+        }
+
+        .cv-select-trigger {
+            width: 100%;
+            padding: 14px 44px 14px 16px;
+            border: 2px solid var(--gray-border);
+            border-radius: 12px;
+            background: #f8f9fc;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--blue-dark);
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cv-select-trigger:hover { border-color: #c7d9fb; }
+
+        .cv-select-trigger.open,
+        .cv-select-trigger.has-value {
+            border-color: var(--blue);
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .cv-select-trigger .placeholder {
+            color: var(--gray-light);
+            font-weight: 500;
+        }
+
+        .cv-select-arrow {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: var(--gray-light);
+            transition: transform 0.2s;
+            pointer-events: none;
+        }
+
+        .cv-select-trigger.open ~ .cv-select-arrow,
+        .cv-select-wrap.open .cv-select-arrow {
+            transform: translateY(-50%) rotate(180deg);
+            color: var(--blue);
+        }
+
+        /* Dropdown liste */
+        .cv-select-list {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid var(--blue);
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(21, 111, 230, 0.15);
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+            animation: cvDropIn 0.2s ease;
+        }
+
+        @keyframes cvDropIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cv-select-list.open { display: block; }
+
+        .cv-select-item {
+            padding: 12px 16px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--blue-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f0f2f5;
+            transition: background 0.1s;
+        }
+
+        .cv-select-item:last-child { border-bottom: none; }
+
+        .cv-select-item:hover {
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .cv-select-item.selected {
+            background: var(--blue-light);
+            color: var(--blue);
+            font-weight: 800;
+        }
+
+        .cv-select-item .price {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--blue);
+            font-family: 'Courier New', monospace;
+            flex-shrink: 0;
+        }
+
+        .cv-select-item.gratuit .price {
+            color: var(--green);
+        }
+
+        /* ============================================================ */
+        /* CADRE 2.9 — "J'AI LU" (apparaît après choix commune)         */
+        /* ============================================================ */
+        .cv-read-card {
+            display: none;
+            background: white;
+            border: 1px solid var(--gray-border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(15, 27, 77, 0.04);
+        }
+
+        .cv-read-card.visible {
+            display: block;
+            animation: slideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cv-doc-link {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .cv-doc-link a {
+            font-size: 12.5px;
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: var(--blue-light);
+            transition: background 0.15s;
+        }
+
+        .cv-doc-link a:hover { background: #d8e8ff; }
+
+        .cv-read-confirm {
+            padding: 14px 16px;
+            background: #fef3c7;
+            border: 2px solid #fde68a;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .cv-read-confirm:hover { background: #fef0b3; }
+
+        .cv-read-confirm.checked {
+            background: #e6f7ee;
+            border-color: #bfebd3;
+        }
+
+        .cv-checkbox {
+            width: 24px; height: 24px;
+            border-radius: 6px;
+            border: 2px solid #b45309;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: transparent;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .cv-read-confirm.checked .cv-checkbox {
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+        }
+
+        .cv-read-txt {
+            font-size: 13px;
+            font-weight: 700;
+            color: #b45309;
+            line-height: 1.3;
+        }
+
+        .cv-read-confirm.checked .cv-read-txt { color: #0e7a49; }
+
+        /* ============================================================ */
+        /* CADRE 3 — ADRESSE (apparaît après "J'ai lu")                 */
+        /* ============================================================ */
+        .cv-card.locked {
+            display: none;
+        }
+
+        .cv-card.locked.unlocked {
+            display: block;
+            animation: slideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cv-address {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .cv-address-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: var(--blue-light);
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .cv-address-info { flex: 1; min-width: 0; }
+
+        .cv-address-name {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 3px;
+        }
+
+        .cv-address-line {
+            font-size: 12px;
+            color: var(--gray-text);
+            line-height: 1.5;
+        }
+
+        .cv-address-phone {
+            font-size: 12px;
+            color: var(--gray-text);
+            font-family: 'Courier New', monospace;
+            margin-top: 3px;
+        }
+
+        .cv-address-edit {
+            font-size: 11px;
+            color: var(--blue);
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .cv-address-edit:hover { background: var(--blue-light); }
+
+        /* ============================================================ */
+        /* FOOTER FIXE                                                   */
+        /* ============================================================ */
+        .cv-footer {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+            box-shadow: 0 -8px 30px rgba(15, 27, 77, 0.1);
+            border-radius: 20px 20px 0 0;
+            z-index: 90;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cv-footer.visible { transform: translateY(0); }
+
+        .cv-footer-inner { max-width: 640px; margin: 0 auto; }
+
+        .cv-btn-order {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(21, 111, 230, 0.3);
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .cv-btn-order:disabled {
+            background: #d1d5db;
+            box-shadow: none;
+            cursor: not-allowed;
+            color: var(--gray-text);
+        }
+
+        .cv-btn-order:not(:disabled):hover {
+            box-shadow: 0 6px 25px rgba(21, 111, 230, 0.45);
+        }
+
+        /* ============================================================ */
+        /* OVERLAY SANS FLOU                                            */
+        /* ============================================================ */
+        .cv-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 27, 77, 0.55);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .cv-overlay.active {
+            display: flex;
+            animation: cvFadeIn 0.25s ease;
+        }
+
+        @keyframes cvFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .cv-confirm-modal {
+            background: white;
+            border-radius: 20px;
+            padding: 26px 24px 22px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(15, 27, 77, 0.4);
+            animation: cvSlideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes cvSlideUp {
+            from { transform: translateY(30px) scale(0.96); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .cv-confirm-icon {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: var(--blue-light);
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 16px;
+        }
+
+        .cv-confirm-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 10px;
+        }
+
+        .cv-confirm-text {
+            font-size: 13px;
+            color: var(--gray-text);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .cv-confirm-text strong {
+            color: var(--blue-dark);
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+        }
+
+        .cv-confirm-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .cv-btn {
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .cv-btn.secondary {
+            background: #f0f7ff;
+            color: var(--blue);
+            border: 2px solid #c7d9fb;
+        }
+
+        .cv-btn.secondary:hover { background: #e0efff; }
+
+        .cv-btn.primary {
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: white;
+            box-shadow: 0 4px 14px rgba(21, 111, 230, 0.3);
+        }
+
+        .cv-btn.primary:hover { box-shadow: 0 6px 20px rgba(21, 111, 230, 0.4); }
+
+        /* ============================================================ */
+        /* LOADER VIRTMARK                                              */
+        /* ============================================================ */
+        .cv-loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 27, 77, 0.75);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cv-loader.active { display: flex; }
+
+        .cv-loader-box {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 40px;
+            box-shadow: 0 20px 60px rgba(15, 27, 77, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            min-width: 220px;
+            animation: cvLoaderIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes cvLoaderIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .cv-loader-logo {
+            width: 80px; height: 80px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cv-loader-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 4px solid var(--gray-border);
+            border-top-color: var(--blue);
+            border-right-color: var(--blue);
+            animation: cvSpin 1s linear infinite;
+        }
+
+        @keyframes cvSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .cv-loader-v {
+            position: relative;
+            z-index: 2;
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--blue);
+            font-family: 'Courier New', monospace;
+            letter-spacing: -2px;
+            animation: cvPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes cvPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.85; }
+        }
+
+        .cv-loader-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--blue-dark);
+            text-align: center;
+        }
+
+        .cv-loader-dots {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin-top: -6px;
+        }
+
+        .cv-loader-dots span {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--blue);
+            animation: cvDotBounce 1.4s ease-in-out infinite;
+        }
+
+        .cv-loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .cv-loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes cvDotBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- HEADER                                                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <header class="cv-header">
+        <button class="cv-back" onclick="alert('Retour au panier')">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="cv-header-title">Passer ma commande</div>
+        <div class="cv-header-spacer"></div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- MAIN                                                        -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <main class="cv-main">
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- CADRE 1 — RÉCAP PRODUITS + FRAIS + TOTAL              -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="cv-card">
+            <div class="cv-card-title">
+                <i class="fas fa-shopping-bag"></i>
+                Récapitulatif de votre commande
+            </div>
+
+            <div class="cv-product">
+                <div class="cv-product-img"><i class="fas fa-image"></i></div>
+                <div class="cv-product-info">
+                    <div class="cv-product-name">SAC POWERRANGER</div>
+                    <div class="cv-product-variants">
+                        <span>Taille : M</span>
+                        <span>Couleur : Rouge</span>
+                    </div>
+                    <div class="cv-product-price">20 F</div>
+                </div>
+                <div class="cv-product-qty">× 1</div>
+            </div>
+
+            <div class="cv-product">
+                <div class="cv-product-img"><i class="fas fa-image"></i></div>
+                <div class="cv-product-info">
+                    <div class="cv-product-name">Sac bandoulière classique</div>
+                    <div class="cv-product-variants"><span>Unique</span></div>
+                    <div class="cv-product-price">15 F</div>
+                </div>
+                <div class="cv-product-qty">× 2</div>
+            </div>
+
+            <div class="cv-totals">
+                <div class="cv-total-row">
+                    <span class="lbl">Sous-total produits</span>
+                    <span class="val" id="subtotal">50 F</span>
+                </div>
+                <div class="cv-total-row">
+                    <span class="lbl">Frais de livraison <span id="communeLabel"></span></span>
+                    <span class="val" id="fraisLivraison">— F</span>
+                </div>
+                <div class="cv-total-row main">
+                    <span class="lbl">Total à payer</span>
+                    <span class="val" id="totalGeneral">— F</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- CADRE 2 — CHOIX DU MODE                                -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="cv-card">
+            <div class="cv-card-title">
+                <i class="fas fa-sliders-h"></i>
+                Choisissez votre mode de commande
+            </div>
+
+            <div class="cv-modes">
+
+                <!-- MODE 1 -->
+                <div class="cv-mode mode1" id="mode1" onclick="selectMode(1)">
+                    <div class="cv-mode-icon"><i class="fas fa-truck"></i></div>
+                    <div class="cv-mode-body">
+                        <div class="cv-mode-title">
+                            Mode 1 — Paiement à la livraison
+                            <span class="cv-mode-badge recommended">Recommandé</span>
+                        </div>
+                        <div class="cv-mode-desc">
+                            Le livreur vous apporte le colis. Vous payez au moment de la réception.
+                        </div>
+                    </div>
+                    <div class="cv-mode-check"><i class="fas fa-check"></i></div>
+                </div>
+
+                <!-- MODE 2 (grisé) -->
+                <div class="cv-mode mode2 disabled" id="mode2">
+                    <div class="cv-mode-icon"><i class="fas fa-store"></i></div>
+                    <div class="cv-mode-body">
+                        <div class="cv-mode-title">
+                            Mode 2 — Récupération boutique
+                            <span class="cv-mode-badge coming">Bientôt</span>
+                        </div>
+                        <div class="cv-mode-desc">
+                            Vous allez chercher le colis à la boutique du vendeur.
+                        </div>
+                    </div>
+                    <div class="cv-mode-check"><i class="fas fa-lock"></i></div>
+                </div>
+
+                <!-- MODE 3 (grisé) -->
+                <div class="cv-mode mode3 disabled" id="mode3">
+                    <div class="cv-mode-icon"><i class="fas fa-credit-card"></i></div>
+                    <div class="cv-mode-body">
+                        <div class="cv-mode-title">
+                            Mode 3 — Paiement avant livraison
+                            <span class="cv-mode-badge coming">Bientôt</span>
+                        </div>
+                        <div class="cv-mode-desc">
+                            Vous payez immédiatement. Le vendeur organise l'expédition.
+                        </div>
+                    </div>
+                    <div class="cv-mode-check"><i class="fas fa-lock"></i></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- CADRE 2.5 — CHOIX COMMUNE (apparaît après mode 1)     -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="cv-commune-card" id="communeCard">
+            <div class="cv-card-title">
+                <i class="fas fa-map-marked-alt"></i>
+                Où souhaitez-vous être livré ?
+            </div>
+
+            <div class="cv-select-wrap" id="communeSelectWrap">
+                <button class="cv-select-trigger" id="communeTrigger" onclick="toggleCommuneList()">
+                    <i class="fas fa-map-marker-alt" style="color:#9ca3af;"></i>
+                    <span class="placeholder" id="communeTriggerText">Sélectionnez votre commune</span>
+                </button>
+                <i class="fas fa-chevron-down cv-select-arrow"></i>
+
+                <div class="cv-select-list" id="communeList">
+                    <!-- Rempli par JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- CADRE 2.9 — "J'AI LU" (apparaît après commune)        -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="cv-read-card" id="readCard">
+            <div class="cv-doc-link">
+                <a href="/docmod.html">
+                    <i class="fas fa-book-open"></i>
+                    Veuillez lire la documentation sur les modes
+                </a>
+            </div>
+
+            <div class="cv-read-confirm" id="readConfirm" onclick="toggleReadConfirm()">
+                <div class="cv-checkbox"><i class="fas fa-check"></i></div>
+                <div class="cv-read-txt">
+                    J'ai lu et compris la documentation sur les modes
+                </div>
+            </div>
+        </div>
+
+        <!-- ═════════════════════════════════════════════════════ -->
+        <!-- CADRE 3 — ADRESSE (déverrouillé après "J'ai lu")      -->
+        <!-- ═════════════════════════════════════════════════════ -->
+        <div class="cv-card locked" id="addressCard">
+            <div class="cv-card-title">
+                <i class="fas fa-map-marker-alt"></i>
+                Adresse de livraison
+            </div>
+
+            <div class="cv-address">
+                <div class="cv-address-icon"><i class="fas fa-home"></i></div>
+                <div class="cv-address-info">
+                    <div class="cv-address-name">BUY MEGANE</div>
+                    <div class="cv-address-line">
+                        Rue Vincent Badié · Palmeraie<br>
+                        Cocody, Abidjan<br>
+                        Repère : En face de la pharmacie X
+                    </div>
+                    <div class="cv-address-phone">+225 05 03 58 83 36</div>
+                </div>
+                <a href="/set-adresse.html" class="cv-address-edit">
+                    <i class="fas fa-pen"></i>
+                    Modifier
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- FOOTER FIXE                                                 -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <footer class="cv-footer" id="cvFooter">
+        <div class="cv-footer-inner">
+            <button class="cv-btn-order" id="btnOrder" onclick="openConfirm()" disabled>
+                <i class="fas fa-check-circle"></i>
+                Passer ma commande
+            </button>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- OVERLAY CONFIRMATION (sans flou)                             -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div class="cv-overlay" id="confirmOverlay" onclick="closeConfirm()">
+        <div class="cv-confirm-modal" onclick="event.stopPropagation()">
+            <div class="cv-confirm-icon"><i class="fas fa-shopping-bag"></i></div>
+            <div class="cv-confirm-title">Confirmer la commande ?</div>
+            <div class="cv-confirm-text" id="confirmText">
+                Vous allez passer une commande de <strong>— F</strong>.<br>
+                Frais de livraison : <strong>— F</strong>.
+            </div>
+            <div class="cv-confirm-actions">
+                <button class="cv-btn secondary" onclick="closeConfirm()">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+                <button class="cv-btn primary" onclick="confirmOrder()">
+                    <i class="fas fa-check"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- LOADER VIRTMARK                                             -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div class="cv-loader" id="cvLoader">
+        <div class="cv-loader-box">
+            <div class="cv-loader-logo">
+                <div class="cv-loader-ring"></div>
+                <div class="cv-loader-v">V</div>
+            </div>
+            <div class="cv-loader-text">Envoi de votre commande...</div>
+            <div class="cv-loader-dots"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- SCRIPT DÉMO                                                 -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <script>
+        // ─── Données démo ───
+        const SOUS_TOTAL = 50;     // Somme des produits (démo)
+        const COMMUNES = [
+            { id: 1, zone: 'palmeraie', montant: 12, gratuit: false, type_zone: 'quartier' },
+            { id: 2, zone: 'cocody',    montant: 10, gratuit: false, type_zone: 'commune' },
+            { id: 3, zone: 'angré',     montant: 15, gratuit: false, type_zone: 'quartier' },
+            { id: 4, zone: 'yopougon',  montant: 20, gratuit: false, type_zone: 'commune' },
+            { id: 5, zone: 'plateau',   montant: 0,  gratuit: true,  type_zone: 'commune' }
+        ];
+
+        // ─── État ───
+        let selectedMode = null;
+        let selectedCommune = null;
+        let hasRead = false;
+
+        function formatFCFA(n) {
+            return (Math.round(Number(n) || 0)).toLocaleString('fr-FR').replace(/\s/g, ' ');
+        }
+
+        // ─── Sélectionner un mode ───
+        function selectMode(mode) {
+            if (mode !== 1) return;   // Seul Mode 1 est actif
+            selectedMode = mode;
+
+            document.querySelectorAll('.cv-mode').forEach(el => el.classList.remove('selected'));
+            document.getElementById('mode' + mode).classList.add('selected');
+
+            // Afficher le cadre commune
+            document.getElementById('communeCard').classList.add('visible');
+
+            // Cacher les cadres suivants
+            document.getElementById('readCard').classList.remove('visible');
+            document.getElementById('addressCard').classList.remove('unlocked');
+            document.getElementById('cvFooter').classList.add('visible');
+
+            // Reset si on changeait de mode
+            selectedCommune = null;
+            hasRead = false;
+            document.getElementById('readConfirm').classList.remove('checked');
+            document.getElementById('communeTriggerText').innerHTML = 'Sélectionnez votre commune';
+            document.getElementById('communeTriggerText').classList.add('placeholder');
+            document.getElementById('communeTrigger').classList.remove('has-value');
+
+            updateTotals();
+            checkCanOrder();
+        }
+
+        // ─── Ouvrir / fermer la liste commune ───
+        function toggleCommuneList() {
+            const list = document.getElementById('communeList');
+            const trigger = document.getElementById('communeTrigger');
+            const wrap = document.getElementById('communeSelectWrap');
+
+            const isOpen = list.classList.contains('open');
+            if (isOpen) {
+                list.classList.remove('open');
+                wrap.classList.remove('open');
+            } else {
+                list.classList.add('open');
+                wrap.classList.add('open');
+            }
+        }
+
+        // ─── Sélectionner une commune ───
+        function selectCommune(commune) {
+            selectedCommune = commune;
+
+            const trigger = document.getElementById('communeTrigger');
+            const triggerText = document.getElementById('communeTriggerText');
+            const list = document.getElementById('communeList');
+            const wrap = document.getElementById('communeSelectWrap');
+
+            // Afficher le choix dans le trigger
+            triggerText.innerHTML = `
+                <strong>${commune.zone.charAt(0).toUpperCase() + commune.zone.slice(1)}</strong>
+                &nbsp;·&nbsp;
+                <span style="font-family:'Courier New',monospace; color:${commune.gratuit ? '#22c55e' : '#156FE6'};">
+                    ${commune.gratuit ? 'Gratuit' : formatFCFA(commune.montant) + ' F'}
+                </span>
+            `;
+            triggerText.classList.remove('placeholder');
+            trigger.classList.add('has-value');
+
+            // Fermer la liste
+            list.classList.remove('open');
+            wrap.classList.remove('open');
+
+            // Marquer l'item sélectionné dans la liste
+            document.querySelectorAll('.cv-select-item').forEach(it => {
+                it.classList.toggle('selected', parseInt(it.dataset.communeId) === commune.id);
+            });
+
+            // Afficher le cadre "J'ai lu"
+            document.getElementById('readCard').classList.add('visible');
+
+            // Cacher l'adresse si on change de commune
+            document.getElementById('addressCard').classList.remove('unlocked');
+            hasRead = false;
+            document.getElementById('readConfirm').classList.remove('checked');
+
+            updateTotals();
+            checkCanOrder();
+        }
+
+        // ─── Cocher "J'ai lu" ───
+        function toggleReadConfirm() {
+            if (!selectedCommune) return;   // sécurité
+
+            hasRead = !hasRead;
+            document.getElementById('readConfirm').classList.toggle('checked', hasRead);
+
+            const addressCard = document.getElementById('addressCard');
+            if (hasRead) {
+                addressCard.classList.add('unlocked');
+            } else {
+                addressCard.classList.remove('unlocked');
+            }
+
+            checkCanOrder();
+        }
+
+        // ─── Mise à jour des totaux ───
+        function updateTotals() {
+            const frais = selectedCommune
+                ? (selectedCommune.gratuit ? 0 : selectedCommune.montant)
+                : 0;
+
+            const total = SOUS_TOTAL + frais;
+
+            document.getElementById('subtotal').textContent = formatFCFA(SOUS_TOTAL) + ' F';
+
+            if (!selectedCommune) {
+                document.getElementById('fraisLivraison').textContent = '— F';
+                document.getElementById('totalGeneral').textContent = '— F';
+                document.getElementById('communeLabel').textContent = '';
+            } else {
+                document.getElementById('fraisLivraison').textContent =
+                    selectedCommune.gratuit
+                        ? 'Gratuit'
+                        : formatFCFA(frais) + ' F';
+                document.getElementById('totalGeneral').textContent = formatFCFA(total) + ' F';
+                document.getElementById('communeLabel').innerHTML =
+                    `(${selectedCommune.zone.charAt(0).toUpperCase() + selectedCommune.zone.slice(1)})`;
+            }
+        }
+
+        // ─── Vérifier si on peut commander ───
+        function checkCanOrder() {
+            const btn = document.getElementById('btnOrder');
+            const canOrder = selectedMode === 1 && selectedCommune && hasRead;
+            btn.disabled = !canOrder;
+        }
+
+        // ─── Ouvrir l'overlay de confirmation ───
+        function openConfirm() {
+            if (!selectedMode || !selectedCommune || !hasRead) return;
+
+            const frais = selectedCommune.gratuit ? 0 : selectedCommune.montant;
+            const total = SOUS_TOTAL + frais;
+
+            document.getElementById('confirmText').innerHTML = `
+                Vous allez passer une commande de <strong>${formatFCFA(total)} F</strong>.<br>
+                Frais de livraison : <strong>${selectedCommune.gratuit ? 'Gratuit' : formatFCFA(frais) + ' F'}</strong>.
+            `;
+
+            document.getElementById('confirmOverlay').classList.add('active');
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmOverlay').classList.remove('active');
+        }
+
+        // ─── Confirmer la commande ───
+        function confirmOrder() {
+            closeConfirm();
+            document.getElementById('cvLoader').classList.add('active');
+
+            // Simulation envoi (2s)
+            setTimeout(() => {
+                alert('✅ Commande envoyée ! (démo)\nRedirection vers /commandes.html...');
+                // window.location.href = '/commandes.html';
+            }, 2000);
+        }
+
+        // ─── Initialisation : remplir la liste des communes ───
+        (function initCommuneList() {
+            const list = document.getElementById('communeList');
+            list.innerHTML = COMMUNES.map(c => `
+                <div class="cv-select-item ${c.gratuit ? 'gratuit' : ''}"
+                     data-commune-id="${c.id}"
+                     onclick="selectCommune(${JSON.stringify(c).replace(/"/g, '&quot;')})">
+                    <span>${c.zone.charAt(0).toUpperCase() + c.zone.slice(1)}</span>
+                    <span class="price">${c.gratuit ? 'Gratuit' : formatFCFA(c.montant) + ' F'}</span>
+                </div>
+            `).join('');
+        })();
+
+        // ─── Fermer la liste si clic ailleurs ───
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('communeSelectWrap');
+            if (!wrap || !wrap.contains(e.target)) {
+                document.getElementById('communeList').classList.remove('open');
+                wrap.classList.remove('open');
+            }
+        });
+    </script>
+
+</body>
+</html>

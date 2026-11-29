@@ -109,3 +109,38 @@ p.sous-titre { text-align: center; color: var(--metal-fonce); margin-bottom: 40p
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     .js .reveal{opacity:1;transform:none}
 }
+/* Liste déroulante « Type de proposition » */
+.form-group select {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid var(--surface);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: #fdfdfd;
+    color: var(--metal-fonce);
+    outline: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-group select:focus {
+    border-color: var(--metal-fonce);
+    box-shadow: 0 0 0 4px rgba(96, 106, 115, 0.1);
+    background: var(--blanc);
+}
+
+/* Alternatives de contact */
+.contact-alt {
+    margin-top: 22px;
+    font-size: .85rem;
+    color: var(--metal-fonce);
+    text-align: center;
+}
+
+.contact-alt a {
+    color: var(--ombre);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 2px solid var(--or);
+}

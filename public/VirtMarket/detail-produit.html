@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Détail produit — VirtMark</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/detail-produit.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- HEADER FIXE                                               -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <header class="dt-header">
+        <button class="dt-back" onclick="goBack()" aria-label="Retour">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+
+        <div class="dt-header-title">Détail produit</div>
+
+        <div class="dt-header-actions">
+            <button class="dt-header-btn" id="favBtn" onclick="toggleFav()" aria-label="Favori">
+                <i class="far fa-heart"></i>
+            </button>
+            <button class="dt-header-btn" onclick="shareWhatsApp()" aria-label="Partager">
+                <i class="fab fa-whatsapp"></i>
+            </button>
+            <a class="dt-header-btn dt-header-panier" href="/panier-virt.html" aria-label="Mon panier">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="dt-panier-badge" id="dtPanierBadge" style="display:none;">0</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- MAIN                                                      -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <main class="dt-main" id="dtMain">
+        <div class="dt-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Chargement...</p>
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- FOOTER FIXE                                               -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <footer class="dt-footer" id="dtFooter" style="display:none;">
+        <div class="dt-footer-inner">
+            <div class="dt-qty">
+                <button onclick="decreaseQty()" id="btnMinus" aria-label="Diminuer">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <input type="text" id="qtyInput" value="1" readonly aria-label="Quantité">
+                <button onclick="increaseQty()" id="btnPlus" aria-label="Augmenter">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+
+            <button class="dt-btn-cart" id="btnCart" onclick="addToCart()">
+                <i class="fas fa-cart-plus"></i> Ajouter au panier
+            </button>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- LIGHTBOX                                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="dt-lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="dt-lightbox-close" onclick="closeLightbox()" aria-label="Fermer">
+            <i class="fas fa-times"></i>
+        </button>
+        <img src="" alt="" id="lightboxImg">
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- SCRIPTS                                                   -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <script src="/js/config.js"></script>
+    <script src="/js/shared.js"></script>
+    <script src="/js/detail-produit.js"></script>
+
+</body>
+</html>

@@ -1,33 +1,33 @@
-const sgMail = require('@sendgrid/mail');
+// --- emailService.js ---
+// Formulaire de contact : envoi via mailService (Brevo puis SendGrid).
 
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+const { envoyer, expediteur } = require('./mailService');
 
-async function envoyerEmailContact(nom, email, message) {
-    const msg = {
-        to: process.env.SENDGRID_FROM_EMAIL,      // Tu reçois sur virtapp@...
-        from: process.env.SENDGRID_FROM_EMAIL,    // Envoyé depuis virtapp@...
-        replyTo: email,                           // Pour répondre à l'expéditeur
-        subject: `Nouveau message de ${nom} via VirtTech`,
-        text: `Nom : ${nom}\nEmail : ${email}\n\nMessage :\n${message}`,
-        html: `
-            <h3>Nouveau message depuis VirtTech</h3>
+async function envoyerEmailContact(nom, email, message, type) {
+    const from = expediteur();
+
+    if (!from.email) throw new Error("Service email non configuré.");
+
+    const sujet = `[${type || 'Autre'}] Proposition de ${nom} via VirtTech`;
+    const texte = `Type : ${type || 'Autre'}\nNom : ${nom}\nEmail : ${email}\n\nMessage :\n${message}`;
+    const html = `
+        <div style="font-family: Arial, sans-serif; padding: 20px; background: #f4f6f7; border-radius: 10px;">
+            <h3 style="color: #161F27; margin: 0 0 12px;">Nouvelle proposition — ${type || 'Autre'}</h3>
             <p><strong>Nom :</strong> ${nom}</p>
             <p><strong>Email :</strong> ${email}</p>
             <p><strong>Message :</strong></p>
-            <p>${message}</p>
-        `,
-    };
+            <p style="white-space: pre-wrap;">${message}</p>
+        </div>
+    `;
 
-    try {
-        await sgMail.send(msg);
-        return { succes: true, message: "Message envoyé avec succès !" };
-    } catch (error) {
-        console.error("Erreur SendGrid:", error);
-        if (error.response) {
-            console.error(error.response.body);
-        }
-        throw new Error("Erreur lors de l'envoi de l'email.");
-    }
+    await envoyer({
+        to: from.email,
+        subject: sujet,
+        html: html,
+        text: texte
+    });
+
+    return { succes: true, message: "Message envoyé !" };
 }
 
 module.exports = { envoyerEmailContact };

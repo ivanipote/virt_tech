@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#156FE6">
+    <title>VirtMark — Découvrez, commandez, recevez</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ============================================================ */
+        /* RESET                                                         */
+        /* ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        :root {
+            --blue: #156FE6;
+            --blue-dark: #0F1B4D;
+            --blue-light: #eaf1ff;
+            --green: #22c55e;
+            --red: #dc3545;
+            --yellow: #f59e0b;
+            --orange: #ff6b35;
+
+            --ink: #1a1a2e;
+            --muted: #6b7280;
+            --muted-light: #9ca3af;
+            --border: #e6e8ef;
+            --bg: #f5f6f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            padding-bottom: 90px;
+            overflow-x: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+        /* ============================================================ */
+        /* HEADER (4 éléments — sans panier)                             */
+        /* ============================================================ */
+        .header {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .header-logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            box-shadow: 0 3px 10px rgba(21, 111, 230, 0.25);
+        }
+
+        .header-logo-text {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--blue-dark);
+            letter-spacing: -0.3px;
+        }
+
+        .header-logo-text span {
+            color: var(--blue);
+        }
+
+        .header-search {
+            flex: 1;
+            position: relative;
+            min-width: 0;
+        }
+
+        .header-search input {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: inherit;
+            background: #f8f9fc;
+            color: var(--ink);
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+
+        .header-search input:focus {
+            border-color: var(--blue);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(21, 111, 230, 0.08);
+        }
+
+        .header-search i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted-light);
+            font-size: 13px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .header-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #f8f9fc;
+            border: 1.5px solid var(--border);
+            color: var(--blue-dark);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .header-btn:active { transform: scale(0.95); }
+        .header-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+        .header-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--red);
+            color: white;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 8px;
+            min-width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        /* LOCATION BAR */
+        .location-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #fafbfc;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .location-bar i {
+            color: var(--blue);
+            font-size: 11px;
+        }
+
+        .location-bar strong {
+            color: var(--ink);
+        }
+
+        .location-bar button {
+            margin-left: auto;
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* ============================================================ */
+        /* CAROUSEL BANNIÈRES                                            */
+        /* ============================================================ */
+        .banner-section {
+            padding: 12px 16px 0;
+        }
+
+        .banner-carousel {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            position: relative;
+        }
+
+        .banner-carousel::-webkit-scrollbar { display: none; }
+
+        .banner-card {
+            flex: 0 0 100%;
+            scroll-snap-align: start;
+            border-radius: 18px;
+            padding: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Type TEXTE */
+        .banner-card.type-texte {
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+        }
+
+        .banner-card.type-texte.orange {
+            background: linear-gradient(135deg, var(--orange), #e85a2a);
+        }
+
+        .banner-card.type-texte.green {
+            background: linear-gradient(135deg, var(--green), #16a34a);
+        }
+
+        /* Type IMAGE */
+        .banner-card.type-image {
+            padding: 0;
+        }
+
+        .banner-card.type-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+        }
+
+        /* Type VIDÉO */
+        .banner-card.type-video {
+            padding: 0;
+        }
+
+        .banner-card.type-video video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+        }
+
+        /* Décorations */
+        .banner-card::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 160px;
+            height: 160px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .banner-card.type-image::before,
+        .banner-card.type-video::before {
+            display: none;
+        }
+
+        /* Motif (badge) */
+        .banner-badge {
+            background: rgba(255, 255, 255, 0.25);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            position: relative;
+            z-index: 2;
+            align-self: flex-start;
+            backdrop-filter: blur(6px);
+        }
+
+        /* Info (titre + texte) */
+        .banner-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            line-height: 1.2;
+            position: relative;
+            z-index: 2;
+        }
+
+        .banner-sub {
+            font-size: 12px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+            line-height: 1.4;
+        }
+
+        /* Encouragement */
+        .banner-encouragement {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            position: relative;
+            z-index: 2;
+            opacity: 0.95;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .banner-icon-bg {
+            position: absolute;
+            bottom: -20px;
+            right: -10px;
+            font-size: 100px;
+            opacity: 0.15;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Indicateur position (points) */
+        .banner-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .banner-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(21, 111, 230, 0.25);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .banner-dot.active {
+            width: 20px;
+            border-radius: 4px;
+            background: var(--blue);
+        }
+
+        /* ============================================================ */
+        /* CATÉGORIES                                                    */
+        /* ============================================================ */
+        .categories-section {
+            padding: 20px 16px 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--blue-dark);
+        }
+
+        .section-title span {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-left: 6px;
+        }
+
+        .section-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .categories-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+        }
+
+        .categories-scroll::-webkit-scrollbar { display: none; }
+
+        .category-chip {
+            flex-shrink: 0;
+            padding: 10px 16px;
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+
+        .category-chip:active { transform: scale(0.97); }
+        .category-chip:hover {
+            border-color: var(--blue);
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+        .category-chip.active {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .category-chip .emoji { font-size: 16px; }
+
+        /* ============================================================ */
+        /* SECTIONS PRODUITS                                             */
+        /* ============================================================ */
+        .products-section {
+            padding: 24px 16px 0;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:active { transform: scale(0.98); }
+
+        .product-img-wrap {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            background: #f0f7ff;
+            overflow: hidden;
+        }
+
+        .product-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .product-badges {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 2;
+        }
+
+        .p-badge {
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            align-self: flex-start;
+        }
+
+        .p-badge.promo { background: var(--red); color: white; }
+        .p-badge.nouveau { background: var(--green); color: white; }
+        .p-badge.populaire { background: var(--yellow); color: white; }
+
+        .fav-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border: none;
+            color: var(--muted);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.15s;
+        }
+
+        .fav-btn.active { color: var(--red); background: white; }
+        .fav-btn:active { transform: scale(0.9); }
+
+        .product-info { padding: 10px 12px 12px; }
+
+        .product-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 4px;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            min-height: 34px;
+        }
+
+        .product-vendeur {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .product-vendeur i { font-size: 9px; color: var(--blue); }
+        .product-vendeur .verified { color: var(--green); font-size: 10px; }
+
+        .product-price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            font-family: 'Courier New', monospace;
+        }
+
+        .product-price.promo { color: var(--red); }
+
+        .product-price-old {
+            font-size: 11px;
+            color: var(--muted-light);
+            text-decoration: line-through;
+            font-family: 'Courier New', monospace;
+        }
+
+        .product-add-btn {
+            width: 100%;
+            padding: 8px;
+            background: var(--blue-light);
+            color: var(--blue);
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .product-add-btn:hover {
+            background: var(--blue);
+            color: white;
+        }
+
+        .product-add-btn:active { transform: scale(0.97); }
+
+        /* ============================================================ */
+        /* BANNIÈRE BAS DE PAGE                                          */
+        /* ============================================================ */
+        .bottom-banner {
+            margin: 30px 16px 20px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            border-radius: 20px;
+            padding: 26px 22px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s, transform 0.6s;
+        }
+
+        .bottom-banner.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .bottom-banner::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 140px;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .bottom-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bottom-banner-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bottom-banner-sub {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bottom-banner-btn {
+            background: white;
+            color: var(--blue);
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bottom-banner-btn:hover { transform: scale(1.03); }
+
+        /* ============================================================ */
+        /* BOTTOM NAV                                                    */
+        /* ============================================================ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            display: flex;
+            padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+            z-index: 90;
+            box-shadow: 0 -8px 30px rgba(15, 27, 77, 0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 6px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            transition: color 0.15s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-item i { font-size: 18px; }
+        .nav-item.active { color: var(--blue); }
+        .nav-item:active { transform: scale(0.9); }
+
+        .nav-item .nav-badge {
+            position: absolute;
+            top: 2px;
+            right: 25%;
+            background: var(--red);
+            color: white;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 8px;
+            min-width: 15px;
+            height: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid white;
+        }
+
+        /* ============================================================ */
+        /* OVERLAY ANNONCE SPÉCIALE                                      */
+        /* ============================================================ */
+        .special-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 27, 77, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .special-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .special-modal {
+            background: white;
+            border-radius: 24px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .special-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.15s;
+        }
+
+        .special-close:hover { background: var(--red); color: white; }
+
+        .special-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #f0f7ff;
+            overflow: hidden;
+        }
+
+        .special-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .special-body {
+            padding: 24px 22px;
+        }
+
+        .special-badge {
+            display: inline-block;
+            background: var(--red);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .special-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--blue-dark);
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        .special-desc {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .special-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: white;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .special-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 24px rgba(21, 111, 230, 0.35);
+        }
+
+        /* ============================================================ */
+        /* MEDIA QUERIES                                                 */
+        /* ============================================================ */
+        @media (min-width: 640px) {
+            .products-grid { grid-template-columns: repeat(3, 1fr); }
+            .banner-card { min-height: 160px; }
+            .banner-title { font-size: 24px; }
+        }
+
+        @media (min-width: 900px) {
+            body {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding-bottom: 30px;
+            }
+            .products-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+            .bottom-nav { display: none; }
+            .banner-card { min-height: 200px; padding: 32px; }
+            .banner-title { font-size: 32px; }
+            .banner-sub { font-size: 15px; }
+            .product-name { font-size: 14px; }
+            .product-price { font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================ -->
+    <!-- HEADER (4 éléments)                                          -->
+    <!-- ============================================================ -->
+    <header class="header">
+        <div class="header-top">
+            <div class="header-logo" onclick="window.location.href='/market'">
+                <div class="header-logo-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="header-logo-text">Virt<span>Mark</span></div>
+            </div>
+
+            <div class="header-search" onclick="window.location.href='/recherche.html'">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher un produit..." readonly>
+            </div>
+
+            <div class="header-actions">
+                <button class="header-btn" onclick="window.location.href='/notifclient.html'">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="location-bar">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Livrer à <strong>Cocody, Abidjan</strong></span>
+            <button onclick="window.location.href='/set-adresse.html'">Changer <i class="fas fa-chevron-down"></i></button>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- CAROUSEL BANNIÈRES                                           -->
+    <!-- ============================================================ -->
+    <section class="banner-section">
+        <div class="banner-carousel" id="bannerCarousel">
+
+            <!-- Type TEXTE (bleu) -->
+            <div class="banner-card type-texte" onclick="window.location.href='/annonce.html'">
+                <span class="banner-badge">🔥 Nouveau</span>
+                <div class="banner-title">Vos boutiques préférées, à portée de main</div>
+                <div class="banner-sub">Commandez, on livre chez vous</div>
+                <div class="banner-encouragement">
+                    <i class="fas fa-bolt"></i> Vas-y, découvre !
+                </div>
+                <i class="fas fa-shopping-bag banner-icon-bg"></i>
+            </div>
+
+            <!-- Type IMAGE -->
+            <div class="banner-card type-image" onclick="window.location.href='/annonce.html'">
+                <img src="https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=800&h=400&fit=crop" alt="Promo Mode">
+            </div>
+
+            <!-- Type TEXTE (orange) -->
+            <div class="banner-card type-texte orange" onclick="window.location.href='/annonce.html'">
+                <span class="banner-badge">🎁 Promo</span>
+                <div class="banner-title">Jusqu'à -50% sur la mode</div>
+                <div class="banner-sub">Offres limitées, ne ratez pas ça</div>
+                <div class="banner-encouragement">
+                    <i class="fas fa-fire"></i> Fonce maintenant !
+                </div>
+                <i class="fas fa-fire banner-icon-bg"></i>
+            </div>
+
+            <!-- Type TEXTE (vert) -->
+            <div class="banner-card type-texte green" onclick="window.location.href='/annonce.html'">
+                <span class="banner-badge">🚚 Gratuit</span>
+                <div class="banner-title">Livraison offerte</div>
+                <div class="banner-sub">Dès 10 000 F d'achat</div>
+                <div class="banner-encouragement">
+                    <i class="fas fa-truck-fast"></i> Profites-en vite !
+                </div>
+                <i class="fas fa-truck banner-icon-bg"></i>
+            </div>
+
+        </div>
+
+        <!-- Indicateur de position -->
+        <div class="banner-indicator" id="bannerIndicator">
+            <div class="banner-dot active" onclick="scrollToBanner(0)"></div>
+            <div class="banner-dot" onclick="scrollToBanner(1)"></div>
+            <div class="banner-dot" onclick="scrollToBanner(2)"></div>
+            <div class="banner-dot" onclick="scrollToBanner(3)"></div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CATÉGORIES                                                   -->
+    <!-- ============================================================ -->
+    <section class="categories-section">
+        <div class="section-header">
+            <div class="section-title">Catégories</div>
+            <a href="/categories.html" class="section-link">Tout voir <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="categories-scroll" id="categoriesScroll">
+            <button class="category-chip active" onclick="filterCategory(this, 'tous')">
+                <span class="emoji">🏠</span> Tous
+            </button>
+            <button class="category-chip" onclick="filterCategory(this, 'vetements')">
+                <span class="emoji">👕</span> Vêtements
+            </button>
+            <button class="category-chip" onclick="filterCategory(this, 'chaussures')">
+                <span class="emoji">👟</span> Chaussures
+            </button>
+            <button class="category-chip" onclick="filterCategory(this, 'beaute')">
+                <span class="emoji">💄</span> Beauté
+            </button>
+            <button class="category-chip" onclick="filterCategory(this, 'electronique')">
+                <span class="emoji">📱</span> Électronique
+            </button>
+            <button class="category-chip" onclick="filterCategory(this, 'maison')">
+                <span class="emoji">🛋️</span> Maison
+            </button>
+            <button class="category-chip" onclick="filterCategory(this, 'alimentation')">
+                <span class="emoji">🍔</span> Alimentation
+            </button>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TOP 10 VENTES                                                -->
+    <!-- ============================================================ -->
+    <section class="products-section">
+        <div class="section-header">
+            <div class="section-title">⭐ Top ventes <span>Les plus vendus</span></div>
+            <a href="/top-ventes.html" class="section-link">Voir plus <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="products-grid">
+
+            <!-- Produit 1 -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=1'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400&h=400&fit=crop" alt="Sneakers">
+                    <div class="product-badges">
+                        <span class="p-badge populaire">Top vente</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Sneakers Adidas blanc homme</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> NIKE FOOT <i class="fas fa-check-circle verified"></i>
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price">22 000 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Produit 2 -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=2'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=400&fit=crop" alt="Rouge à lèvres">
+                    <div class="product-badges">
+                        <span class="p-badge populaire">Top vente</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Rouge à lèvres mat longue tenue</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> FATOU BEAUTY
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price">3 500 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Produit 3 -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=3'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=400&h=400&fit=crop" alt="Montre">
+                    <div class="product-badges">
+                        <span class="p-badge populaire">Top vente</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Montre homme acier inoxydable</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> JK STYLE
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price">18 000 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Produit 4 -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=4'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop" alt="Basket rouge">
+                    <div class="product-badges">
+                        <span class="p-badge populaire">Top vente</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Basket Nike rouge taille 42</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> GAEL 233 <i class="fas fa-check-circle verified"></i>
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price">15 000 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TOP 20 PROMOS                                                -->
+    <!-- ============================================================ -->
+    <section class="products-section">
+        <div class="section-header">
+            <div class="section-title">🔥 Promotions <span>Offres du moment</span></div>
+            <a href="/promo-produit.html" class="section-link">Voir plus <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="products-grid">
+
+            <!-- Promo 1 (-50%) -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=10'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=400&h=400&fit=crop" alt="Chemise">
+                    <div class="product-badges">
+                        <span class="p-badge promo">-50%</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Chemise homme coton premium</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> ANOH STORE
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price promo">5 000 F</span>
+                        <span class="product-price-old">10 000 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Promo 2 (-40%) -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=11'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&h=400&fit=crop" alt="Sac">
+                    <div class="product-badges">
+                        <span class="p-badge promo">-40%</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Sac à main cuir marron élégant</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> MARIE SHOP
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price promo">4 500 F</span>
+                        <span class="product-price-old">7 500 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Promo 3 (-35%) -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=12'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400&h=400&fit=crop" alt="Lunettes">
+                    <div class="product-badges">
+                        <span class="p-badge promo">-35%</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Lunettes de soleil tendance</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> AYA FASHION
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price promo">3 250 F</span>
+                        <span class="product-price-old">5 000 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Promo 4 (-30%) -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=13'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop" alt="Robe">
+                    <div class="product-badges">
+                        <span class="p-badge promo">-30%</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Robe wax élégante taille M</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> SARAH COUTURE
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price promo">7 000 F</span>
+                        <span class="product-price-old">10 000 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Promo 5 (-25%) -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=14'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&h=400&fit=crop" alt="Parfum">
+                    <div class="product-badges">
+                        <span class="p-badge promo">-25%</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Parfum femme 100ml</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> FATOU BEAUTY
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price promo">11 250 F</span>
+                        <span class="product-price-old">15 000 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Promo 6 (-20%) -->
+            <div class="product-card" onclick="window.location.href='/detail-produit.html?id=15'">
+                <div class="product-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop" alt="Casque">
+                    <div class="product-badges">
+                        <span class="p-badge promo">-20%</span>
+                    </div>
+                    <button class="fav-btn" onclick="toggleFav(this, event)">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">Casque Bluetooth sans fil</div>
+                    <div class="product-vendeur">
+                        <i class="fas fa-store"></i> YVES ELECTRO
+                    </div>
+                    <div class="product-price-row">
+                        <span class="product-price promo">5 200 F</span>
+                        <span class="product-price-old">6 500 F</span>
+                    </div>
+                    <button class="product-add-btn" onclick="addToCart(event)">
+                        <i class="fas fa-cart-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- BANNIÈRE BAS DE PAGE                                          -->
+    <!-- ============================================================ -->
+    <div class="bottom-banner" id="bottomBanner">
+        <div class="bottom-banner-icon">
+            <i class="fas fa-search"></i>
+        </div>
+        <div class="bottom-banner-title">Vous recherchez un produit ?</div>
+        <div class="bottom-banner-sub">Trouvez-le en quelques secondes parmi des milliers d'articles.</div>
+        <button class="bottom-banner-btn" onclick="window.location.href='/recherche.html'">
+            <i class="fas fa-search"></i> Rechercher
+        </button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- BOTTOM NAV                                                    -->
+    <!-- ============================================================ -->
+    <nav class="bottom-nav">
+        <a href="/market" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>Accueil</span>
+        </a>
+        <a href="/recherche.html" class="nav-item">
+            <i class="fas fa-search"></i>
+            <span>Rechercher</span>
+        </a>
+        <a href="/panier-virt.html" class="nav-item">
+            <i class="fas fa-cart-shopping"></i>
+            <span>Panier</span>
+            <span class="nav-badge">2</span>
+        </a>
+        <a href="/commandes.html" class="nav-item">
+            <i class="fas fa-receipt"></i>
+            <span>Commandes</span>
+        </a>
+        <a href="/compte.html" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>Compte</span>
+        </a>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- OVERLAY ANNONCE SPÉCIALE                                      -->
+    <!-- ============================================================ -->
+    <div class="special-overlay" id="specialOverlay">
+        <div class="special-modal">
+            <button class="special-close" onclick="closeSpecial()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="special-image">
+                <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=450&fit=crop" alt="Annonce spéciale">
+            </div>
+
+            <div class="special-body">
+                <span class="special-badge">📢 Annonce spéciale</span>
+                <div class="special-title">🎉 Nouvelle fonctionnalité : Paiement par Wave !</div>
+                <div class="special-desc">
+                    Vous pouvez désormais payer vos commandes directement avec Wave. Rapide, sécurisé et sans frais supplémentaires. Essayez dès maintenant !
+                </div>
+                <button class="special-btn" onclick="viewSpecial()">
+                    <i class="fas fa-eye"></i> Je vois !
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPTS                                                       -->
+    <!-- ============================================================ -->
+    <script>
+        // ============================================================
+        // CAROUSEL — AUTO-SCROLL + INDICATEURS
+        // ============================================================
+        const carousel = document.getElementById('bannerCarousel');
+        const dots = document.querySelectorAll('.banner-dot');
+        let currentBanner = 0;
+        let autoScrollInterval = null;
+        let userInteracting = false;
+
+        function updateDots() {
+            const scrollLeft = carousel.scrollLeft;
+            const bannerWidth = carousel.offsetWidth;
+            currentBanner = Math.round(scrollLeft / bannerWidth);
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentBanner);
+            });
+        }
+
+        function scrollToBanner(index) {
+            const bannerWidth = carousel.offsetWidth;
+            carousel.scrollTo({
+                left: index * bannerWidth,
+                behavior: 'smooth'
+            });
+        }
+
+        function nextBanner() {
+            if (userInteracting) return;
+            const total = dots.length;
+            currentBanner = (currentBanner + 1) % total;
+            scrollToBanner(currentBanner);
+        }
+
+        function startAutoScroll() {
+            if (autoScrollInterval) clearInterval(autoScrollInterval);
+            autoScrollInterval = setInterval(nextBanner, 5000);
+        }
+
+        carousel.addEventListener('scroll', updateDots);
+
+        // Pause au toucher
+        carousel.addEventListener('touchstart', () => {
+            userInteracting = true;
+            setTimeout(() => userInteracting = false, 6000);
+        });
+
+        carousel.addEventListener('mousedown', () => {
+            userInteracting = true;
+            setTimeout(() => userInteracting = false, 6000);
+        });
+
+        startAutoScroll();
+
+        // ============================================================
+        // FILTRE CATÉGORIE
+        // ============================================================
+        function filterCategory(el, cat) {
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+
+            console.log('Filtre catégorie:', cat);
+            // TODO: AJAX pour filtrer les produits
+        }
+
+        // ============================================================
+        // FAVORI (LIKE)
+        // ============================================================
+        function toggleFav(btn, event) {
+            event.stopPropagation();
+            btn.classList.toggle('active');
+
+            const icon = btn.querySelector('i');
+            if (btn.classList.contains('active')) {
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+            } else {
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+            }
+        }
+
+        // ============================================================
+        // PANIER
+        // ============================================================
+        function addToCart(event) {
+            event.stopPropagation();
+            // TODO: AJAX pour ajouter au panier
+            const badge = document.querySelector('.nav-item .nav-badge');
+            if (badge) {
+                const current = parseInt(badge.textContent) || 0;
+                badge.textContent = current + 1;
+            }
+        }
+
+        // ============================================================
+        // BANNIÈRE BAS DE PAGE (apparition au scroll)
+        // ============================================================
+        const bottomBanner = document.getElementById('bottomBanner');
+
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY + window.innerHeight) / document.body.scrollHeight;
+
+            if (scrollPercent > 0.85) {
+                bottomBanner.classList.add('visible');
+            } else {
+                bottomBanner.classList.remove('visible');
+            }
+        });
+
+        // ============================================================
+        // OVERLAY ANNONCE SPÉCIALE
+        // ============================================================
+        const specialOverlay = document.getElementById('specialOverlay');
+
+        // Vérifier si déjà vu (sessionStorage pour la démo)
+        function checkSpecialAnnonce() {
+            const seen = sessionStorage.getItem('special_seen');
+
+            if (!seen) {
+                setTimeout(() => {
+                    specialOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }, 1500);
+            }
+        }
+
+        function closeSpecial() {
+            specialOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+            sessionStorage.setItem('special_seen', '1');
+        }
+
+        function viewSpecial() {
+            sessionStorage.setItem('special_seen', '1');
+            window.location.href = '/special-annonce.html';
+        }
+
+        // Au démarrage (démo)
+        checkSpecialAnnonce();
+
+        // ============================================================
+        // BOTTOM NAV — ACTIVE
+        // ============================================================
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+    </script>
+
+</body>
+</html>

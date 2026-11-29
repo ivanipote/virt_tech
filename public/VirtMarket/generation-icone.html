@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur d'icônes PWA — VirtMark</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f7ff, #e0efff);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 32px;
+            max-width: 640px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(15, 27, 77, 0.15);
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0F1B4D;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 i {
+            color: #156FE6;
+        }
+
+        .sub {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .upload-zone {
+            border: 3px dashed #c7d9fb;
+            border-radius: 16px;
+            padding: 40px 24px;
+            text-align: center;
+            background: #f0f7ff;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .upload-zone:hover {
+            border-color: #156FE6;
+            background: #e0efff;
+        }
+
+        .upload-zone.has-file {
+            border-style: solid;
+            border-color: #22c55e;
+            background: #f0fbf5;
+        }
+
+        .upload-zone i {
+            font-size: 42px;
+            color: #156FE6;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .upload-zone.has-file i {
+            color: #22c55e;
+        }
+
+        .upload-zone .txt {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0F1B4D;
+            margin-bottom: 6px;
+        }
+
+        .upload-zone .hint {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview {
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .preview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 27, 77, 0.15);
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #156FE6, #0F1B4D);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(21, 111, 230, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .btn-generate.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .btn-generate:hover.active {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(21, 111, 230, 0.45);
+        }
+
+        .btn-generate:active.active {
+            transform: scale(0.98);
+        }
+
+        .results {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 2px solid #f0f2f5;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0F1B4D;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-title i {
+            color: #22c55e;
+            font-size: 18px;
+        }
+
+        .grid-previews {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .icon-preview {
+            background: #f8f9fc;
+            border: 1px solid #e6e8ef;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .icon-preview img {
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(15, 27, 77, 0.1);
+            max-width: 100%;
+        }
+
+        .icon-preview .name {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0F1B4D;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .icon-preview .size {
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 3px;
+        }
+
+        .instructions {
+            background: #eaf1ff;
+            border-left: 4px solid #156FE6;
+            border-radius: 10px;
+            padding: 16px 18px;
+            font-size: 13px;
+            color: #1a2a6c;
+            line-height: 1.7;
+        }
+
+        .instructions strong {
+            color: #0F1B4D;
+            font-weight: 800;
+        }
+
+        .instructions ol {
+            margin: 10px 0 0 20px;
+            padding: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 6px;
+        }
+
+        .instructions code {
+            background: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #156FE6;
+            font-weight: 700;
+        }
+    </style>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>
+            <i class="fas fa-mobile-screen"></i>
+            Générateur d'icônes PWA
+        </h1>
+
+        <p class="sub">
+            Sélectionnez votre logo VirtMark ci-dessous. Les 3 icônes PWA seront générées automatiquement au format PNG
+            (192×192, 512×512, 512×512 maskable) avec un fond bleu VirtMark.
+        </p>
+
+        <!-- Zone d'upload -->
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <div class="txt">Cliquez pour sélectionner votre logo</div>
+            <div class="hint">Format recommandé : PNG carré, min. 512×512</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+
+        <!-- Aperçu du logo chargé -->
+        <div class="preview" id="preview">
+            <img id="previewImg" src="" alt="Logo">
+        </div>
+
+        <!-- Bouton générer -->
+        <button class="btn-generate" id="btnGenerate" onclick="generateIcons()">
+            <i class="fas fa-magic"></i>
+            Générer les 3 icônes
+        </button>
+
+        <!-- Résultats -->
+        <div class="results" id="results">
+            <div class="result-title">
+                <i class="fas fa-check-circle"></i>
+                Icônes générées et téléchargées !
+            </div>
+
+            <div class="grid-previews" id="gridPreviews"></div>
+
+            <div class="instructions">
+                <strong>📁 Où placer les fichiers ?</strong>
+                <ol>
+                    <li>Crée un dossier <code>VirtMarket/icons/</code></li>
+                    <li>Mets les 3 fichiers téléchargés dedans</li>
+                    <li>Vérifie que <code>manifest.json</code> pointe bien vers <code>/icons/icon-192.png</code> etc.</li>
+                </ol>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ÉTAT
+        // ═══════════════════════════════════════════════════════════
+        let logoImage = null;
+
+        const BLEU_VIRTMARK = '#156FE6';
+
+        // ═══════════════════════════════════════════════════════════
+        // CHARGEMENT DU LOGO
+        // ═══════════════════════════════════════════════════════════
+        document.getElementById('fileInput').addEventListener('change', handleFile);
+
+        function handleFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const img = new Image();
+                img.onload = function () {
+                    logoImage = img;
+
+                    // Aperçu
+                    document.getElementById('previewImg').src = event.target.result;
+                    document.getElementById('preview').style.display = 'block';
+
+                    // Zone d'upload en mode "has file"
+                    const zone = document.getElementById('uploadZone');
+                    zone.classList.add('has-file');
+                    zone.querySelector('i').className = 'fas fa-check-circle';
+                    zone.querySelector('.txt').textContent = 'Logo chargé : ' + file.name;
+                    zone.querySelector('.hint').textContent = `${img.width} × ${img.height} pixels`;
+
+                    // Activer le bouton
+                    document.getElementById('btnGenerate').classList.add('active');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // GÉNÉRATION DES ICÔNES
+        // ═══════════════════════════════════════════════════════════
+        function generateIcons() {
+            if (!logoImage) return;
+
+            // 3 configurations
+            const configs = [
+                { size: 192, name: 'icon-192.png', padding: 0.10, maskable: false },
+                { size: 512, name: 'icon-512.png', padding: 0.10, maskable: false },
+                { size: 512, name: 'icon-maskable-512.png', padding: 0.25, maskable: true }
+            ];
+
+            const previews = document.getElementById('gridPreviews');
+            previews.innerHTML = '';
+
+            configs.forEach(cfg => {
+                const dataUrl = drawIcon(cfg.size, cfg.padding);
+
+                // Aperçu
+                previews.innerHTML += `
+                    <div class="icon-preview">
+                        <img src="${dataUrl}" alt="${cfg.name}" style="width:100%;max-width:120px;">
+                        <div class="name">${cfg.name}</div>
+                        <div class="size">${cfg.size}×${cfg.size}${cfg.maskable ? ' (maskable)' : ''}</div>
+                    </div>
+                `;
+
+                // Télécharger
+                downloadDataUrl(dataUrl, cfg.name);
+            });
+
+            // Afficher les résultats
+            document.getElementById('results').classList.add('show');
+
+            // Scroll vers les résultats
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // DESSIN DE L'ICÔNE SUR CANVAS
+        // ═══════════════════════════════════════════════════════════
+        function drawIcon(size, paddingRatio) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+
+            const ctx = canvas.getContext('2d');
+
+            // Fond bleu VirtMark
+            ctx.fillStyle = BLEU_VIRTMARK;
+            ctx.fillRect(0, 0, size, size);
+
+            // Calcul de la taille du logo (avec padding)
+            const padding = size * paddingRatio;
+            const logoSize = size - (padding * 2);
+            const logoX = padding;
+            const logoY = padding;
+
+            // Dessiner le logo centré
+            ctx.drawImage(logoImage, logoX, logoY, logoSize, logoSize);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // TÉLÉCHARGEMENT
+        // ═══════════════════════════════════════════════════════════
+        function downloadDataUrl(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+
+</body>
+</html>

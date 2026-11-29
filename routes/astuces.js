@@ -1,4 +1,5 @@
 const express = require('express');
+const { exigerConnexion } = require('../middleware/auth');
 const router = express.Router();
 const service = require('../services/astuceService');
 
@@ -67,7 +68,7 @@ router.use((req, res, next) => {
 // ---------------------------------------------------------------------
 
 // GET /api/astuces?recherche=&langage=&niveau=&tri=recentes|populaires|vues&mes=1&page=1&limite=6
-router.get('/', route(async (req, res) => {
+router.get('/', exigerConnexion, route(async (req, res) => {
     const { recherche, langage, niveau, tri, page, limite } = req.query;
     const mes = ['1', 'true'].includes(String(req.query.mes));
     const resultat = await service.getAstuces({
@@ -84,16 +85,16 @@ router.get('/', route(async (req, res) => {
 }));
 
 // ⚠️ /stats et /du-jour doivent rester AVANT /:id
-router.get('/stats', route(async (req, res) => {
+router.get('/stats', exigerConnexion, route(async (req, res) => {
     res.json({ succes: true, data: await service.getStats() });
 }));
 
 // Astuce du jour : la première astuce publiée depuis 00h00 (voir astuceService.getAstuceDuJour)
-router.get('/du-jour', route(async (req, res) => {
+router.get('/du-jour', exigerConnexion, route(async (req, res) => {
     res.json({ succes: true, data: await service.getAstuceDuJour(visiteur(req)) });
 }));
 
-router.get('/:id', route(async (req, res) => {
+router.get('/:id', exigerConnexion, route(async (req, res) => {
     const astuce = await service.getAstuceParId(req.params.id, visiteur(req));
     if (!astuce) return res.status(404).json({ succes: false, message: "Astuce introuvable." });
     res.json({ succes: true, data: astuce });
@@ -104,7 +105,7 @@ router.get('/:id', route(async (req, res) => {
 // ---------------------------------------------------------------------
 
 // POST /api/astuces  (corps : auteur, titre, contenu, langage, niveau, code)
-router.post('/', limitePublication, route(async (req, res) => {
+router.post('/', exigerConnexion, limitePublication, route(async (req, res) => {
     const astuce = await service.creerAstuce(req.body || {}, visiteur(req));
     res.status(201).json({ succes: true, data: astuce });
 }));
@@ -131,17 +132,17 @@ router.delete('/:id', limiteModification, route(async (req, res) => {
 // LIKES & VUES (un seul par appareil, garanti par la base)
 // ---------------------------------------------------------------------
 
-router.post('/:id/like', limiteInteraction, route(async (req, res) => {
+router.post('/:id/like', exigerConnexion, limiteInteraction, route(async (req, res) => {
     const likes = await service.ajouterLike(req.params.id, visiteur(req));
     res.json({ succes: true, likes, aLike: true });
 }));
 
-router.post('/:id/unlike', limiteInteraction, route(async (req, res) => {
+router.post('/:id/unlike', exigerConnexion, limiteInteraction, route(async (req, res) => {
     const likes = await service.enleverLike(req.params.id, visiteur(req));
     res.json({ succes: true, likes, aLike: false });
 }));
 
-router.post('/:id/vue', limiteInteraction, route(async (req, res) => {
+router.post('/:id/vue', exigerConnexion, limiteInteraction, route(async (req, res) => {
     const vues = await service.ajouterVue(req.params.id, visiteur(req));
     res.json({ succes: true, vues });
 }));

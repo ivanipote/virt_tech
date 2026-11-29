@@ -176,3 +176,54 @@ CREATE TABLE IF NOT EXISTS sauvegardes (
     cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     maj_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- =====================================================================
+-- SYSTÈME UTILISATEUR (users, vérification email, sessions)
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(160) NOT NULL UNIQUE,
+    username VARCHAR(30) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(10) NOT NULL DEFAULT 'user',
+    email_verifie BOOLEAN NOT NULL DEFAULT FALSE,
+    actif BOOLEAN NOT NULL DEFAULT TRUE,
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    maj_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    derniere_connexion TIMESTAMP,
+
+    CONSTRAINT users_role_ok CHECK (role IN ('user', 'admin'))
+);
+
+CREATE TABLE IF NOT EXISTS verifications_email (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    code_hash CHAR(64) NOT NULL,
+    expiration TIMESTAMP NOT NULL,
+    tentatives INTEGER NOT NULL DEFAULT 0,
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    consomme_le TIMESTAMP,
+    renvoye_le TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_verif_user ON verifications_email (user_id);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    id SERIAL PRIMARY KEY,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expire_le TIMESTAMP NOT NULL,
+    ip_hash CHAR(64),
+    user_agent VARCHAR(255)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+
+-- Rattachement des données à un utilisateur
+ALTER TABLE astuces     ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE cours       ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE sites       ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE sauvegardes ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ia_echanges ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE links       ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;

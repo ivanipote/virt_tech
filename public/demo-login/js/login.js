@@ -1,0 +1,232 @@
+// ================================================================
+// FICHIER : VirtMarket/js/login.js
+// DESCRIPTION : Logique page login client (v6 - sans toasts)
+// VERSION : 6.0
+// ================================================================
+
+'use strict';
+
+(function () {
+
+    // ═══════════════════════════════════════════════════════════
+    // DOM REFS
+    // ═══════════════════════════════════════════════════════════
+    const form = document.getElementById('loginForm');
+    const identifierInput = document.getElementById('identifier');
+    const passwordInput = document.getElementById('password');
+    const togglePwdBtn = document.getElementById('togglePassword');
+    const submitBtn = document.getElementById('submitBtn');
+    const guestBtn = document.getElementById('guestBtn');
+    const googleBtn = document.getElementById('googleBtn');
+    const forgotBtn = document.getElementById('forgotBtn');
+
+    // ═══════════════════════════════════════════════════════════
+    // HELPERS
+    // ═══════════════════════════════════════════════════════════
+    let errorTimeout = null;
+
+    function showError(message) {
+        let errorBox = document.getElementById('loginError');
+        if (!errorBox) {
+            errorBox = document.createElement('div');
+            errorBox.id = 'loginError';
+            errorBox.className = 'vl-inline-error';
+            form.insertBefore(errorBox, form.firstChild);
+        }
+
+        errorBox.innerHTML = `<i class="fas fa-exclamation-circle"></i> <span>${message}</span>`;
+        errorBox.classList.add('show');
+
+        if (errorTimeout) clearTimeout(errorTimeout);
+        errorTimeout = setTimeout(() => errorBox.classList.remove('show'), 5000);
+    }
+
+    function hideError() {
+        const errorBox = document.getElementById('loginError');
+        if (errorBox) errorBox.classList.remove('show');
+    }
+
+    function clearFieldErrors() {
+        [identifierInput, passwordInput].forEach(i => i.classList.remove('error'));
+    }
+
+    function markError(input) {
+        input.classList.add('error');
+        input.focus();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // TOGGLE MOT DE PASSE
+    // ═══════════════════════════════════════════════════════════
+    function togglePassword() {
+        if (!togglePwdBtn) return;
+
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+
+        const icon = togglePwdBtn.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-eye', !isPassword);
+            icon.classList.toggle('fa-eye-slash', isPassword);
+        }
+
+        togglePwdBtn.setAttribute('aria-label', isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    }
+
+    if (togglePwdBtn) {
+        togglePwdBtn.addEventListener('click', togglePassword);
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // SI DÉJÀ CONNECTÉ → REDIRECTION
+    // ═══════════════════════════════════════════════════════════
+    (async () => {
+        try {
+            const res = await fetch(VL.config.api.verify, { credentials: 'include' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = '/';
+                }
+            }
+        } catch (e) {}
+    })();
+
+    // ═══════════════════════════════════════════════════════════
+    // NETTOYAGE
+    // ═══════════════════════════════════════════════════════════
+    identifierInput.addEventListener('input', function () {
+        this.classList.remove('error');
+        hideError();
+    });
+
+    passwordInput.addEventListener('input', function () {
+        this.classList.remove('error');
+        hideError();
+    });
+
+    // ═══════════════════════════════════════════════════════════
+    // SUBMIT LOGIN EMAIL
+    // ═══════════════════════════════════════════════════════════
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        clearFieldErrors();
+        hideError();
+
+        let identifier = identifierInput.value.trim().replace(/^@/, '');
+        const password = passwordInput.value;
+
+        if (!identifier) {
+            markError(identifierInput);
+            showError('Entrez votre email ou nom d\'utilisateur');
+            return;
+        }
+        if (!password) {
+            markError(passwordInput);
+            showError('Entrez votre mot de passe');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner"></span><span>Connexion...</span>';
+
+        VL.loader.show('Connexion en cours...', 'Vérification des identifiants');
+
+        try {
+            const { ok, data } = await VL.api(VL.config.api.login, {
+                method: 'POST',
+                body: { identifier, password }
+            });
+
+            VL.loader.hide();
+
+            if (!ok || !data.success) {
+                showError(data.error || 'Identifiants incorrects');
+
+                if (data.next === '/verifyid') {
+                    setTimeout(() => window.location.href = VL.config.routes.verifyid, 1200);
+                    return;
+                }
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>Se connecter</span>';
+                return;
+            }
+
+            // Succès → sauvegarder session
+            VL.session.save(data.client);
+
+            // Redirection
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 500);
+
+        } catch (err) {
+            console.error('❌ Login:', err);
+            VL.loader.hide();
+            showError('Erreur réseau');
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>Se connecter</span>';
+        }
+    });
+
+    // ═══════════════════════════════════════════════════════════
+    // GOOGLE SIGN-IN
+    // ═══════════════════════════════════════════════════════════
+    googleBtn.addEventListener('click', async function () {
+        hideError();
+
+        googleBtn.disabled = true;
+        const originalHtml = googleBtn.innerHTML;
+        googleBtn.innerHTML = '<span class="spinner spinner-dark"></span> <span>Google...</span>';
+
+        VL.loader.show('Connexion Google...', 'Choisissez votre compte');
+
+        try {
+            const result = await VL.googleSignIn();
+
+            VL.loader.hide();
+
+            if (!result.success) {
+                if (result.error === 'cancelled') {
+                    googleBtn.disabled = false;
+                    googleBtn.innerHTML = originalHtml;
+                    return;
+                }
+
+                showError(result.error || 'Erreur connexion Google');
+                googleBtn.disabled = false;
+                googleBtn.innerHTML = originalHtml;
+                return;
+            }
+
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 500);
+
+        } catch (err) {
+            console.error('❌ Google login:', err);
+            VL.loader.hide();
+            showError('Erreur Google');
+            googleBtn.disabled = false;
+            googleBtn.innerHTML = originalHtml;
+        }
+    });
+
+    // ═══════════════════════════════════════════════════════════
+    // SANS COMPTE
+    // ═══════════════════════════════════════════════════════════
+    guestBtn.addEventListener('click', function () {
+        window.location.href = '/';
+    });
+
+    // ═══════════════════════════════════════════════════════════
+    // MOT DE PASSE OUBLIÉ (à venir)
+    // ═══════════════════════════════════════════════════════════
+    forgotBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        showError('Réinitialisation bientôt disponible');
+    });
+
+})();

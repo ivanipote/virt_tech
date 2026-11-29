@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>Détail commande — VirtMark</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/detailcom.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- HEADER                                                      -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <header class="dc-header">
+        <div class="dc-header-top">
+            <button class="dc-back" onclick="goBack()" aria-label="Retour">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="dc-header-title">Détail de la commande</div>
+            <div class="dc-header-spacer"></div>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- MAIN                                                        -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <main class="dc-main" id="dcMain">
+
+        <!-- Skeleton -->
+        <div class="dc-skeleton" id="dcSkeleton">
+            <div class="dc-skel-card" style="height:180px;"></div>
+            <div class="dc-skel-card" style="height:220px;"></div>
+            <div class="dc-skel-card" style="height:180px;"></div>
+        </div>
+
+        <!-- Contenu réel injecté par JS -->
+        <div id="dcContent" style="display:none;"></div>
+
+    </main>
+
+    
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- SCRIPTS                                                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <script src="/js/config.js"></script>
+    <script src="/js/shared.js"></script>
+    <script src="/js/detailcom.js"></script>
+
+</body>
+</html>

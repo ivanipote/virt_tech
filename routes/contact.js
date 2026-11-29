@@ -4,7 +4,10 @@ const { envoyerEmailContact } = require('../services/emailService');
 
 // Route POST pour le formulaire de contact
 router.post('/', async (req, res) => {
-    const { nom, email, message } = req.body;
+    const nom = String(req.body.nom || '').trim().slice(0, 80);
+    const email = String(req.body.email || '').trim().slice(0, 120);
+    const type = String(req.body.type || 'Autre').trim().slice(0, 40);
+    const message = String(req.body.message || '').trim().slice(0, 3000);
 
     // Vérification des champs
     if (!nom || !email || !message) {
@@ -12,10 +15,10 @@ router.post('/', async (req, res) => {
     }
 
     try {
-        const resultat = await envoyerEmailContact(nom, email, message);
+        const resultat = await envoyerEmailContact(nom, email, message, type);
         res.status(200).json(resultat);
     } catch (error) {
-        res.status(500).json({ succes: false, message: error.message });
+        res.status(502).json({ succes: false, message: "L'envoi a échoué. Réessaie ou contacte-nous sur WhatsApp." });
     }
 });
 

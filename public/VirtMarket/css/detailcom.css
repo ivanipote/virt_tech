@@ -1,0 +1,856 @@
+/* ================================================================
+   FICHIER : VirtMarket/css/detailcom.css
+   DESCRIPTION : Styles page Détail commande
+   VERSION : 1.0 - Bouton payer animé + pulsation
+   ================================================================ */
+
+/* ═══════════════════════════════════════════════════════════ */
+/* BASE                                                        */
+/* ═══════════════════════════════════════════════════════════ */
+body {
+    background: #f5f6f9;
+    min-height: 100vh;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* HEADER                                                      */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-header {
+    background: white;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    border-bottom: 1px solid #e6e8ef;
+    box-shadow: 0 2px 12px rgba(15, 27, 77, 0.05);
+}
+
+.dc-header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.dc-back {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f0f7ff;
+    border: none;
+    color: #156FE6;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+.dc-back:hover { background: #e0efff; }
+.dc-back:active { transform: scale(0.92); }
+
+.dc-header-title {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0F1B4D;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dc-header-spacer { width: 40px; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════════════════ */
+/* MAIN                                                        */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 72px 12px 20px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* SKELETON                                                    */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-skeleton { animation: dcFadeIn 0.3s ease; }
+
+.dc-skel-card {
+    background: white;
+    border: 1px solid #e6e8ef;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    background-image: linear-gradient(90deg, #f0f2f5 25%, #e6e8ef 50%, #f0f2f5 75%);
+    background-size: 200% 100%;
+    animation: dcSkelShimmer 1.5s infinite;
+}
+
+@keyframes dcSkelShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@keyframes dcFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CARTE STATUT GLOBAL (HERO)                                  */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-status-hero {
+    background: white;
+    border: 1px solid #e6e8ef;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    text-align: center;
+    animation: dcCardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dcCardIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dc-status-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 12px;
+    animation: dcPulse 2s ease-in-out infinite;
+}
+
+@keyframes dcPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.dc-status-icon.en_attente             { background: #fef3c7; color: #b45309; }
+.dc-status-icon.accepte                { background: #eaf1ff; color: #156FE6; }
+.dc-status-icon.en_cours_expedition    { background: #ede9fe; color: #6d28d9; }
+.dc-status-icon.colis_arrive           { background: #ffedd5; color: #c2410c; }
+.dc-status-icon.colis_livre_recupere   { background: #e6f7ee; color: #0e7a49; }
+.dc-status-icon.refuse                 { background: #fcebea; color: #c0342a; }
+
+.dc-status-label {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0F1B4D;
+    margin-bottom: 6px;
+    line-height: 1.25;
+}
+
+.dc-status-sub {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.dc-ref {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #f0f2f5;
+    font-size: 12px;
+    color: #6b7280;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CARTE GÉNÉRIQUE                                             */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-card {
+    background: white;
+    border: 1px solid #e6e8ef;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    animation: dcCardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dc-card:nth-child(2) { animation-delay: 0.05s; }
+.dc-card:nth-child(3) { animation-delay: 0.10s; }
+.dc-card:nth-child(4) { animation-delay: 0.15s; }
+.dc-card:nth-child(5) { animation-delay: 0.20s; }
+.dc-card:nth-child(6) { animation-delay: 0.25s; }
+
+.dc-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0F1B4D;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.dc-card-title i { color: #156FE6; font-size: 14px; }
+
+/* ═══════════════════════════════════════════════════════════ */
+/* TIMELINE                                                    */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-timeline {
+    position: relative;
+    padding-left: 12px;
+}
+
+.dc-timeline::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    bottom: 24px;
+    width: 2px;
+    background: linear-gradient(180deg, #156FE6 0%, #156FE6 60%, #e6e8ef 60%, #e6e8ef 100%);
+    border-radius: 2px;
+}
+
+.dc-step {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    position: relative;
+    animation: dcStepIn 0.4s ease backwards;
+}
+
+.dc-step:nth-child(1) { animation-delay: 0.05s; }
+.dc-step:nth-child(2) { animation-delay: 0.15s; }
+.dc-step:nth-child(3) { animation-delay: 0.25s; }
+.dc-step:nth-child(4) { animation-delay: 0.35s; }
+.dc-step:nth-child(5) { animation-delay: 0.45s; }
+
+@keyframes dcStepIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.dc-step-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 2px #e6e8ef;
+    background: white;
+    color: #9ca3af;
+}
+
+.dc-step.done .dc-step-dot {
+    background: #156FE6;
+    color: white;
+    box-shadow: 0 0 0 2px #156FE6;
+}
+
+.dc-step.current .dc-step-dot {
+    background: #156FE6;
+    color: white;
+    box-shadow: 0 0 0 2px #156FE6;
+    animation: dcDotPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dcDotPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 2px #156FE6, 0 0 0 4px rgba(21, 111, 230, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 0 2px #156FE6, 0 0 0 8px rgba(21, 111, 230, 0.05);
+    }
+}
+
+.dc-step.future .dc-step-dot {
+    background: white;
+    color: #9ca3af;
+    box-shadow: 0 0 0 2px #e6e8ef;
+}
+
+.dc-step-content {
+    flex: 1;
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.dc-step-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0F1B4D;
+    margin-bottom: 3px;
+    line-height: 1.3;
+}
+
+.dc-step.future .dc-step-title {
+    color: #9ca3af;
+    font-weight: 700;
+}
+
+.dc-step-date {
+    font-size: 11px;
+    color: #9ca3af;
+    font-family: 'Courier New', monospace;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.dc-step.current .dc-step-date {
+    color: #156FE6;
+    font-weight: 700;
+}
+
+.dc-step-desc {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+/* Timeline statut refusé */
+.dc-step.refuse .dc-step-dot {
+    background: #dc3545;
+    color: white;
+    box-shadow: 0 0 0 2px #dc3545;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* PRODUITS                                                    */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-product {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.dc-product:last-of-type { border-bottom: none; }
+
+.dc-product-img {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: #f0f7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #c7d9fb;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.dc-product-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.dc-product-info { flex: 1; min-width: 0; }
+
+.dc-product-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F1B4D;
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dc-product-variants {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 4px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dc-product-price {
+    font-size: 14px;
+    font-weight: 800;
+    color: #156FE6;
+    font-family: 'Courier New', monospace;
+}
+
+.dc-product-qty {
+    font-size: 12px;
+    color: #6b7280;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* Totaux */
+.dc-totals {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px dashed #e6e8ef;
+}
+
+.dc-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    gap: 12px;
+}
+
+.dc-total-row .lbl { color: #6b7280; }
+.dc-total-row .val {
+    font-weight: 700;
+    color: #0F1B4D;
+    font-family: 'Courier New', monospace;
+}
+
+.dc-total-row.main {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 2px solid #eaf1ff;
+}
+
+.dc-total-row.main .lbl {
+    font-size: 14px;
+    font-weight: 800;
+    color: #156FE6;
+}
+
+.dc-total-row.main .val {
+    font-size: 22px;
+    color: #156FE6;
+    font-weight: 800;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* ADRESSE                                                     */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-address {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.dc-address-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #eaf1ff;
+    color: #156FE6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.dc-address-info { flex: 1; min-width: 0; }
+
+.dc-address-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F1B4D;
+    margin-bottom: 3px;
+}
+
+.dc-address-line {
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+.dc-address-phone {
+    font-size: 12px;
+    color: #6b7280;
+    font-family: 'Courier New', monospace;
+    margin-top: 3px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CODES (statut payé)                                         */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-code-box {
+    background: linear-gradient(135deg, #eaf1ff, #d8e8ff);
+    border: 2px solid #156FE6;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+}
+
+.dc-code-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #156FE6;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+}
+
+.dc-code-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0F1B4D;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 8px;
+    margin-bottom: 8px;
+}
+
+.dc-code-hint {
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* BOUTON PAYER (ANIMÉ + PULSATION)                            */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-action-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #156FE6, #0F1B4D);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: visible;
+    box-shadow: 0 4px 20px rgba(21, 111, 230, 0.3);
+    /* ⭐ ANIMATIONS */
+    animation:
+        dcBtnAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+        dcBtnPulse 1.8s ease-in-out 0.5s infinite;
+}
+
+/* Apparition douce */
+@keyframes dcBtnAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Pulsation continue (ombre qui pulse) */
+@keyframes dcBtnPulse {
+    0%, 100% {
+        box-shadow:
+            0 4px 20px rgba(21, 111, 230, 0.3),
+            0 0 0 0 rgba(21, 111, 230, 0.5);
+    }
+    50% {
+        box-shadow:
+            0 8px 30px rgba(21, 111, 230, 0.5),
+            0 0 0 12px rgba(21, 111, 230, 0);
+    }
+}
+
+/* Halo qui pulse derrière */
+.dc-action-btn::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #156FE6, #0F1B4D);
+    opacity: 0;
+    z-index: -1;
+    animation: dcBtnHalo 2s ease-in-out infinite;
+}
+
+@keyframes dcBtnHalo {
+    0%, 100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.35;
+        transform: scale(1.08);
+    }
+}
+
+/* Hover / active */
+.dc-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.dc-action-btn:active {
+    transform: scale(0.97);
+}
+
+/* Icône avec petite animation */
+.dc-action-btn i {
+    font-size: 16px;
+    animation: dcBtnIcon 2s ease-in-out infinite;
+}
+
+@keyframes dcBtnIcon {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* MESSAGE D'ATTENTE (autres statuts)                          */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-waiting {
+    background: #f8f9fc;
+    border: 1px solid #e6e8ef;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.dc-waiting i {
+    color: #156FE6;
+    font-size: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* REFUS                                                       */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-refuse-box {
+    background: #fcebea;
+    border: 2px solid #f3c6c2;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+}
+
+.dc-refuse-box i {
+    font-size: 32px;
+    color: #dc3545;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.dc-refuse-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #c0342a;
+    margin-bottom: 8px;
+}
+
+.dc-refuse-motif {
+    font-size: 13px;
+    color: #c0342a;
+    line-height: 1.5;
+    background: white;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* BOTTOM NAV                                                  */
+/* ═══════════════════════════════════════════════════════════ */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    display: flex;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    z-index: 90;
+    box-shadow: 0 -8px 30px rgba(15, 27, 77, 0.1);
+}
+
+.nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px;
+    color: #6b7280;
+    font-size: 10px;
+    font-weight: 700;
+    transition: color 0.15s;
+    position: relative;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.nav-item i { font-size: 18px; }
+.nav-item.active { color: #156FE6; }
+.nav-item:active { transform: scale(0.9); }
+
+.nav-item .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 25%;
+    background: #dc3545;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 8px;
+    min-width: 15px;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid white;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* RESPONSIVE                                                  */
+/* ═══════════════════════════════════════════════════════════ */
+@media (min-width: 900px) {
+    body {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+    .bottom-nav { display: none; }
+    .dc-main { padding-bottom: 40px; max-width: 800px; }
+}
+
+@media (max-width: 400px) {
+    .dc-status-label { font-size: 18px; }
+    .dc-code-value { font-size: 26px; letter-spacing: 6px; }
+    .dc-action-btn { font-size: 14px; padding: 15px; }
+}
+/* ═══════════════════════════════════════════════════════════ */
+/* CARTE LIVREUR (Style 4 — grille infos)                      */
+/* ═══════════════════════════════════════════════════════════ */
+.dc-livreur-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.dc-livreur-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #156FE6, #0F1B4D);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(21, 111, 230, 0.25);
+}
+
+.dc-livreur-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0F1B4D;
+    margin-bottom: 3px;
+    line-height: 1.2;
+}
+
+.dc-livreur-sub {
+    font-size: 11px;
+    color: #6b7280;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.3px;
+}
+
+.dc-livreur-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.dc-livreur-tile {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.dc-livreur-tile-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dc-livreur-tile-label i {
+    color: #156FE6;
+    font-size: 9px;
+}
+
+.dc-livreur-tile-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F1B4D;
+    font-family: 'Courier New', monospace;
+    word-break: break-word;
+}
+
+.dc-livreur-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #156FE6, #0F1B4D);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 14px rgba(21, 111, 230, 0.3);
+    transition: all 0.2s;
+}
+
+.dc-livreur-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(21, 111, 230, 0.4);
+}
+
+.dc-livreur-btn:active {
+    transform: scale(0.98);
+}

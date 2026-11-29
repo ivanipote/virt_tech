@@ -1,0 +1,742 @@
+/* ================================================================
+   FICHIER : VirtMarket/css/commandes.css
+   DESCRIPTION : Styles page Mes commandes (refonte v2 - timeline)
+   VERSION : 3.0
+   ================================================================ */
+
+body {
+    background: #f5f6f9;
+    min-height: 100vh;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* HEADER                                                      */
+/* ═══════════════════════════════════════════════════════════ */
+.cm-header {
+    background: white;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    border-bottom: 1px solid #e6e8ef;
+    box-shadow: 0 2px 12px rgba(15, 27, 77, 0.05);
+}
+
+.cm-header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.cm-header-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0F1B4D;
+    flex: 1;
+    text-align: center;
+}
+
+.cm-back {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f0f7ff;
+    border: none;
+    color: #156FE6;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+.cm-back:hover { background: #e0efff; }
+.cm-back:active { transform: scale(0.92); }
+
+.cm-icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f0f7ff;
+    border: none;
+    color: #156FE6;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+.cm-icon-btn:hover { background: #e0efff; }
+.cm-icon-btn:active { transform: scale(0.92); }
+
+.cm-icon-btn .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #dc3545;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 8px;
+    min-width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+/* Bandeau filtres */
+.cm-stats-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    transition: all 0.3s;
+}
+
+.cm-stats-bar::-webkit-scrollbar { display: none; }
+.cm-stats-bar:empty { display: none; }
+
+.cm-stat-pill {
+    padding: 6px 14px;
+    background: #f8f9fc;
+    border: 1.5px solid #e6e8ef;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b7280;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+}
+
+.cm-stat-pill:active { transform: scale(0.97); }
+
+.cm-stat-pill.active {
+    background: #156FE6;
+    color: white;
+    border-color: #156FE6;
+}
+
+.cm-stat-pill .count {
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 800;
+    margin-left: 5px;
+}
+
+.cm-stat-pill.active .count { background: rgba(255, 255, 255, 0.25); }
+
+/* ═══════════════════════════════════════════════════════════ */
+/* MAIN                                                        */
+/* ═══════════════════════════════════════════════════════════ */
+.cm-main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 130px 12px 20px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* SKELETON                                                    */
+/* ═══════════════════════════════════════════════════════════ */
+.cm-skeleton { animation: cmFadeIn 0.3s ease; }
+
+.cm-skel-card {
+    background: white;
+    border: 1px solid #e6e8ef;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.cm-skel-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.cm-skel-block {
+    background: linear-gradient(90deg, #f0f2f5 25%, #e6e8ef 50%, #f0f2f5 75%);
+    background-size: 200% 100%;
+    animation: cmSkelShimmer 1.5s infinite;
+    border-radius: 8px;
+}
+
+@keyframes cmSkelShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.cm-skel-block.icon { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; }
+.cm-skel-block.line { height: 12px; }
+.cm-skel-block.w-60 { width: 60%; }
+.cm-skel-block.w-40 { width: 40%; }
+.cm-skel-block.w-30 { width: 30%; }
+
+@keyframes cmFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CARTE COMMANDE                                              */
+/* ═══════════════════════════════════════════════════════════ */
+.cmd-card {
+    background: white;
+    border: 1px solid #e6e8ef;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.cmd-card:nth-child(1) { animation-delay: 0.05s; }
+.cmd-card:nth-child(2) { animation-delay: 0.10s; }
+.cmd-card:nth-child(3) { animation-delay: 0.15s; }
+.cmd-card:nth-child(4) { animation-delay: 0.20s; }
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.cmd-card:hover {
+    border-color: #c7d9fb;
+    box-shadow: 0 4px 16px rgba(21, 111, 230, 0.08);
+}
+
+.cmd-card:active { transform: scale(0.985); }
+
+/* HEAD */
+.cmd-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.cmd-head-left { flex: 1; min-width: 0; }
+
+.cmd-shop-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0F1B4D;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cmd-shop-name i { color: #22c55e; font-size: 11px; }
+
+.cmd-ref {
+    font-size: 10px;
+    color: #9ca3af;
+    font-family: 'Courier New', monospace;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cmd-ref .mode-pill {
+    background: #eaf1ff;
+    color: #156FE6;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-family: 'Segoe UI', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cmd-ref .mode-pill.boutique {
+    background: #e6f7ee;
+    color: #0e7a49;
+}
+
+/* ⭐ Mode 3 — prépaiement */
+.cmd-ref .mode-pill.prepaiement {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+/* Badge statut */
+.cmd-badge {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cmd-badge.en_attente { background: #fef3c7; color: #b45309; }
+.cmd-badge.accepte    { background: #eaf1ff; color: #156FE6; }
+.cmd-badge.expedition { background: #ede9fe; color: #6d28d9; }
+.cmd-badge.arrive     { background: #ffedd5; color: #c2410c; }
+.cmd-badge.livre      { background: #e6f7ee; color: #0e7a49; }
+.cmd-badge.refuse     { background: #fcebea; color: #c0342a; }
+.cmd-badge.pret       { background: #cffafe; color: #0e7490; }
+
+/* TIMELINE */
+.cmd-timeline-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    margin-bottom: 14px;
+    padding: 0 4px;
+}
+
+.cmd-timeline-h .line-bg {
+    position: absolute;
+    top: 11px;
+    left: 20px;
+    right: 20px;
+    height: 2px;
+    background: #e6e8ef;
+    border-radius: 2px;
+    z-index: 0;
+}
+
+.cmd-timeline-h .line-fill {
+    position: absolute;
+    top: 11px;
+    left: 20px;
+    height: 2px;
+    background: linear-gradient(90deg, #156FE6, #c7d9fb);
+    border-radius: 2px;
+    z-index: 1;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cmd-card.status-livre .cmd-timeline-h .line-fill {
+    background: linear-gradient(90deg, #22c55e, #86efac);
+}
+
+.cmd-card.status-refuse .cmd-timeline-h .line-fill {
+    background: linear-gradient(90deg, #dc3545, #fca5a5);
+}
+
+.cmd-step {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+}
+
+.cmd-step-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #e6e8ef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: #c7d9fb;
+    transition: all 0.3s;
+}
+
+.cmd-step.done .cmd-step-dot {
+    background: #156FE6;
+    border-color: #156FE6;
+    color: white;
+}
+
+.cmd-step.current .cmd-step-dot {
+    background: #156FE6;
+    border-color: #156FE6;
+    color: white;
+    box-shadow: 0 0 0 4px rgba(21, 111, 230, 0.15);
+    animation: dotPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(21, 111, 230, 0.15); }
+    50%      { box-shadow: 0 0 0 8px rgba(21, 111, 230, 0.05); }
+}
+
+.cmd-card.status-livre .cmd-step.done .cmd-step-dot,
+.cmd-card.status-livre .cmd-step.current .cmd-step-dot {
+    background: #22c55e;
+    border-color: #22c55e;
+    box-shadow: none;
+    animation: none;
+}
+
+.cmd-step-label {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    text-align: center;
+}
+
+/* Date sous le libellé (fournie par le serveur) */
+.cmd-step-date {
+    font-size: 7.5px;
+    font-weight: 700;
+    color: #b8bec9;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    margin-top: 1px;
+    letter-spacing: -0.2px;
+}
+.cmd-step.done .cmd-step-date { color: #6b9fd8; }
+.cmd-step.current .cmd-step-date,
+.cmd-step.walking .cmd-step-date { color: #156FE6; }
+
+/* Étape sans objet (livraison offerte, etc.) */
+.cmd-step.sans-objet .cmd-step-dot {
+    background: #f0f2f5;
+    color: #b8bec9;
+    border-color: #e2e5ea;
+}
+.cmd-step.sans-objet .cmd-step-label { color: #b8bec9; }
+
+/* Refus */
+.cmd-step.refuse .cmd-step-dot {
+    background: #dc3545;
+    color: #fff;
+    border-color: #dc3545;
+}
+.cmd-step.refuse .cmd-step-label { color: #dc3545; }
+
+.cmd-step.done .cmd-step-label,
+.cmd-step.current .cmd-step-label { color: #156FE6; }
+
+.cmd-card.status-livre .cmd-step-label { color: #0e7a49; }
+.cmd-card.status-livre .cmd-step-date { color: #4a9b6e; }
+
+/* INFOS */
+.cmd-info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #f0f2f5;
+}
+
+.cmd-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: #f0f7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #c7d9fb;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.cmd-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.cmd-thumb-count {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: #0F1B4D;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+.cmd-info { flex: 1; min-width: 0; }
+
+.cmd-info-lbl {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cmd-info-lbl i { font-size: 9px; }
+
+.cmd-info-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0F1B4D;
+}
+
+.cmd-info-right { text-align: right; flex-shrink: 0; }
+
+.cmd-amount {
+    font-size: 17px;
+    font-weight: 800;
+    color: #156FE6;
+    font-family: 'Courier New', monospace;
+    line-height: 1;
+    margin-bottom: 3px;
+}
+
+.cmd-date {
+    font-size: 10px;
+    color: #9ca3af;
+    font-family: 'Courier New', monospace;
+}
+
+/* Badge nouveau */
+.cm-new-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 0 16px 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* EMPTY STATE                                                 */
+/* ═══════════════════════════════════════════════════════════ */
+.cm-empty {
+    text-align: center;
+    padding: 60px 24px;
+    background: white;
+    border: 1px solid #e6e8ef;
+    border-radius: 16px;
+}
+
+.cm-empty-icon {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #f0f7ff;
+    color: #156FE6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 20px;
+}
+
+.cm-empty h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0F1B4D;
+    margin-bottom: 8px;
+}
+
+.cm-empty p {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.cm-empty-btn {
+    padding: 13px 24px;
+    background: linear-gradient(135deg, #156FE6, #0F1B4D);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(21, 111, 230, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* BOTTOM NAV                                                  */
+/* ═══════════════════════════════════════════════════════════ */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    display: flex;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    z-index: 90;
+    box-shadow: 0 -8px 30px rgba(15, 27, 77, 0.1);
+}
+
+.nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px;
+    color: #6b7280;
+    font-size: 10px;
+    font-weight: 700;
+    transition: color 0.15s;
+    position: relative;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.nav-item i { font-size: 18px; }
+.nav-item.active { color: #156FE6; }
+.nav-item:active { transform: scale(0.9); }
+
+.nav-item .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 25%;
+    background: #dc3545;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 8px;
+    min-width: 15px;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid white;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* RESPONSIVE                                                  */
+/* ═══════════════════════════════════════════════════════════ */
+@media (min-width: 900px) {
+    body {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+    .bottom-nav { display: none; }
+    .cm-main { padding-bottom: 40px; }
+}
+
+@media (max-width: 400px) {
+    .cm-header-title { font-size: 18px; }
+    .cmd-card { padding: 14px; }
+    .cmd-shop-name { font-size: 13px; }
+    .cmd-amount { font-size: 16px; }
+    .cmd-step-label { font-size: 7.5px; }
+}
+/* ═══════════════════════════════════════════════════════════ */
+/* ÉTAPE MARCHE (Mode 2 — Rendez-vous boutique)               */
+/* ═══════════════════════════════════════════════════════════ */
+.cmd-step.walking .cmd-step-dot {
+    background: #06b6d4;
+    border-color: #06b6d4;
+    color: white;
+    box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2);
+    animation: walkPulse 1.8s ease-in-out infinite;
+    font-size: 11px;
+}
+
+@keyframes walkPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2); }
+    50%      { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0.05); }
+}
+
+.cmd-step.walking .cmd-step-dot i {
+    animation: walkBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes walkBounce {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-2px); }
+    75%      { transform: translateX(2px); }
+}
+
+.cmd-step.walking .cmd-step-label {
+    color: #06b6d4;
+}
+
+/* Bandeau rendez-vous boutique */
+.cmd-rdv {
+    background: #cffafe;
+    border: 1px solid #67e8f9;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #0e7490;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: rdvPulse 2s ease-in-out infinite;
+}
+
+.cmd-rdv i {
+    font-size: 18px;
+    color: #06b6d4;
+    animation: walkBounce 1.5s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+@keyframes rdvPulse {
+    0%, 100% { background: #cffafe; }
+    50%      { background: #a5f3fc; }
+}
+
+/* Montant vert (commande terminée) */
+.cmd-amount.green { color: #0e7a49; }

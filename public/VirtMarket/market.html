@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#156FE6">
+    <title>VirtMark — Boutique</title>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- META PWA                                                 -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VirtMark">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/shared.css">
+    <link rel="stylesheet" href="/css/market.css">
+    <link rel="stylesheet" href="/css/market-menu.css">
+
+    <!-- ✅ META PIXEL INSÉRÉ ICI -->
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1088349146932418');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1088349146932418&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+    <!-- ✅ FIN META PIXEL -->
+
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- HEADER                                                   -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <header class="market-header">
+        <div class="market-header-top">
+            <div class="market-logo" id="marketLogoBtn" onclick="toggleUserMenu(event)">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="market-search" onclick="window.location.href='/recherche.html'">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher un produit..." readonly>
+            </div>
+            <button class="market-icon-btn" onclick="window.location.href='/notifclient.html'">
+                <i class="fas fa-bell"></i>
+                <span class="badge" id="notifBadge" style="display:none;">0</span>
+            </button>
+        </div>
+        <div class="market-location-bar">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Livrer à <strong id="userLocation">Cocody, Abidjan</strong></span>
+            <button onclick="window.location.href='/set-adresse.html'">Changer <i class="fas fa-chevron-down"></i></button>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- MENU CONTEXTUEL LOGO                                     -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="um-overlay" id="userMenuOverlay" onclick="closeUserMenu()"></div>
+
+    <div class="um-menu" id="userMenu">
+        <div class="um-header">
+            <div class="um-avatar" id="umAvatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="um-user-info">
+                <div class="um-username" id="umUsername">—</div>
+                <div class="um-email" id="umEmail">—</div>
+            </div>
+        </div>
+
+        <div class="um-divider"></div>
+
+        <!-- ⭐ Installer PWA -->
+        <div class="um-item" id="umInstallBtn" onclick="installPWAFromMenu()" style="display:none;">
+            <div class="um-item-left">
+                <i class="fas fa-download"></i>
+                <span>Installer VirtMark</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#9ca3af; font-size:11px;"></i>
+        </div>
+
+        <div class="um-item um-item-danger" onclick="logoutFromMenu()">
+            <div class="um-item-left">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Déconnexion</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- BANNIÈRE INSTALLATION PWA                                -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="pwa-banner" id="pwaBanner">
+        <div class="pwa-banner-icon">
+            <i class="fas fa-mobile-screen-button"></i>
+        </div>
+        <div class="pwa-banner-content">
+            <div class="pwa-banner-title">Installez VirtMark</div>
+            <div class="pwa-banner-sub">Accès rapide + notifications fiables</div>
+        </div>
+        <div class="pwa-banner-actions">
+            <button class="pwa-banner-btn-close" onclick="dismissPWABanner()" aria-label="Fermer">
+                <i class="fas fa-times"></i>
+            </button>
+            <button class="pwa-banner-btn-install" onclick="installPWA()">
+                <i class="fas fa-download"></i> Installer
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- CONTENU                                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <main class="market-main">
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- ACCROCHE D'ACCUEIL                                  -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <section class="hero-accueil">
+            <h1 class="hero-marque">VirtMark</h1>
+            <p class="hero-accroche">Découvre et cherche ici ce que tu veux&nbsp;!</p>
+            <p class="hero-sous">Le top des boutiques, juste là&nbsp;!</p>
+
+            <!-- Doigt animé : pointe vers le carrousel -->
+            <div class="hero-doigt" id="heroDoigt" aria-hidden="true">
+                <div class="hero-doigt-halo"></div>
+                <div class="hero-doigt-ico">
+                    <i class="fas fa-hand-pointer"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- BANNIÈRES -->
+        <section class="banner-section" id="bannerSection">
+            <div class="banner-carousel" id="bannerCarousel" onclick="marquerBanniereVue()">
+                <div class="banner-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+            <div class="banner-indicator" id="bannerIndicator"></div>
+        </section>
+
+        <!-- CATÉGORIES -->
+        <section class="categories-section">
+            <div class="section-header">
+                <div class="section-title">Catégories</div>
+                <a href="/categories.html" class="section-link">Tout voir <i class="fas fa-chevron-right"></i></a>
+            </div>
+            <div class="categories-scroll" id="categoriesScroll">
+                <div class="categories-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOP VENTES -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- LES 4 SECTIONS « TOP » — 20 produits chacune        -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <section class="products-section">
+            <div class="section-header">
+                <div class="section-title">⭐ Top ventes <span>Les plus vendus</span></div>
+            </div>
+            <div class="products-grid" id="topVentesGrid">
+                <div class="products-loading"><i class="fas fa-spinner fa-spin"></i></div>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="section-header">
+                <div class="section-title">🛒 Top commandes <span>Les plus commandés</span></div>
+            </div>
+            <div class="products-grid" id="topCommandesGrid">
+                <div class="products-loading"><i class="fas fa-spinner fa-spin"></i></div>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="section-header">
+                <div class="section-title">🔥 Top promos <span>Les meilleures réductions</span></div>
+            </div>
+            <div class="products-grid" id="topPromosGrid">
+                <div class="products-loading"><i class="fas fa-spinner fa-spin"></i></div>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="section-header">
+                <div class="section-title">🏆 Top de tout <span>Le meilleur de VirtMark</span></div>
+            </div>
+            <div class="products-grid" id="topToutGrid">
+                <div class="products-loading"><i class="fas fa-spinner fa-spin"></i></div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- BANNIÈRE « VOIR PLUS DE PRODUITS »                  -->
+        <!-- ⭐ ICI COMMENCE LE SCROLL INFINI                    -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <section class="voirplus-banner" id="voirPlusBanner">
+            <div class="voirplus-inner">
+                <div class="voirplus-ico"><i class="fas fa-infinity"></i></div>
+                <div class="voirplus-txt">
+                    <div class="voirplus-titre">Voir plus de produits</div>
+                    <div class="voirplus-sub">Faites défiler pour découvrir d'autres boutiques</div>
+                </div>
+                <i class="fas fa-chevron-down voirplus-arrow"></i>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- FLUX INFINI — 10 produits → 1 bannière → 10 …       -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="flux-wrap" id="fluxWrap"></div>
+
+        <!-- Sentinelle du scroll infini -->
+        <div class="flux-sentinel" id="fluxSentinel" style="display:none;">
+            <div class="flux-loader">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Chargement…</span>
+            </div>
+        </div>
+
+        <!-- Fin du flux -->
+        <div class="flux-fin" id="fluxFin" style="display:none;">
+            <i class="fas fa-check-circle"></i>
+            <div>Vous avez tout vu !</div>
+            <span>Revenez bientôt, de nouveaux produits arrivent.</span>
+        </div>
+
+        <!-- BANNIÈRE BAS -->
+        <div class="bottom-banner" id="bottomBanner">
+            <div class="bottom-banner-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="bottom-banner-title">Vous recherchez un produit ?</div>
+            <div class="bottom-banner-sub">Trouvez-le en quelques secondes parmi des pleins d'articles.</div>
+            <button class="bottom-banner-btn" onclick="window.location.href='/recherche.html'">
+                <i class="fas fa-search"></i> Rechercher
+            </button>
+        </div>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- BOTTOM NAV                                               -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <nav class="bottom-nav">
+        <a href="/market" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>Accueil</span>
+            <span class="nav-badge" id="favBadge" style="display:none;">0</span>
+        </a>
+        <a href="/recherche.html" class="nav-item">
+            <i class="fas fa-search"></i>
+            <span>Rechercher</span>
+        </a>
+        <a href="/panier-virt.html" class="nav-item">
+            <i class="fas fa-cart-shopping"></i>
+            <span>Panier</span>
+            <span class="nav-badge" id="cartBadge" style="display:none;">0</span>
+        </a>
+        <a href="/commandes.html" class="nav-item">
+            <i class="fas fa-receipt"></i>
+            <span>Commandes</span>
+            <span class="nav-badge" id="orderBadge" style="display:none;">0</span>
+        </a>
+        <a href="/compte.html" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>Compte</span>
+        </a>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- OVERLAY ANNONCE SPÉCIALE                                 -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="special-overlay" id="specialOverlay">
+        <div class="special-modal">
+            <button class="special-close" onclick="closeSpecial()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="special-image" id="specialImage">
+                <img src="" alt="" id="specialImageEl" style="display:none;">
+            </div>
+            <div class="special-body">
+                <span class="special-badge">📢 Annonce spéciale</span>
+                <div class="special-title" id="specialTitle"></div>
+                <div class="special-desc" id="specialDesc"></div>
+                <button class="special-btn" onclick="viewSpecial()">
+                    <i class="fas fa-eye"></i> Je vois !
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- SCRIPTS                                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <script src="/js/config.js"></script>
+    <script src="/js/shared.js"></script>
+    <script src="/js/pwa-install.js"></script>
+    <script src="/js/market.js"></script>
+
+</body>
+</html>
