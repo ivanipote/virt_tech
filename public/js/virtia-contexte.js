@@ -48,7 +48,7 @@
 
             choisis.push(chemin);
             total += contenu.length;
-            blocs.push('--- Fichier : ' + chemin + (numeroter ? ' (num�ros de ligne)' : '') + ' ---\n' + contenu);
+            blocs.push('--- Fichier : ' + chemin + (numeroter ? ' (numéros de ligne)' : '') + ' ---\n' + contenu);
         }
 
         // 1. Fichier actif

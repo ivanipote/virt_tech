@@ -1,5 +1,5 @@
 ﻿// --- routes/cours.js ---
-// API des cours : lecture publique, Ã©criture rÃ©servÃ©e Ã  l'administration.
+// API des cours : lecture publique, écriture réservée à l'administration.
 
 const express = require('express');
 const router = express.Router();
@@ -9,7 +9,7 @@ function admin(req, res, next) {
     const attendu = process.env.ADMIN_TOKEN;
 
     if (!attendu) {
-        return res.status(503).json({ succes: false, message: "Administration non configurÃ©e (ADMIN_TOKEN)." });
+        return res.status(503).json({ succes: false, message: "Administration non configurée (ADMIN_TOKEN)." });
     }
 
     if (req.get('x-admin-token') !== attendu) {

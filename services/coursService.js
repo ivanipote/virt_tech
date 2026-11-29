@@ -1,5 +1,5 @@
 ﻿// --- coursService.js ---
-// Cours Â« Cours De Base Â» stockÃ©s en base (crÃ©ation / Ã©dition rapide).
+// Cours « Cours De Base » stockés en base (création / édition rapide).
 
 const { pool } = require('../database');
 
@@ -13,11 +13,11 @@ const MOTIF_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function verifierDonnees({ slug, titre, contenu, ordre }) {
     if (!MOTIF_SLUG.test(String(slug || ''))) {
-        throw erreur(400, "Le slug doit Ãªtre en minuscules, sans espaces (ex. Â« mon-cours Â»).");
+        throw erreur(400, "Le slug doit être en minuscules, sans espaces (ex. « mon-cours »).");
     }
 
     if (!String(titre || '').trim() || String(titre).length > 160) {
-        throw erreur(400, "Le titre est obligatoire (160 caractÃ¨res maximum).");
+        throw erreur(400, "Le titre est obligatoire (160 caractères maximum).");
     }
 
     if (!String(contenu || '').trim()) {
@@ -25,7 +25,7 @@ function verifierDonnees({ slug, titre, contenu, ordre }) {
     }
 
     if (ordre !== undefined && !Number.isInteger(Number(ordre))) {
-        throw erreur(400, "L'ordre doit Ãªtre un nombre entier.");
+        throw erreur(400, "L'ordre doit être un nombre entier.");
     }
 }
 

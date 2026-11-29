@@ -123,7 +123,7 @@
 
     <div>
         <h1>Cours De Base</h1>
-        <p class="sous">CrÃ©e et modifie les cours en base, sans toucher au code.</p>
+        <p class="sous">Crée et modifie les cours en base, sans toucher au code.</p>
 
         <div class="bloc">
             <h2>Jeton administrateur</h2>
@@ -161,7 +161,7 @@
         </div>
 
         <div class="champ">
-            <label for="champ-contenu">Contenu (HTML autorisÃ©)</label>
+            <label for="champ-contenu">Contenu (HTML autorisé)</label>
             <textarea id="champ-contenu" placeholder="Écris le cours en HTML…"></textarea>
             <p class="aide">HTML autorisé : &lt;h4&gt;titre&lt;/h4&gt;, &lt;p&gt;texte&lt;/p&gt;, &lt;pre class="bloc-code"&gt;&lt;code&gt;…&lt;/code&gt;&lt;/pre&gt;</p>
         </div>
@@ -193,7 +193,7 @@
     const btnSupprimer = document.getElementById('btn-supprimer');
 
     let cours = [];
-    let actif = null;        // slug en cours d'Ã©dition
+    let actif = null;        // slug en cours d'édition
     let suppressionArmee = false;
 
     function token() { return jeton.value.trim(); }
@@ -211,12 +211,12 @@
             .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
             .then(function (rep) {
                 if (!rep.ok || !rep.d.succes) {
-                    dire(etatConnexion, rep.d.message || 'AccÃ¨s refusÃ©.', false);
+                    dire(etatConnexion, rep.d.message || 'Accès refusé.', false);
                     return;
                 }
 
                 cours = rep.d.cours || [];
-                dire(etatConnexion, cours.length + ' cours chargÃ©s.', true);
+                dire(etatConnexion, cours.length + ' cours chargés.', true);
                 try { localStorage.setItem(CLE, token()); } catch (e) { /* rien */ }
                 rendre();
             })
@@ -237,7 +237,7 @@
             if (c.visible === false) {
                 const m = document.createElement('span');
                 m.className = 'masque';
-                m.textContent = 'masquÃ©';
+                m.textContent = 'masqué';
                 ligne.querySelector('span').appendChild(m);
             }
 
@@ -307,7 +307,7 @@
             .then(function (rep) {
                 if (!rep.ok || !rep.d.succes) return dire(etatForm, rep.d.message || 'Erreur.', false);
 
-                dire(etatForm, 'Cours enregistrÃ©.', true);
+                dire(etatForm, 'Cours enregistré.', true);
                 actif = corps.slug;
                 btnSupprimer.hidden = false;
                 charger();
@@ -331,7 +331,7 @@
             .then(function (r) { return r.json(); })
             .then(function (d) {
                 if (!d.succes) return dire(etatForm, d.message || 'Erreur.', false);
-                dire(etatForm, 'Cours supprimÃ©.', true);
+                dire(etatForm, 'Cours supprimé.', true);
                 nouveau();
                 charger();
             })

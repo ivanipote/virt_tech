@@ -4,7 +4,7 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // ===============================================================
-    // 1. �0L�0MENTS
+    // 1. ÉLÉMENTS
     // ===============================================================
     const overlay = document.getElementById("ia-overlay");
     const panel = document.getElementById("ia-panel");
@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const politiqueRefuser = document.getElementById("politique-refuser");
 
     // ===============================================================
-    // 2. CONSTANTES & �0TAT
+    // 2. CONSTANTES & ÉTAT
     // ===============================================================
     const CLE_CONV = "virttech_ia_conversation";
     const CLE_ID = "virttech_ia_conversation_id";
@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function () {
     btnRelire.addEventListener("click", ouvrirPolitique);
 
     // ===============================================================
-    // 6. RENDU DES R�0PONSES
+    // 6. RENDU DES RÉPONSES
     // ===============================================================
     const MOTS_CLES = [
         "VirtTech by Ipote", "VirtEmulator", "TransformLink", "Virt_Dev", "VirtTech",
@@ -719,7 +719,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const date = new Date(message.date || Date.now());
-        const contenu = "VirtIA � VirtTech by Ipote\n" +
+        const contenu = "VirtIA — VirtTech by Ipote\n" +
             date.toLocaleString("fr-FR") + "\n\n" +
             "Question :\n" + (question || "(non disponible)") + "\n\n" +
             "Réponse :\n" + message.texte + "\n\n" +
@@ -778,7 +778,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ===============================================================
-    // APPLICATION AUTOMATIQUE DES ACTIONS (plus de bouton � Appliquer �)
+    // APPLICATION AUTOMATIQUE DES ACTIONS (plus de bouton « Appliquer »)
     // ===============================================================
     function prendreSnapshot() {
         if (!window.VirtProjet) return null;
@@ -921,7 +921,7 @@ document.addEventListener("DOMContentLoaded", function () {
         actions.forEach(function (a) {
             try {
                 if (executerActionAuto(a)) faites.push(a);
-            } catch (e) { /* action ignor�e */ }
+            } catch (e) { /* action ignorée */ }
         });
 
         if (window.VirtSauver) window.VirtSauver();
@@ -979,7 +979,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             if (resultat && resultat.actions.length) {
-                const resume = (String(data.reponse).split(/###\s*R[�E]SUM[�E]/i)[1] || "").trim();
+                const resume = (String(data.reponse).split(/###\s*R[ÉE]SUM[ÉE]/i)[1] || "").trim();
                 ajouterRecap(resultat.actions, resume, resultat.snapshot);
             } else {
                 ajouterReponse(data.reponse, true, msg);
@@ -1028,7 +1028,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ===============================================================
-    // �0CRITURE EN DIRECT DANS LE FICHIER OUVERT (PC)
+    // ÉCRITURE EN DIRECT DANS LE FICHIER OUVERT (PC)
     // ===============================================================
     let modeEcriture = false;
     let ecritureEnCours = false;
@@ -1047,8 +1047,8 @@ document.addEventListener("DOMContentLoaded", function () {
             modeEcriture = !modeEcriture;
             btnEcrire.classList.toggle("actif", modeEcriture);
             btnEcrire.title = modeEcriture
-                ? "�0criture activée : clique pour désactiver"
-                : "�0crire dans le fichier ouvert";
+                ? "Écriture activée : clique pour désactiver"
+                : "Écrire dans le fichier ouvert";
         });
     }
 
@@ -1079,14 +1079,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     const delta = json.delta ||
                         (json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content);
                     if (delta) texte += delta;
-                } catch (e) { /* morceau partiel, ignor� */ }
+                } catch (e) { /* morceau partiel, ignoré */ }
             }
         }
 
         return texte;
     }
 
-    // Filet de s�curit� : si du transport SSE a fuit� dans le texte
+    // Filet de sécurité : si du transport SSE a fuité dans le texte
     function nettoyerSSE(texte) {
         if (texte.indexOf('data: {"delta"') === -1) return texte;
 
@@ -1104,7 +1104,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const delta = json.delta ||
                     (json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content);
                 if (delta) sortie += delta;
-            } catch (e) { /* ignor� */ }
+            } catch (e) { /* ignoré */ }
         });
 
         return sortie || texte;
@@ -1114,7 +1114,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return String(texte).replace(/`([^`\n]+)`/g, "**$1**");
     }
 
-    // Rendu structur� : paragraphes + listes � puces / num�rot�es
+    // Rendu structuré : paragraphes + listes à puces / numérotées
     function remplirBlocs(conteneur, texte) {
         const lignes = String(texte || "").replace(/\r\n/g, "\n").split("\n");
         let i = 0;
@@ -1163,7 +1163,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // R�cap des actions (variante A : liste sobre)
+    // Récap des actions (variante A : liste sobre)
     function iconeAction(action) {
         const a = String(action || "").toLowerCase();
         if (a === "dossier" || a === "creer_dossier") return "fa-folder-plus";
@@ -1177,19 +1177,19 @@ document.addEventListener("DOMContentLoaded", function () {
     function libelleAction(a) {
         const action = String(a.action || "").toLowerCase();
 
-        if (action === "dossier" || action === "creer_dossier") return "Dossier cr�� :";
-        if (action === "fichier" || action === "creer_fichier") return "Fichier cr�� :";
+        if (action === "dossier" || action === "creer_dossier") return "Dossier créé :";
+        if (action === "fichier" || action === "creer_fichier") return "Fichier créé :";
         if (action === "ecrire" || action === "modifier" || action === "ecriture") {
             const lignes = String(a.contenu || "").split("\n").length;
-            return "Contenu �crit (" + lignes + " lignes) :";
+            return "Contenu écrit (" + lignes + " lignes) :";
         }
         if (action === "modifier" || action === "lignes") {
             const d = a.debut || "?";
             const f = a.fin || d;
-            return (String(d) === String(f) ? "Ligne " + d : "Lignes " + d + "" + f) + " modifi�e(s) :";
+            return (String(d) === String(f) ? "Ligne " + d : "Lignes " + d + "" + f) + " modifiée(s) :";
         }
-        if (action === "supprimer") return "Supprim� :";
-        if (action === "renommer") return "Renomm� :";
+        if (action === "supprimer") return "Supprimé :";
+        if (action === "renommer") return "Renommé :";
         return "Action :";
     }
 
@@ -1221,7 +1221,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const titre = document.createElement("p");
         titre.className = "recap-titre";
         titre.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ' +
-            actions.length + (actions.length > 1 ? " actions effectu�es" : " action effectu�e");
+            actions.length + (actions.length > 1 ? " actions effectuées" : " action effectuée");
 
         const liste = document.createElement("ul");
         liste.className = "recap-liste";
@@ -1238,7 +1238,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (String(a.action).toLowerCase() === "renommer") {
                 texte.appendChild(creerCode(a.ancien || ""));
-                texte.appendChild(document.createTextNode(" � "));
+                texte.appendChild(document.createTextNode(" → "));
                 texte.appendChild(creerCode(a.nouveau || ""));
             } else {
                 texte.appendChild(creerCode(a.chemin || a.fichier || a.nom || ""));
@@ -1267,7 +1267,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 if (bulle && bulle.remove) bulle.remove();
-                if (window.virtToast) window.virtToast("Modifications annul�es");
+                if (window.virtToast) window.virtToast("Modifications annulées");
             });
             bloc.appendChild(annuler);
         }
@@ -1283,7 +1283,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!texte) return;
 
         if (!window.VirtProjet || !window.VirtEditor) {
-            ajouterMessage("ia", "L'�criture en direct n'est disponible que dans l'�diteur PC.");
+            ajouterMessage("ia", "L'écriture en direct n'est disponible que dans l'éditeur PC.");
             return;
         }
 
@@ -1362,7 +1362,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const debut = parseInt(a.debut, 10);
             const fin = parseInt(a.fin, 10);
 
-            // 1. Cible exacte par num�ros de ligne, v�rifi�e par le contenu
+            // 1. Cible exacte par numéros de ligne, vérifiée par le contenu
             if (Number.isInteger(debut) && Number.isInteger(fin) && debut >= 1 && fin >= debut) {
                 const finLigne = fin - 1;
 
@@ -1403,7 +1403,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const depuis = ed.getCursor("from");
                 const jusqua = ed.getCursor("to");
 
-                contexte += "\n\n--- S�LECTION ACTIVE (lignes " + (depuis.line + 1) + " � " + (jusqua.line + 1) + ") ---\n" + selection;
+                contexte += "\n\n--- SÉLECTION ACTIVE (lignes " + (depuis.line + 1) + " → " + (jusqua.line + 1) + ") ---\n" + selection;
             }
 
             return contexte;
@@ -1463,7 +1463,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        message: texte + "\n\nR�ponds uniquement par un tableau JSON d'actions (dossier / fichier / ecrire / supprimer / renommer), puis ### R�SUM�.",
+                        message: texte + "\n\nRéponds uniquement par un tableau JSON d'actions (dossier / fichier / ecrire / supprimer / renommer), puis ### RÉSUMÉ.",
                         contexte: contexteSelection(texte),
                         mode: "lecture"
                     }),
@@ -1492,11 +1492,11 @@ document.addEventListener("DOMContentLoaded", function () {
                             faites++;
                             executees.push(a);
                         }
-                    } catch (e) { /* action ignor�e */ }
+                    } catch (e) { /* action ignorée */ }
                 });
             }
 
-            // Repli : ancien format � blocs CHERCHER / REMPLACER �
+            // Repli : ancien format « blocs CHERCHER / REMPLACER »
             if (faites === 0) {
                 const MODELE_BLOCS = /<{5,}\s*(?:CHERCHER|SEARCH)[^\n]*\n([\s\S]*?)\n={5,}\n([\s\S]*?)\n>{5,}\s*(?:REMPLACER|REPLACE)[^\n]*/gi;
                 let bloc;
@@ -1514,13 +1514,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             attente.remove();
 
-            const parties = tampon.split(/###\s*R[�E]SUM[�E]/i);
+            const parties = tampon.split(/###\s*R[ÉE]SUM[ÉE]/i);
             const resume = parties[1] ? parties[1].trim() : "";
 
             if (faites > 0 && executees.length) {
                 ajouterRecap(executees, resume);
             } else if (faites > 0) {
-                ajouterMessage("ia", faites + " modification(s) appliqu�e(s).");
+                ajouterMessage("ia", faites + " modification(s) appliquée(s).");
             } else if (resume) {
                 ajouterMessage("ia", resume);
             } else {
@@ -1530,15 +1530,15 @@ document.addEventListener("DOMContentLoaded", function () {
             if (window.VirtSauver) window.VirtSauver();
 
             if (window.virtToast) {
-                window.virtToast(faites > 0 ? faites + " action(s) ex�cut�e(s)" : "Aucune action reconnue");
+                window.virtToast(faites > 0 ? faites + " action(s) exécutée(s)" : "Aucune action reconnue");
             }
         } catch (e) {
             if (attente && attente.remove) attente.remove();
 
             if (e.name === "AbortError") {
-                if (window.virtToast) window.virtToast("�criture arr�t�e");
+                if (window.virtToast) window.virtToast("Écriture arrêtée");
             } else if (window.virtToast) {
-                window.virtToast("�criture impossible");
+                window.virtToast("Écriture impossible");
             }
         } finally {
             ecritureEnCours = false;
@@ -1670,7 +1670,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ===============================================================
-    // 11. D�0MARRAGE
+    // 11. DÉMARRAGE
     // ===============================================================
     const heure = new Date().getHours();
     bonjour.textContent = (heure < 12 ? "Bonjour" : heure < 18 ? "Bon après-midi" : "Bonsoir") + ", je suis VirtIA.";

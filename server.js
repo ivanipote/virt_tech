@@ -114,8 +114,11 @@ app.use('/api/contact', contactRoutes);
 // (ainsi aucune route gÃ©nÃ©rique ne peut intercepter /api/astuces/...)
 const astucesRoutes = require('./routes/astuces');
 const coursRoutes = require('./routes/cours');
+const sitesRoutes = require('./routes/sites');
 app.use('/api/astuces', astucesRoutes);
 app.use('/api/cours', coursRoutes);
+app.use('/api/sites', sitesRoutes.router);
+app.use('/l/:slug', sitesRoutes.servir);
 
 // Compteur de clics Â« Run Â» de la page Historique
 const activitesRoutes = require('./routes/activites');

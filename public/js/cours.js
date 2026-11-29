@@ -1,5 +1,5 @@
 ﻿// --- cours.js ---
-// Page Â« Cours De Base Â» : les cours viennent de l'API (base de donnÃ©es).
+// Page « Cours De Base » : les cours viennent de l'API (base de données).
 
 document.addEventListener('DOMContentLoaded', function () {
     const liste = document.getElementById('liste-cours');
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 function succes() {
-                    bouton.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> CopiÃ©';
+                    bouton.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Copié';
                     setTimeout(function () {
                         bouton.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i> Copier';
                     }, 1600);

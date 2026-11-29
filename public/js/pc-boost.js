@@ -312,7 +312,7 @@
     }
 
     // =========================================================
-    // ENREGISTREUR D'�0CRAN
+    // ENREGISTREUR D'ÉCRAN
     // =========================================================
     let enregistreur = null;
     let fluxEcran = null;
@@ -467,7 +467,7 @@
     }
 
     // =========================================================
-    // PLEIN �0CRAN
+    // PLEIN ÉCRAN
     // =========================================================
     function basculerPleinEcran() {
         const panel = document.getElementById('slidePanel');
@@ -476,7 +476,7 @@
     }
 
     // =========================================================
-    // D�0MARRAGE
+    // DÉMARRAGE
     // =========================================================
     function demarrer() {
         let essais = 0;

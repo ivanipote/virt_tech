@@ -1,5 +1,5 @@
-// --- emulateur.js ---
-// Cœur de VirtEmulator MOBILE : CodeMirror, fichiers, slide, téléphones,
+﻿// --- emulateur.js ---
+// CÅ“ur de VirtEmulator MOBILE : CodeMirror, fichiers, slide, téléphones,
 // navigation, paramètres, horloge, chrono, save/export.
 //
 // + DÉTECTION PC : affiche un overlay "Mauvaise version détectée"
@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function() {
     'use strict';
 
     // ==========================================
-    // DÉTECTION PC — OVERLAY
+    // DÉTECTION PC â€” OVERLAY
     // ==========================================
     const estPC = window.matchMedia('(min-width: 900px)').matches;
 
@@ -422,7 +422,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (files[nomFichier]) {
             ouvrirFichier(nomFichier);
-            toast('📂 Projet ouvert');
+            toast('ðŸ“‚ Projet ouvert');
             return;
         }
 
@@ -430,7 +430,7 @@ document.addEventListener("DOMContentLoaded", function() {
         sauvegarder();
         ouvrirFichier(nomFichier);
         genererUserApps();
-        toast('✅ Projet "' + projKey + '" créé !');
+        toast('âœ… Projet "' + projKey + '" créé !');
     }
 
     // ==========================================
@@ -949,7 +949,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const croix = document.createElement('span');
             croix.className = 'tab-close';
             croix.dataset.file = chemin;
-            croix.textContent = '✕';
+            croix.textContent = 'âœ•';
 
             tab.append(nom, croix);
             tab.onclick = function (e) {
@@ -1114,7 +1114,7 @@ document.addEventListener("DOMContentLoaded", function() {
         return b;
     }
 
-    // Menu « ⋯ » : Renommer / Supprimer
+    // Menu « â‹¯ » : Renommer / Supprimer
     function fermerMenus() {
         document.querySelectorAll('.fld-menu').forEach(function (m) { m.hidden = true; });
         document.querySelectorAll('.fld-bouton-plus').forEach(function (b) {
@@ -1338,7 +1338,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function ouvrirDepuisDossier(chemin) {
         if (estMedia(chemin)) {
-            toast("Média : ouvre-le avec le bouton ▶ de l'aperçu");
+            toast("Média : ouvre-le avec le bouton â–¶ de l'aperçu");
             return;
         }
         fermerDossier();
@@ -1478,7 +1478,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const ancien = fldNoeud.nom;
             fermerModalFichier();
             rendreDossier();
-            toast('Renommé : ' + ancien + ' → ' + nom);
+            toast('Renommé : ' + ancien + ' â†’ ' + nom);
             return;
         }
 
@@ -1623,11 +1623,12 @@ document.addEventListener("DOMContentLoaded", function() {
         if (sauf !== 'dossier') fermerDossier();
         if (sauf !== 'virtia' && typeof window.VirtIAFermer === 'function') window.VirtIAFermer();
         if (sauf !== 'console' && typeof window.VirtConsoleFermer === 'function') window.VirtConsoleFermer();
+        if (sauf !== 'site' && typeof window.SiteFermer === 'function') window.SiteFermer();
     }
 
     // Classe globale : un panneau est ouvert -> l'éditeur se réduit
     window.MajClassePanneau = function () {
-        const ouverts = document.querySelectorAll('.slide-panel.ouvert, .fld-panel.ouvert, .ia-panel.ouvert, .console-panel.ouvert');
+        const ouverts = document.querySelectorAll('.slide-panel.ouvert, .fld-panel.ouvert, .ia-panel.ouvert, .console-panel.ouvert, .site-panel.ouvert');
         document.body.classList.toggle('pc-phone-ouvert', ouverts.length > 0);
     };
 
@@ -1673,7 +1674,8 @@ document.addEventListener("DOMContentLoaded", function() {
         if (id === 'telephone') { ouvrirSlide(); return; }
         if (id === 'dossier') { ouvrirDossier(); return; }
         if (id === 'virtia' && typeof window.VirtIAOuvrir === 'function') { window.VirtIAOuvrir(); return; }
-        if (id === 'console' && typeof window.VirtConsoleOuvrir === 'function') { window.VirtConsoleOuvrir(); }
+        if (id === 'console' && typeof window.VirtConsoleOuvrir === 'function') { window.VirtConsoleOuvrir(); return; }
+        if (id === 'site' && typeof window.SiteOuvrir === 'function') { window.SiteOuvrir(); }
     }
 
     window.VirtFermerAutres = fermerAutresSlides;
@@ -1833,7 +1835,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 files[activeFile] = editor.getValue();
                 sauvegarder();
                 genererUserApps();
-                btnSave.innerHTML = "✅ Sauvegardé";
+                btnSave.innerHTML = "âœ… Sauvegardé";
                 setTimeout(function() {
                     btnSave.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg> Save';
                 }, 2000);
@@ -1852,7 +1854,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                btnExport.innerHTML = "✅ Exporté";
+                btnExport.innerHTML = "âœ… Exporté";
                 setTimeout(function() {
                     btnExport.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Exporter';
                 }, 2000);

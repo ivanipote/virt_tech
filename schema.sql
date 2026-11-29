@@ -151,3 +151,17 @@ CREATE INDEX IF NOT EXISTS idx_cours_ordre ON cours (ordre ASC, id ASC);
 
 -- Nombre de vues par cours
 ALTER TABLE cours ADD COLUMN IF NOT EXISTS vues INTEGER NOT NULL DEFAULT 0;
+
+-- =====================================================================
+-- SITES PUBLIÉS (live links) — fichiers HTML/CSS/JS, pas de médias
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS sites (
+    id SERIAL PRIMARY KEY,
+    slug VARCHAR(60) NOT NULL UNIQUE,
+    code_hash CHAR(64) NOT NULL,
+    entree VARCHAR(120) NOT NULL,
+    fichiers JSONB NOT NULL,
+    vues INTEGER NOT NULL DEFAULT 0,
+    publie_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    maj_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

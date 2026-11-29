@@ -2580,3 +2580,69 @@ body, html {
 }
 
 .recap-annuler:hover { border-color: #c0392b; color: #c0392b; }
+
+/* =========================================
+   SITE EN LIGNE (slide)
+   ========================================= */
+.site-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform .35s cubic-bezier(.22, .8, .3, 1);
+    box-shadow: -8px 0 30px rgba(16, 24, 32, .12);
+}
+
+.site-panel.ouvert { transform: none; }
+
+.site-corps { flex: 1; overflow-y: auto; padding: 16px 18px; }
+
+.site-statut { font-size: .82rem; color: #7b8891; margin: 0 0 16px; }
+.site-statut.en-ligne { color: #2e7d32; font-weight: 700; }
+
+.site-champ { margin-bottom: 14px; }
+.site-champ label { display: block; font-size: .74rem; font-weight: 700; color: #3F4C55; margin-bottom: 5px; }
+.site-champ input, .site-champ select { width: 100%; padding: 10px 12px; border: 1px solid #dde4e8; border-radius: 9px; font-family: inherit; font-size: .86rem; background: #fff; color: #161F27; }
+.site-champ input:focus, .site-champ select:focus { outline: none; border-color: var(--or); box-shadow: 0 0 0 3px rgba(212, 175, 55, .15); }
+.site-champ small { display: block; font-size: .68rem; color: #9aa7b0; margin-top: 4px; }
+
+.site-lien { background: #f7f9fa; border: 1px solid #e2e8ec; border-radius: 10px; padding: 12px; margin: 4px 0 14px; }
+.site-lien code { font-size: .76rem; word-break: break-all; }
+.site-lien-actions { display: flex; gap: 8px; margin-top: 8px; }
+.site-lien-actions button { padding: 6px 12px; border-radius: 8px; border: 1px solid #dde4e8; background: #fff; font-family: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; }
+.site-lien-actions button:hover { border-color: var(--or); color: #161F27; }
+
+.site-info { font-size: .68rem; color: #9aa7b0; }
+
+.site-actions { display: flex; gap: 10px; padding: 12px 18px; border-top: 1px solid #eef2f4; }
+.site-actions button { flex: 1; padding: 11px; border-radius: 10px; font-family: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; border: none; }
+.site-publier { background: #161F27; color: #fff; }
+.site-publier:hover { background: var(--or); color: #161F27; }
+.site-supprimer { background: #fdf3f2; color: #c0392b; border: 1px solid #f0c9c4; }
+.site-supprimer:hover { background: #c0392b; color: #fff; }
+
+@media (min-width: 900px) {
+    .site-panel {
+        top: 5px;
+        bottom: 5px;
+        right: 5px;
+        width: 40vw;
+        max-width: 40vw;
+        border-radius: 23px;
+        transform: translateX(calc(100% + 20px));
+    }
+
+    body.pc-phone-ouvert .site-panel {
+        top: 10px;
+        bottom: 10px;
+        right: 10px;
+        border-radius: 18px;
+    }
+}
