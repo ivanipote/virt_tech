@@ -62,6 +62,18 @@ document.addEventListener("DOMContentLoaded", function() {
         </div>
         <button class="fermer" id="fermer" aria-label="Fermer le menu"><i class="fa-solid fa-xmark"></i></button>
       </div>
+
+      <div class="side-corps">
+
+      <div class="side-user" id="sideUser">
+        <div class="side-user-ligne">
+          <span class="side-avatar" aria-hidden="true">…</span>
+          <span class="side-user-texte">
+            <span class="side-user-nom">Chargement…</span>
+            <span class="side-user-suite">Compte VirtTech</span>
+          </span>
+        </div>
+      </div>
       
       <nav aria-label="Navigation principale">
         <ul>
@@ -121,6 +133,7 @@ document.addEventListener("DOMContentLoaded", function() {
           </nav>
           <small>En transition vers le domaine .com</small>
       </div>
+      </div>
     </aside>
     `;
 
@@ -146,4 +159,78 @@ document.addEventListener("DOMContentLoaded", function() {
     document.onkeydown = (e) => {
         if(e.key === 'Escape' && sd.classList.contains('ouvert')) ouvrir(false);
     };
+
+    // ---------- Utilisateur dans la sidebar ----------
+    const sideUser = document.getElementById('sideUser');
+
+    if (sideUser) {
+        fetch('/api/auth/moi', { credentials: 'same-origin' })
+            .then(function (r) { return r.json().catch(function () { return {}; }); })
+            .then(function (d) {
+                sideUser.innerHTML = '';
+
+                if (d && d.succes && d.utilisateur) {
+                    const u = d.utilisateur;
+
+                    const ligne = document.createElement('div');
+                    ligne.className = 'side-user-ligne';
+
+                    const avatar = document.createElement('span');
+                    avatar.className = 'side-avatar';
+                    avatar.setAttribute('aria-hidden', 'true');
+                    avatar.textContent = String(u.username || '?').charAt(0).toUpperCase();
+
+                    const texte = document.createElement('span');
+                    texte.className = 'side-user-texte';
+
+                    const nom = document.createElement('span');
+                    nom.className = 'side-user-nom';
+                    nom.textContent = u.username;
+
+                    const suite = document.createElement('span');
+                    suite.className = 'side-user-suite';
+                    suite.textContent = u.role === 'admin' ? 'Administrateur' : 'Mon espace';
+
+                    texte.append(nom, suite);
+                    ligne.append(avatar, texte);
+
+                    const deco = document.createElement('button');
+                    deco.type = 'button';
+                    deco.className = 'side-user-deconnexion';
+                    deco.textContent = 'Déconnexion';
+                    deco.addEventListener('click', function () {
+                        fetch('/api/auth/deconnexion', { method: 'POST', credentials: 'same-origin' })
+                            .finally(function () { location.reload(); });
+                    });
+
+                    sideUser.append(ligne, deco);
+                } else {
+                    const lien = document.createElement('a');
+                    lien.className = 'side-connect';
+                    lien.href = /^\/(connexion|inscription|verification)/.test(location.pathname)
+                        ? '/connexion'
+                        : '/connexion?suite=' + encodeURIComponent(location.pathname + location.search);
+
+                    const icone = document.createElement('i');
+                    icone.className = 'fa-solid fa-right-to-bracket';
+                    icone.setAttribute('aria-hidden', 'true');
+
+                    const texte = document.createElement('span');
+                    texte.className = 'side-user-texte';
+
+                    const nom = document.createElement('span');
+                    nom.className = 'side-user-nom';
+                    nom.textContent = 'Connectez-vous';
+
+                    const suite = document.createElement('span');
+                    suite.className = 'side-user-suite';
+                    suite.textContent = 'pour accéder aux cours et outils';
+
+                    texte.append(nom, suite);
+                    lien.append(icone, texte);
+                    sideUser.appendChild(lien);
+                }
+            })
+            .catch(function () { sideUser.hidden = true; });
+    }
 });
