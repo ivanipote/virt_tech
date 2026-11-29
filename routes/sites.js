@@ -41,6 +41,10 @@ router.get('/:slug', gerer(async (req) => {
     return { site };
 }));
 
+router.post('/:slug/recuperer', gerer(async (req) => {
+    return await service.recuperer(req.params.slug, String((req.body || {}).code || ""));
+}));
+
 router.delete('/:slug', gerer(async (req) => {
     return await service.supprimer(req.params.slug, String((req.body || {}).code || ""));
 }));

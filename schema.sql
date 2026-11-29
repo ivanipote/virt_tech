@@ -165,3 +165,14 @@ CREATE TABLE IF NOT EXISTS sites (
     publie_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     maj_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- =====================================================================
+-- SAUVEGARDES « Save my code » (code à 4 chiffres, sans publication)
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS sauvegardes (
+    id SERIAL PRIMARY KEY,
+    code_hash CHAR(64) NOT NULL UNIQUE,
+    fichiers JSONB NOT NULL,
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    maj_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

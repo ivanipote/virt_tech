@@ -144,6 +144,17 @@ document.addEventListener("DOMContentLoaded", function() {
             mettreAJourOnglets();
             rendreDossier();
             rafraichirNavigateurSiOuvert();
+        },
+        remplacer: function (objets) {
+            Object.keys(files).forEach(function (c) { delete files[c]; });
+            Object.keys(objets || {}).forEach(function (c) { files[c] = String(objets[c]); });
+
+            sauvegarder();
+            mettreAJourOnglets();
+            rendreDossier();
+
+            const premier = objets && objets['index.html'] !== undefined ? 'index.html' : Object.keys(objets || {})[0];
+            if (premier) ouvrirFichier(premier);
         }
     };
     let editor;

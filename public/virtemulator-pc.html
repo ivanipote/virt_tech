@@ -698,6 +698,8 @@
     <div class="site-corps">
         <p class="site-statut" id="siteStatut">Ce projet n'est pas encore en ligne.</p>
 
+        <h4 class="site-section">Publier mon site</h4>
+
         <div class="site-champ">
             <label for="siteCode">Code du site</label>
             <input type="text" id="siteCode" maxlength="60" placeholder="mon-portfolio" autocomplete="off">
@@ -724,7 +726,46 @@
             </div>
         </div>
 
-        <p class="site-info">HTML, CSS et JS uniquement · 1 Mo max · 20 fichiers · pas d'images.</p>
+        <p class="site-info">
+            Tous les fichiers texte (HTML, CSS, JS, JSON, SVG…) sauf images et sons.<br>
+            Pour une image, mets son lien direct : <code>&lt;img src="https://..."&gt;</code>.
+        </p>
+
+        <h4 class="site-section">Sauvegarder mon code</h4>
+
+        <p class="site-aide">Enregistre ton projet sur le serveur, sans le publier. Un code à 4 chiffres te permet de le récupérer plus tard.</p>
+
+        <div class="site-champ">
+            <label for="sauvegardeCode">Code à 4 chiffres</label>
+            <input type="text" id="sauvegardeCode" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off">
+        </div>
+
+        <button type="button" class="site-btn-secondaire" id="siteSauvegarder">Save my code</button>
+        <p class="site-message" id="sauvegardeMessage"></p>
+
+        <h4 class="site-section">Récupérer</h4>
+
+        <div class="site-champ">
+            <label for="recupSlug">Un site publié : code du site + code secret</label>
+            <div class="site-deux">
+                <input type="text" id="recupSlug" placeholder="code du site" autocomplete="off">
+                <input type="text" id="recupSecret" placeholder="code secret" autocomplete="off">
+            </div>
+            <button type="button" class="site-btn-secondaire" id="recupSite">Récupérer le site</button>
+        </div>
+
+        <div class="site-champ">
+            <label for="recupCode">Une sauvegarde : code à 4 chiffres</label>
+            <input type="text" id="recupCode" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off">
+            <button type="button" class="site-btn-secondaire" id="recupSauvegarde">Récupérer la sauvegarde</button>
+        </div>
+
+        <p class="site-message" id="recupMessage"></p>
+
+        <div class="site-recup-actions" id="recupActions" hidden>
+            <button type="button" id="recupCharger">Charger dans l'éditeur</button>
+            <button type="button" id="recupZip">Télécharger le ZIP</button>
+        </div>
     </div>
 
     <div class="site-actions">

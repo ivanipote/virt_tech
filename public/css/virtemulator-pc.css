@@ -2646,3 +2646,17 @@ body, html {
         border-radius: 18px;
     }
 }
+
+/* Sections du slide « En ligne » */
+.site-section { margin: 22px 0 10px; font-size: .84rem; color: #161F27; letter-spacing: -.01em; }
+.site-section:first-of-type { margin-top: 4px; }
+.site-aide { font-size: .74rem; color: #7b8891; margin: 0 0 10px; line-height: 1.5; }
+.site-message { font-size: .74rem; margin: 8px 0 0; min-height: 1em; }
+.site-message.ok { color: #2e7d32; }
+.site-message.ko { color: #c0392b; }
+.site-deux { display: flex; gap: 8px; margin-bottom: 8px; }
+.site-btn-secondaire { padding: 9px 14px; border-radius: 9px; border: 1px solid #dde4e8; background: #fff; font-family: inherit; font-size: .78rem; font-weight: 700; color: #3F4C55; cursor: pointer; transition: border-color .2s, color .2s; }
+.site-btn-secondaire:hover { border-color: var(--or); color: #161F27; }
+.site-recup-actions { display: flex; gap: 8px; margin-top: 10px; }
+.site-recup-actions button { flex: 1; padding: 10px; border-radius: 9px; border: none; background: #161F27; color: #fff; font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.site-recup-actions button:hover { background: var(--or); color: #161F27; }

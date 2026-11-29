@@ -3,6 +3,7 @@
 
 const crypto = require('crypto');
 const { pool } = require('../database');
+const { verifierFichiers } = require('./sauvegardeService');
 
 const MAX_FICHIERS = 20;
 const MAX_TAILLE = 1024 * 1024; // 1 Mo
@@ -17,37 +18,6 @@ function erreur(status, message) {
 
 function hasher(slug, code) {
     return crypto.createHash('sha256').update(String(slug) + '|' + String(code)).digest('hex');
-}
-
-function verifierFichiers(fichiers) {
-    if (!fichiers || typeof fichiers !== 'object' || Array.isArray(fichiers)) {
-        throw erreur(400, "Projet vide.");
-    }
-
-    const noms = Object.keys(fichiers);
-
-    if (!noms.length) throw erreur(400, "Projet vide.");
-    if (noms.length > MAX_FICHIERS) throw erreur(400, "Trop de fichiers (" + MAX_FICHIERS + " maximum).");
-
-    let total = 0;
-
-    for (const nom of noms) {
-        const extension = nom.split('.').pop().toLowerCase();
-
-        if (EXTENSIONS.indexOf(extension) === -1) {
-            throw erreur(400, "Fichier non autorisé : " + nom);
-        }
-
-        if (typeof fichiers[nom] !== 'string') {
-            throw erreur(400, "Contenu invalide : " + nom);
-        }
-
-        total += fichiers[nom].length;
-    }
-
-    if (total > MAX_TAILLE) throw erreur(400, "Projet trop lourd (1 Mo maximum).");
-
-    return noms;
 }
 
 async function publier({ slug, code, entree, fichiers }) {
@@ -96,6 +66,18 @@ async function publier({ slug, code, entree, fichiers }) {
     };
 }
 
+async function recuperer(slug, code) {
+    const hash = hasher(slug, code);
+    const res = await pool.query(
+        'SELECT entree, fichiers FROM sites WHERE slug = $1 AND code_hash = $2',
+        [slug, hash]
+    );
+
+    if (!res.rows.length) throw erreur(403, "Code secret incorrect.");
+
+    return { entree: res.rows[0].entree, fichiers: res.rows[0].fichiers };
+}
+
 async function infos(slug) {
     const res = await pool.query('SELECT slug, entree, maj_le FROM sites WHERE slug = $1', [slug]);
     if (!res.rows.length) return null;
@@ -130,4 +112,4 @@ async function compterVue(slug) {
     await pool.query('UPDATE sites SET vues = vues + 1 WHERE slug = $1', [slug]);
 }
 
-module.exports = { publier, infos, lireFichier, supprimer, compterVue };
+module.exports = { publier, infos, recuperer, lireFichier, supprimer, compterVue };

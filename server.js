@@ -115,9 +115,11 @@ app.use('/api/contact', contactRoutes);
 const astucesRoutes = require('./routes/astuces');
 const coursRoutes = require('./routes/cours');
 const sitesRoutes = require('./routes/sites');
+const sauvegardesRoutes = require('./routes/sauvegardes');
 app.use('/api/astuces', astucesRoutes);
 app.use('/api/cours', coursRoutes);
 app.use('/api/sites', sitesRoutes.router);
+app.use('/api/sauvegardes', sauvegardesRoutes);
 app.use('/l/:slug', sitesRoutes.servir);
 
 // Compteur de clics Â« Run Â» de la page Historique
