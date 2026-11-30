@@ -33,7 +33,7 @@
 <!-- CSS VirtTech -->
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/header.css">
-<link rel="stylesheet" href="/css/virtemulator-pc.css?v=7">
+<link rel="stylesheet" href="/css/virtemulator-pc.css?v=14">
 
 <!-- CodeMirror -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -596,26 +596,23 @@
 
 <div class="ia-panel" id="ia-panel" role="dialog" aria-modal="true" aria-labelledby="ia-titre">
     <div class="ia-entete">
-        <button class="btn-retour-slide" type="button" hidden aria-label="Revenir au slide précédent" title="Retour">
+        <button class="ia-icone-btn btn-retour-slide" type="button" hidden aria-label="Revenir au slide précédent" title="Retour">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         </button>
+
         <div class="ia-identite">
-            <span class="ia-avatar"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
-            <div>
-                <h3 id="ia-titre">VirtIA</h3>
-                <small>Assistant IA de VirtTech</small>
-            </div>
+            <h3 id="ia-titre">VirtIA</h3>
+            <small>Assistant de code</small>
         </div>
-        <div class="ia-entete-actions">
-            <button type="button" class="ia-icone-btn" id="ia-politique" aria-label="Politique d'utilisation" title="Politique d'utilisation">
-                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-            </button>
-            <button type="button" class="ia-icone-btn ia-nouveau" id="ia-nouveau" aria-label="Nouvelle conversation" title="Nouvelle conversation">
-                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-            </button>
-            <button type="button" class="ia-icone-btn ia-fermer" id="ia-fermer" aria-label="Fermer l'assistant">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
+
+        <button type="button" class="ia-icone-btn" id="ia-menu-btn" aria-label="Options de VirtIA" aria-haspopup="true" aria-expanded="false" title="Options">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+        </button>
+
+        <div class="ia-menu" id="ia-menu" hidden>
+            <button type="button" id="ia-politique"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Politique d'utilisation</button>
+            <button type="button" id="ia-nouveau"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Nouvelle conversation</button>
+            <button type="button" id="ia-fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Fermer l'assistant</button>
         </div>
     </div>
 
@@ -640,14 +637,21 @@
 
     <p class="ia-alerte" id="ia-alerte" hidden></p>
 
-    <form class="ia-pied" id="ia-form">
-        <textarea id="ia-input" rows="1" placeholder="Écris ton message…" autocomplete="off" aria-label="Ton message"></textarea>
-        <button type="submit" class="ia-envoyer" aria-label="Envoyer le message">
-            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-        </button>
-    </form>
-</div>
+    <div class="ia-bas">
+        <div class="ia-contexte">
+            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+            <span class="ia-contexte-nom" id="ia-contexte-nom">le projet</span>
+            <span>· lu par VirtIA</span>
+        </div>
 
+        <form class="ia-pied" id="ia-form">
+            <textarea id="ia-input" rows="1" placeholder="Que veux-tu changer dans ce fichier ?" autocomplete="off" aria-label="Ton message"></textarea>
+            <button type="submit" class="ia-envoyer" aria-label="Envoyer le message">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+            </button>
+        </form>
+    </div>
+</div>
 <!-- ===== POLITIQUE D'UTILISATION ===== -->
 <div class="politique-overlay" id="politique-overlay" hidden>
     <div class="politique-boite" role="dialog" aria-modal="true" aria-labelledby="politique-titre">
@@ -967,7 +971,8 @@
 <script src="/js/versions-pc.js?v=1"></script>
 <script src="/js/virtia-contexte.js"></script>
 <script>window.VIRTIA_MODE = "code";</script>
-<script src="/js/virtia-chat-pc.js"></script>
+<script src="/js/virtia-chat-pc.js?v=7"></script>
+<script src="/js/virtia-ui.js?v=1"></script>
 
 </body>
 </html>

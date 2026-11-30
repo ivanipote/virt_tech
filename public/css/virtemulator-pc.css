@@ -1752,47 +1752,75 @@ body, html {
 
     /* En-tÃªte */
     .ia-entete {
+        position: relative;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 18px;
-        background: var(--metal-fonce);
-        color: var(--blanc);
-        border-bottom: 3px solid var(--or);
-        border-radius: 25px 25px 0 0;
+        gap: 8px;
+        margin: 10px 12px 0;
+        padding: 8px 10px;
+        background: #fff;
+        border: 1px solid #e2e5ea;
+        border-radius: 18px;
         flex: none;
     }
-    .ia-identite { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ia-identite { flex: 1; min-width: 0; text-align: center; }
     .ia-avatar {
-        flex: none;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        background: rgba(212, 175, 55, .15);
-        border: 1px solid var(--or);
-        color: var(--or);
-        display: flex;
+        display: none;
+    }
+    .ia-entete h3 { margin: 0; font-size: 15px; line-height: 1.2; font-weight: 600; color: var(--ombre); }
+    .ia-entete small { display: block; font-size: 12px; opacity: 1; font-weight: 400; color: #6b7585; }
+
+    .ia-icone-btn {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--ombre);
         font-size: .95rem;
-    }
-    .ia-entete h3 { margin: 0; font-size: 1.05rem; line-height: 1.2; }
-    .ia-entete small { display: block; font-size: .7rem; opacity: .7; font-weight: 400; }
-
-    .ia-entete-actions { display: flex; align-items: center; gap: 16px; flex: none; }
-    .ia-icone-btn {
-        background: none;
-        border: none;
-        color: var(--blanc);
-        font-size: 1.05rem;
         cursor: pointer;
-        transition: color .2s, transform .2s;
+        transition: background .2s, color .2s;
     }
-    .ia-icone-btn:hover { color: var(--or); }
-    .ia-fermer { font-size: 1.25rem; }
-    .ia-fermer:hover { color: #ffb3b3; transform: scale(1.1); }
-    .ia-nouveau:hover { transform: rotate(-30deg); }
+    .ia-icone-btn:hover { background: #eef0f3; }
+
+    /* Menu de l'en-tête */
+    .ia-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 6px;
+        z-index: 6;
+        min-width: 224px;
+        padding: 5px;
+        background: #fff;
+        border: 1px solid #e2e5ea;
+        border-radius: 12px;
+        box-shadow: 0 14px 30px rgba(22, 31, 39, .16);
+    }
+    .ia-menu[hidden] { display: none; }
+    .ia-menu button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ombre);
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+    }
+    .ia-menu button:hover { background: #f1f4f6; }
+    .ia-menu button i { width: 16px; font-size: .8rem; color: #7b8891; }
+    .ia-menu button:last-child { color: #c0392b; }
+    .ia-menu button:last-child i { color: #c0392b; }
+    .ia-icone-btn:hover { background: #eef0f3; }
 
     /* Messages */
     .ia-messages {
@@ -1873,6 +1901,31 @@ body, html {
         color: var(--blanc);
         border-bottom-right-radius: 6px;
     }
+
+    /* Copier / Modifier sous mes messages */
+    .ia-question-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 3px;
+        margin-top: 5px;
+    }
+
+    .ia-question-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .16);
+        color: var(--blanc);
+        font-size: .68rem;
+        cursor: pointer;
+        transition: background .2s, color .2s;
+    }
+
+    .ia-question-btn:hover { background: var(--or); color: var(--ombre); }
 
     /* RÃ©ponse de VirtAi : pleine largeur, sans bulle */
     .ia-message.bot {
@@ -2136,55 +2189,251 @@ body, html {
     }
     .ia-alerte[hidden] { display: none; }
 
+    /* Barre de saisie (façon ia4) */
+    .ia-bas {
+        flex: none;
+        padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .ia-contexte {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 4px 7px;
+        font-size: 12px;
+        color: #6b7585;
+    }
+    .ia-contexte i { font-size: .72rem; }
+    .ia-contexte-nom { font-weight: 600; color: var(--ombre); }
+
     .ia-pied {
         display: flex;
         align-items: flex-end;
-        gap: 10px;
-        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-        border-top: 1px solid #e6ebee;
-        background: #fff;
+        gap: 8px;
+        padding: 5px 6px 5px 14px;
+        background: #eef0f3;
+        border: 2px solid transparent;
+        border-radius: 14px;
         flex: none;
+        transition: border-color .2s, box-shadow .2s, background .2s;
     }
+
+    .ia-pied:focus-within {
+        background: #fff;
+        border-color: var(--or);
+        box-shadow: 0 0 0 4px rgba(212, 175, 55, .16), 0 0 18px rgba(212, 175, 55, .28);
+    }
+
     .ia-pied textarea {
         flex: 1;
         min-width: 0;
-        min-height: 48px;
-        max-height: 120px;
-        padding: 13px 16px;
-        border: 2px solid #dbe2e6;
-        border-radius: 22px;
+        min-height: 34px;
+        max-height: 128px;
+        padding: 7px 0;
+        border: 0;
+        border-radius: 0;
         font-family: inherit;
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1.4;
         color: var(--ombre);
-        background: #fbfcfd;
+        background: transparent;
         resize: none;
-        overflow-y: auto;
-        transition: border-color .3s, box-shadow .3s;
-    }
-    .ia-pied textarea:focus {
         outline: none;
-        border-color: var(--or);
-        box-shadow: 0 0 0 4px rgba(212, 175, 55, .15);
+        overflow-y: auto;
     }
+
+    .ia-pied textarea:focus { outline: none; box-shadow: none; border: 0; }
     .ia-pied textarea:disabled { opacity: .6; }
+
     .ia-envoyer {
         flex: none;
-        width: 48px;
-        height: 48px;
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
         border: none;
-        background: var(--metal-fonce);
-        color: #fff;
-        font-size: 1rem;
+        background: var(--or);
+        color: var(--ombre);
+        font-size: .85rem;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: background .3s, color .3s, transform .3s;
+        transition: background .2s, color .2s, transform .2s;
     }
-    .ia-envoyer:hover { background: var(--or); color: var(--ombre); transform: translateY(-2px); }
-    .ia-envoyer:disabled { opacity: .55; cursor: not-allowed; transform: none; background: var(--metal-fonce); color: #fff; }
+
+    .ia-envoyer:hover { background: #e6c455; transform: translateY(-1px); }
+    .ia-envoyer:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    /* Pendant une réponse : le bouton devient « arrêter » */
+    .ia-envoyer.occupe { background: var(--ombre); color: #fff; }
+    .ia-envoyer.occupe:hover { background: #c0392b; transform: none; }
+
+    .ia-message.arretee { color: #7b8891; font-style: italic; font-size: .82rem; }
+
+    /* Checklist de réponse */
+    .cl { display: flex; flex-direction: column; gap: 2px; margin: 0 0 10px; }
+
+    .cl label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 3px 0;
+        font-size: 14px;
+        color: var(--ombre);
+        cursor: pointer;
+    }
+
+    .cl input {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        accent-color: var(--or);
+        cursor: pointer;
+    }
+
+    .cl .cl-fait { color: #9aa7b0; text-decoration: line-through; }
+
+    /* Encadré d'avertissement */
+    .al {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 10px 12px;
+        margin: 0 0 10px;
+        border: 1px solid #e8b4bd;
+        border-radius: 10px;
+        background: #fdf3f2;
+    }
+
+    .al i { color: #c0392b; font-size: .9rem; margin-top: 2px; }
+    .al p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #7d2a20; }
+    .al strong { color: #a8372b; }
+    .al .code-inline { background: rgba(192, 57, 43, .1); color: #7d2a20; }
+
+    /* Proposition de modifications : Appliquer / Annuler */
+    .recap-boutons { display: flex; gap: 8px; margin-top: 10px; }
+
+    .recap-appliquer {
+        flex: 1;
+        padding: 9px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--or);
+        color: var(--ombre);
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s;
+    }
+
+    .recap-appliquer:hover { background: #e6c455; }
+
+    .recap-refuser {
+        flex: 1;
+        padding: 9px;
+        border: 1px solid #dfe5e9;
+        border-radius: 9px;
+        background: #fff;
+        color: #3F4C55;
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color .2s, color .2s;
+    }
+
+    .recap-refuser:hover { border-color: #c0392b; color: #c0392b; }
+
+    .prop-code { margin-top: 8px; }
+
+    .prop-code summary {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b7585;
+        cursor: pointer;
+        padding: 3px 0;
+    }
+
+    .prop-code summary:hover { color: var(--ombre); }
+    .prop-code .bloc-code-ia { margin-top: 6px; }
+
+    /* Appliquer / Annuler sous un bloc de code destiné à un fichier */
+    .ia-appliquer-ligne { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .ia-appliquer-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 11px;
+        border: 1px solid var(--or);
+        border-radius: 9px;
+        background: var(--or);
+        color: var(--ombre);
+        font-family: inherit;
+        font-size: .76rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, border-color .2s, color .2s;
+    }
+
+    .ia-appliquer-btn code { padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, .09); }
+    .ia-appliquer-btn:hover:not(:disabled) { background: #e6c455; border-color: #e6c455; }
+    .ia-appliquer-btn.fait { background: #eef7f0; border-color: #9ac7a6; color: #2e7d32; cursor: default; }
+    .ia-appliquer-btn.refuse { background: #f7f9fa; border-color: #dbe2e6; color: #8b969d; cursor: default; }
+
+    .ia-appliquer-annuler {
+        padding: 8px 11px;
+        border: 1px solid #dfe5e9;
+        border-radius: 9px;
+        background: #fff;
+        color: #3F4C55;
+        font-family: inherit;
+        font-size: .76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color .2s, color .2s;
+    }
+
+    .ia-appliquer-annuler:hover:not(:disabled) { border-color: #c0392b; color: #c0392b; }
+    .ia-appliquer-annuler:disabled { opacity: .6; cursor: default; }
+
+    .recap-refusee { margin: 0; font-size: 12.5px; font-style: italic; color: #8b969d; }
+
+    /* Animation de réflexion (façon ia4) */
+    .ia-message.reflexion { padding: 2px 0; }
+
+    .ref-tete {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #7b8891;
+        cursor: pointer;
+        user-select: none;
+    }
+    .ref-tete:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; border-radius: 6px; }
+
+    .ref-etoile { display: inline-flex; color: var(--or); animation: refTourne 1.4s linear infinite; }
+    .ref-etoile i { font-size: .85rem; }
+    .ia-message.reflexion.finie .ref-etoile { animation: none; color: #b6c1c8; }
+
+    .ref-etapes { margin-top: 4px; }
+    .ref-etapes.repliee { display: none; }
+
+    .ref-etape {
+        padding: 2px 0 2px 22px;
+        font-size: 12.5px;
+        color: #9aa7b0;
+        animation: refApparait .3s;
+    }
+
+    @keyframes refTourne { to { transform: rotate(360deg); } }
+    @keyframes refApparait { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ref-etoile, .ref-etape { animation: none; }
+    }
 
     /* =========================================
        POLITIQUE D'UTILISATION
@@ -2266,7 +2515,6 @@ body, html {
         .mock-code { min-height: 200px; }
         .ia-panel { height: 80vh; max-height: 80vh; }
         .ia-messages { padding: 22px 24px; }
-        .ia-pied { padding: 14px 24px; }
         .ia-message.moi { max-width: 70%; font-size: .95rem; }
     }
 
@@ -2311,12 +2559,8 @@ body, html {
     .slide-content { height: 100%; }
 }
 
-/* ===== VirtIA mode code : boutons Appliquer ===== */
+/* ===== VirtIA mode code : boutons Appliquer (styles dans la section VirtIA) ===== */
 .ia-appliquer { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #dfe5e9; }
-.ia-appliquer-btn { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 9px; border: 2px solid var(--metal-fonce); background: var(--metal-fonce); color: #fff; font-weight: 700; font-size: .76rem; cursor: pointer; font-family: inherit; text-align: left; }
-.ia-appliquer-btn code { background: rgba(255, 255, 255, .15); padding: 1px 5px; border-radius: 4px; }
-.ia-appliquer-btn:hover:not(:disabled) { background: var(--or); border-color: var(--or); color: var(--ombre); }
-.ia-appliquer-btn:disabled { opacity: .75; cursor: default; }
 
 /* =========================================
    BOOST PC : console, diff, plein Ã©cran
@@ -3396,3 +3640,16 @@ body.pc-redimensionnement { cursor: col-resize; user-select: none; }
         border-radius: 18px;
     }
 }
+
+/* =========================================================================
+   VIRTIA : étiquette du code proposé (correction ciblée)
+   ========================================================================= */
+.prop-titre {
+    margin: 10px 0 4px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #3F4C55;
+}
+
+.prop-titre + .bloc-code-ia { margin-top: 0; }

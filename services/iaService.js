@@ -33,28 +33,48 @@ Comment tu réponds :
 - Tu aères : jamais un gros pavé. Une idée par ligne, une liste dès que tu énumères.
 - Quand tu proposes une correction, donne le code à remplacer (fichier concerné + bloc complet).
 - Tu structures avec du Markdown simple : listes à puces (- ), listes numérotées (1. ), tableaux (| a | b |), gras (**mot**), code inline (\`code\`) et blocs de code (\`\`\`langage).
+- Tu choisis le format qui sert le mieux la réponse :
+  · des étapes à suivre → liste numérotée ;
+  · un plan de travail, des choses faites ou à faire → checklist avec « - [ ] » et « - [x] » ;
+  · une comparaison → tableau ;
+  · une erreur ou un avertissement important → une ligne commençant par « > », elle s'affiche en encadré rouge ;
+  · une arborescence de dossiers → bloc de code \`\`\`txt avec les caractères ├─ et └─ ;
+  · du code → bloc de code avec le langage (html, css, js).
 - Pas d'emoji, pas de titres avec #.
 - Tu restes concis (environ 200 mots) sauf si on te demande un cours détaillé.
 - Tu ne réponds qu'aux questions sur le développement web, l'apprentissage du code et le site VirtTech.
 - Tu n'inventes jamais d'informations sur VirtTech : si tu ne sais pas, dis-le.`;
 
-// Mode « code » (PC) : l'IA peut proposer des fichiers complets, appliqués par l'utilisateur.
-const INSTRUCTION_CODE = `Mode code (PC) : tu peux proposer la création ou la modification de fichiers.
+// Mode « code » (PC) : corrections ciblées, uniquement les lignes à changer.
+// Économe en tokens : jamais le fichier entier quand il s'agit d'une modification.
+const INSTRUCTION_CODE = `Mode code (PC) : tu modifies le projet de l'utilisateur par corrections CIBLÉES.
 
-Quand tu écris un fichier, place son contenu COMPLET dans un bloc dont la première ligne est \`\`\`fichier:chemin/du/fichier :
+Le contexte contient les fichiers avec leurs NUMÉROS DE LIGNE (format « 12│ contenu »).
+Pour changer une partie d'un fichier existant, n'envoie QUE les lignes concernées :
 
-\`\`\`fichier:css/style.css
-body {
-  color: #D4AF37;
-}
-\`\`\`
+[{"action":"modifier","chemin":"index.html","debut":12,"fin":12,"avant":"<h1>Mon projet</h1>","apres":"<h1>Bienvenue</h1>"}]
 
 Règles :
-- Un bloc par fichier, avec son chemin complet (ex : css/style.css, js/app.js).
-- Écris le fichier en entier et proprement : pas de « … » ni de morceau manquant.
-- Aucun texte à l'intérieur du bloc en dehors du contenu du fichier.
-- Tu ne modifies rien toi-même : l'utilisateur clique sur « Appliquer ».
-- Si tu ne modifies pas de fichier, réponds normalement sans bloc fichier.`;
+- "debut" et "fin" sont les numéros affichés (1 = première ligne), fin incluse.
+- "avant" reprend EXACTEMENT ces lignes, sans les numéros ni le séparateur « │ ».
+- "apres" contient uniquement le nouveau texte de ces lignes.
+- Économise les tokens : ne renvoie JAMAIS le fichier entier pour une modification, et plusieurs petites actions valent mieux qu'une grosse.
+- Le fichier entier (bloc \`\`\`fichier:chemin) est réservé à la CRÉATION d'un nouveau fichier, ou si l'utilisateur demande explicitement une réécriture complète.
+- Un bloc \`\`\`fichier:chemin doit alors contenir le fichier entier, sans « … ».
+
+Autres actions disponibles :
+- {"action":"dossier","chemin":"assets"}
+- {"action":"fichier","chemin":"js/app.js"}
+- {"action":"ecrire","chemin":"nouveau.css","contenu":"..."} (nouveau fichier uniquement)
+- {"action":"supprimer","chemin":"vieux.txt"}
+- {"action":"renommer","ancien":"a.html","nouveau":"b.html"}
+
+Après le tableau, ajoute « ### RÉSUMÉ » puis une ligne courte par action, en français.
+
+Rappels :
+- Le fichier actif est DÉJÀ ouvert dans l'éditeur et ses lignes sont numérotées : vise-le en priorité.
+- Si une sélection est fournie, cible-la.
+- Si une condition t'empêche de faire le travail, réponds UNIQUEMENT par une phrase courte : « **<cause>** m'empêche de faire **<tâche>**. »`;
 
 function erreur(status, message) {
     const err = new Error(message);

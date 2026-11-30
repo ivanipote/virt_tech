@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let messageEnAttente = null;
     let dernierFocus = null;
     let voteEnCours = false;
+    let controleurChat = null;   // non nul = une réponse est en cours (donc arrêtable)
 
     // ===============================================================
     // 3. STOCKAGE LOCAL
@@ -311,10 +312,18 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function normaliserLangage(langage) {
-        const l = String(langage || "").toLowerCase();
-        if (l === "html" || l === "xml" || l === "markup") return "markup";
-        if (l === "js" || l === "javascript") return "javascript";
+        let l = String(langage || "").toLowerCase().trim();
+
+        // « fichier:css/style.css » ou « css/style.css » : on regarde l'extension
+        if (l.indexOf(".") !== -1) {
+            l = l.split("/").pop().split(".").pop();
+        }
+
+        if (l === "html" || l === "htm" || l === "xml" || l === "markup") return "markup";
+        if (l === "js" || l === "mjs" || l === "javascript") return "javascript";
         if (l === "css") return "css";
+        if (l === "json") return "json";
+
         return "none";
     }
 
@@ -414,12 +423,65 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const bulle = document.createElement("div");
         bulle.className = "ia-message " + role;
+
         const p = document.createElement("p");
         p.textContent = texte;
         bulle.appendChild(p);
+
+        // Mes messages : copier / modifier
+        if (role === "moi") bulle.appendChild(actionsQuestion(texte));
+
         messages.appendChild(bulle);
         defilerEnBas();
         return bulle;
+    }
+
+    // Boutons sous ma question : copier le texte, le remettre dans le champ
+    function actionsQuestion(texte) {
+        const barre = document.createElement("div");
+        barre.className = "ia-question-actions";
+
+        const copier = document.createElement("button");
+        copier.type = "button";
+        copier.className = "ia-question-btn";
+        copier.title = "Copier mon message";
+        copier.setAttribute("aria-label", "Copier mon message");
+        copier.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+
+        copier.addEventListener("click", function (e) {
+            e.stopPropagation();
+
+            try {
+                if (navigator.clipboard) navigator.clipboard.writeText(texte);
+            } catch (err) { /* presse-papier refusé */ }
+
+            copier.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+
+            setTimeout(function () {
+                copier.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+            }, 1200);
+        });
+
+        const modifier = document.createElement("button");
+        modifier.type = "button";
+        modifier.className = "ia-question-btn";
+        modifier.title = "Modifier mon message";
+        modifier.setAttribute("aria-label", "Modifier mon message");
+        modifier.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i>';
+
+        modifier.addEventListener("click", function (e) {
+            e.stopPropagation();
+
+            if (!input) return;
+
+            input.value = texte;
+            ajusterHauteur();
+            input.focus();
+            defilerEnBas();
+        });
+
+        barre.append(copier, modifier);
+        return barre;
     }
 
     function construireActions(message) {
@@ -481,6 +543,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Mode code (PC) : boutons « Appliquer » pour les fichiers proposés
+    // Boutons « Appliquer / Annuler » sous chaque bloc de code destiné à un fichier
     function proposerFichiers(texte) {
         if (!window.VirtProjet || typeof window.VirtProjet.ecrire !== "function") return;
 
@@ -501,44 +564,51 @@ document.addEventListener("DOMContentLoaded", function () {
         zone.className = "ia-appliquer";
 
         fichiers.forEach(function (f) {
-            const bouton = document.createElement("button");
-            bouton.type = "button";
-            bouton.className = "ia-appliquer-btn";
-
-            const icone = document.createElement("i");
-            icone.className = "fa-solid fa-file-pen";
-            icone.setAttribute("aria-hidden", "true");
+            const ligne = document.createElement("div");
+            ligne.className = "ia-appliquer-ligne";
 
             const code = document.createElement("code");
             code.textContent = f.chemin;
 
-            bouton.append(icone, document.createTextNode(" Appliquer "), code);
+            const appliquer = document.createElement("button");
+            appliquer.type = "button";
+            appliquer.className = "ia-appliquer-btn";
+            appliquer.append(document.createTextNode("Appliquer "), code);
 
-            bouton.addEventListener("click", function () {
-                const appliquer = function () {
+            const annuler = document.createElement("button");
+            annuler.type = "button";
+            annuler.className = "ia-appliquer-annuler";
+            annuler.textContent = "Annuler";
+
+            appliquer.addEventListener("click", function () {
+                const faire = function () {
                     window.VirtProjet.ecrire(f.chemin, f.contenu);
 
-                    bouton.disabled = true;
-                    bouton.innerHTML = "";
+                    appliquer.disabled = true;
+                    annuler.disabled = true;
+                    appliquer.textContent = "Appliqué — " + f.chemin;
+                    appliquer.classList.add("fait");
 
-                    const ok = document.createElement("i");
-                    ok.className = "fa-solid fa-check";
-                    ok.setAttribute("aria-hidden", "true");
-
-                    const libelle = document.createElement("code");
-                    libelle.textContent = f.chemin;
-
-                    bouton.append(ok, document.createTextNode(" Appliqu\u00e9 "), libelle);
+                    if (window.virtToast) window.virtToast("Appliqué : " + f.chemin);
                 };
 
                 if (window.PcBoost && typeof window.PcBoost.proposer === "function") {
-                    window.PcBoost.proposer(f.chemin, f.contenu, appliquer);
+                    window.PcBoost.proposer(f.chemin, f.contenu, faire);
                 } else {
-                    appliquer();
+                    faire();
                 }
             });
 
-            zone.appendChild(bouton);
+            annuler.addEventListener("click", function () {
+                appliquer.disabled = true;
+                annuler.disabled = true;
+                appliquer.textContent = "Non appliqué — " + f.chemin;
+                annuler.textContent = "Annulé";
+                appliquer.classList.add("refuse");
+            });
+
+            ligne.append(appliquer, annuler);
+            zone.appendChild(ligne);
         });
 
         bulle.appendChild(zone);
@@ -562,7 +632,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Bloc de code
             if (/^```/.test(ligne.trim())) {
-                const langage = ligne.trim().slice(3).trim();
+                let langage = ligne.trim().slice(3).trim();
+
+                // « fichier:css/style.css » : on affiche le chemin, on colore selon l'extension
+                if (/^fichier:/i.test(langage)) {
+                    langage = langage.replace(/^fichier:/i, "").trim();
+                }
+
                 i++;
                 const code = [];
                 while (i < lignes.length && !/^```/.test(lignes[i].trim())) {
@@ -582,6 +658,61 @@ document.addEventListener("DOMContentLoaded", function () {
                     i++;
                 }
                 conteneur.appendChild(construireTableau(lignesTableau));
+                continue;
+            }
+
+            // Checklist : - [ ] à faire / - [x] fait
+            if (/^\s*[-*]\s+\[[ xX]\]\s+/.test(ligne)) {
+                const bloc = document.createElement("div");
+                bloc.className = "cl";
+
+                while (i < lignes.length && /^\s*[-*]\s+\[[ xX]\]\s+/.test(lignes[i])) {
+                    const fait = /^\s*[-*]\s+\[[xX]\]\s+/.test(lignes[i]);
+
+                    const label = document.createElement("label");
+
+                    const case1 = document.createElement("input");
+                    case1.type = "checkbox";
+                    case1.checked = fait;
+
+                    const texte = document.createElement("span");
+                    if (fait) texte.className = "cl-fait";
+                    remplir(texte, lignes[i].replace(/^\s*[-*]\s+\[[ xX]\]\s+/, ""));
+
+                    case1.addEventListener("change", function () {
+                        texte.classList.toggle("cl-fait", case1.checked);
+                    });
+
+                    label.append(case1, texte);
+                    bloc.appendChild(label);
+                    i++;
+                }
+
+                conteneur.appendChild(bloc);
+                continue;
+            }
+
+            // Encadré d'avertissement : ligne(s) commençant par >
+            if (/^\s*>\s?/.test(ligne)) {
+                const bloc = document.createElement("div");
+                bloc.className = "al";
+
+                const icone = document.createElement("i");
+                icone.className = "fa-solid fa-triangle-exclamation";
+                icone.setAttribute("aria-hidden", "true");
+
+                const morceaux = [];
+
+                while (i < lignes.length && /^\s*>\s?/.test(lignes[i])) {
+                    morceaux.push(lignes[i].replace(/^\s*>\s?/, ""));
+                    i++;
+                }
+
+                const p = document.createElement("p");
+                remplir(p, morceaux.join(" ").trim());
+
+                bloc.append(icone, p);
+                conteneur.appendChild(bloc);
                 continue;
             }
 
@@ -616,6 +747,8 @@ document.addEventListener("DOMContentLoaded", function () {
             while (i < lignes.length && lignes[i].trim() !== "" &&
                    !/^```/.test(lignes[i].trim()) &&
                    !/^\s*\|/.test(lignes[i]) &&
+                   !/^\s*[-*]\s+\[[ xX]\]\s+/.test(lignes[i]) &&
+                   !/^\s*>\s?/.test(lignes[i]) &&
                    !/^\s*[-*]\s+/.test(lignes[i]) &&
                    !/^\s*\d+[.)]\s+/.test(lignes[i])) {
                 para.push(lignes[i]);
@@ -646,6 +779,116 @@ document.addEventListener("DOMContentLoaded", function () {
         messages.appendChild(bulle);
         defilerEnBas();
         return bulle;
+    }
+
+    // ---------------------------------------------------------------
+    // ANIMATION DE RÉFLEXION (reprise d'ia4) : étoile qui tourne, chrono,
+    // étapes qui s'ajoutent une à une, puis « Réfléchi pendant N s ».
+    // ---------------------------------------------------------------
+    function etapesReflexion() {
+        const etapes = [];
+        let fichier = "";
+        let nombre = 0;
+
+        try {
+            fichier = (window.VirtProjet && window.VirtProjet.actif()) || "";
+
+            const tous = (window.VirtProjet && window.VirtProjet.fichiers()) || {};
+            nombre = Object.keys(tous).length;
+        } catch (e) {
+            fichier = "";
+        }
+
+        if (nombre) etapes.push("Je lis ton projet (" + nombre + " fichier" + (nombre > 1 ? "s" : "") + ")");
+        if (fichier) etapes.push("Je regarde " + fichier);
+
+        etapes.push(window.VIRTIA_MODE === "code" ? "Je prépare les modifications" : "Je rédige la réponse");
+
+        return etapes;
+    }
+
+    function afficherReflexion() {
+        if (vide) vide.hidden = true;
+
+        const bulle = document.createElement("div");
+        bulle.className = "ia-message bot reflexion";
+
+        const tete = document.createElement("div");
+        tete.className = "ref-tete";
+        tete.setAttribute("role", "button");
+        tete.setAttribute("tabindex", "0");
+
+        const etoile = document.createElement("span");
+        etoile.className = "ref-etoile";
+        etoile.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>';
+
+        const temps = document.createElement("span");
+        temps.className = "ref-temps";
+        temps.textContent = "Réflexion · 0 s";
+
+        tete.append(etoile, temps);
+
+        const liste = document.createElement("div");
+        liste.className = "ref-etapes";
+
+        bulle.append(tete, liste);
+        messages.appendChild(bulle);
+        defilerEnBas();
+
+        const debut = Date.now();
+        const etapes = etapesReflexion();
+        let index = 0;
+
+        const horloge = setInterval(function () {
+            temps.textContent = "Réflexion · " + Math.round((Date.now() - debut) / 1000) + " s";
+        }, 200);
+
+        const cadence = setInterval(function () {
+            if (index >= etapes.length) {
+                clearInterval(cadence);
+                return;
+            }
+
+            const ligne = document.createElement("div");
+            ligne.className = "ref-etape";
+            ligne.textContent = etapes[index++];
+            liste.appendChild(ligne);
+            defilerEnBas();
+        }, 650);
+
+        function arreterCompteurs() {
+            clearInterval(horloge);
+            clearInterval(cadence);
+        }
+
+        // Le clic sur l'en-tête replie / déplie les étapes
+        tete.addEventListener("click", function () {
+            liste.classList.toggle("repliee");
+        });
+
+        tete.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                liste.classList.toggle("repliee");
+            }
+        });
+
+        return {
+            bulle: bulle,
+
+            finir: function () {
+                arreterCompteurs();
+                bulle.classList.add("finie");
+                temps.textContent = "Réfléchi pendant " + Math.max(1, Math.round((Date.now() - debut) / 1000)) + " s";
+                liste.classList.add("repliee");
+            },
+
+            arreter: function () {
+                arreterCompteurs();
+                temps.textContent = "Réflexion arrêtée";
+                liste.classList.add("repliee");
+            }
+        };
     }
 
     function ajouterErreur(message, question) {
@@ -929,9 +1172,198 @@ document.addEventListener("DOMContentLoaded", function () {
         return { actions: faites, snapshot: faites.length ? snapshot : null };
     }
 
+    // ---------------------------------------------------------------
+    // PROPOSITION DE MODIFICATIONS : rien n'est appliqué avant le clic
+    // sur « Appliquer ». « Annuler » laisse le projet intact.
+    // ---------------------------------------------------------------
+    function langueDe(chemin) {
+        const ext = String(chemin || "").split(".").pop().toLowerCase();
+
+        if (ext === "html" || ext === "htm") return "html";
+        if (ext === "css") return "css";
+        if (ext === "js" || ext === "mjs") return "javascript";
+        if (ext === "json") return "json";
+
+        return "txt";
+    }
+
+    // Retire le tableau JSON d'actions et le résumé (affichés dans la carte)
+    function retirerJson(texte) {
+        let s = String(texte || "");
+
+        const debutResume = s.search(/###\s*R[ÉE]SUM[ÉE]/i);
+        if (debutResume !== -1) s = s.slice(0, debutResume);
+
+        const debut = s.search(/\[\s*\{\s*"action"/);
+
+        if (debut === -1) return s.trim();
+
+        let profondeur = 0;
+        let dansChaine = false;
+        let echappe = false;
+
+        for (let i = debut; i < s.length; i++) {
+            const c = s[i];
+
+            if (echappe) { echappe = false; continue; }
+
+            if (c === "\\") { echappe = true; continue; }
+            if (c === '"') { dansChaine = !dansChaine; continue; }
+            if (dansChaine) continue;
+
+            if (c === "[") profondeur++;
+            else if (c === "]") {
+                profondeur--;
+                if (profondeur === 0) {
+                    return (s.slice(0, debut) + s.slice(i + 1)).replace(/\n{3,}/g, "\n\n").trim();
+                }
+            }
+        }
+
+        return s.trim();
+    }
+
+    // Carte de proposition pour les actions (dossier, renommer, supprimer, écrire…)
+    function construireCarteActions(actions, resume) {
+        if (!actions || !actions.length || !window.VirtProjet) return null;
+
+        const bloc = document.createElement("div");
+        bloc.className = "recap-actions";
+
+        if (resume) {
+            const blocResume = document.createElement("div");
+            blocResume.className = "recap-resume";
+            remplirBlocs(blocResume, resume);
+            bloc.appendChild(blocResume);
+        }
+
+        const titre = document.createElement("p");
+        titre.className = "recap-titre";
+        titre.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> ' +
+            actions.length + (actions.length > 1 ? " modifications proposées" : " modification proposée");
+
+        const liste = document.createElement("ul");
+        liste.className = "recap-liste";
+
+        actions.forEach(function (a) {
+            const li = document.createElement("li");
+
+            const icone = document.createElement("i");
+            icone.className = "fa-solid " + iconeAction(a.action);
+            icone.setAttribute("aria-hidden", "true");
+
+            const texteAction = document.createElement("span");
+            texteAction.appendChild(document.createTextNode(libelleAction(a) + " "));
+
+            if (String(a.action).toLowerCase() === "renommer") {
+                texteAction.appendChild(creerCode(a.ancien || ""));
+                texteAction.appendChild(document.createTextNode(" → "));
+                texteAction.appendChild(creerCode(a.nouveau || ""));
+            } else {
+                texteAction.appendChild(creerCode(a.chemin || a.fichier || a.nom || ""));
+            }
+
+            li.append(icone, texteAction);
+            liste.appendChild(li);
+        });
+
+        bloc.append(titre, liste);
+
+        // Code proposé : visible et coloré, avant d'appliquer
+        actions.forEach(function (a) {
+            const contenu = (typeof a.apres === "string" && a.apres) ? a.apres
+                : (typeof a.contenu === "string" ? a.contenu : "");
+
+            if (!contenu) return;
+
+            const chemin = String(a.chemin || a.fichier || a.nom || "");
+            const debut = parseInt(a.debut, 10);
+            const fin = parseInt(a.fin, 10);
+            const lignes = (Number.isInteger(debut) && Number.isInteger(fin))
+                ? " · lignes " + debut + (fin !== debut ? "-" + fin : "")
+                : "";
+
+            const etiquette = document.createElement("p");
+            etiquette.className = "prop-titre";
+            etiquette.textContent = chemin + lignes;
+
+            bloc.append(etiquette, construireCode(contenu, langueDe(chemin)));
+        });
+
+        const barre = document.createElement("div");
+        barre.className = "recap-boutons";
+
+        const appliquer = document.createElement("button");
+        appliquer.type = "button";
+        appliquer.className = "recap-appliquer";
+        appliquer.textContent = "Appliquer";
+
+        const annuler = document.createElement("button");
+        annuler.type = "button";
+        annuler.className = "recap-refuser";
+        annuler.textContent = "Annuler";
+
+        barre.append(appliquer, annuler);
+        bloc.appendChild(barre);
+
+        appliquer.addEventListener("click", function () {
+            const snapshot = prendreSnapshot();
+            const faites = [];
+
+            actions.forEach(function (a) {
+                try {
+                    if (executerActionAuto(a)) faites.push(a);
+                } catch (e) { /* action ignorée */ }
+            });
+
+            if (window.VirtSauver) window.VirtSauver();
+
+            const parent = bloc.parentNode;
+            bloc.remove();
+
+            if (faites.length) {
+                ajouterRecap(faites, resume, snapshot, parent);
+            } else if (window.virtToast) {
+                window.virtToast("Aucune modification n'a pu être appliquée");
+            }
+        });
+
+        annuler.addEventListener("click", function () {
+            bloc.innerHTML = "";
+            const avis = document.createElement("p");
+            avis.className = "recap-refusee";
+            avis.textContent = "Proposition annulée — ton projet n'a pas été modifié.";
+            bloc.appendChild(avis);
+        });
+
+        return bloc;
+    }
+
+    // Contexte envoyé à l'IA : le projet + la sélection active si elle existe
+    function contexteSelection(texte) {
+        let contexte = window.VirtContexte ? window.VirtContexte(texte) : "";
+
+        const ed = window.VirtEditor;
+        if (!ed || typeof ed.getSelection !== "function") return contexte;
+
+        const selection = ed.getSelection();
+
+        if (selection && selection.trim()) {
+            const depuis = ed.getCursor("from");
+            const jusqua = ed.getCursor("to");
+
+            contexte += "\n\n--- SÉLECTION ACTIVE (lignes " + (depuis.line + 1) + " → " + (jusqua.line + 1) + ") ---\n" + selection;
+        }
+
+        return contexte;
+    }
+
     async function demanderIA(texte) {
-        const ecriture = afficherEcriture();
-        envoyer.disabled = true;
+        const reflexion = afficherReflexion();
+
+        // Permet d'arrêter la réponse en cours (bouton stop)
+        controleurChat = new AbortController();
+        occuperEnvoyer(true);
 
         const contexte = conversation
             .slice(0, -1)
@@ -943,22 +1375,25 @@ document.addEventListener("DOMContentLoaded", function () {
             const reponse = await fetch("/api/ia", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                signal: controleurChat.signal,
                 body: JSON.stringify({
                     message: texte,
                     historique: contexte,
                     conversation_id: conversationId,
-                    contexte: window.VirtContexte(texte),
+                    contexte: contexteSelection(texte),
                     mode: window.VIRTIA_MODE || "lecture"
                 })
             });
 
             const data = await reponse.json();
-            ecriture.remove();
 
             if (!data.succes) {
+                reflexion.bulle.remove();
                 ajouterErreur(data.message || "Je n'ai pas pu répondre. Réessaie dans un instant.", texte);
                 return;
             }
+
+            reflexion.finir();
 
             const msg = {
                 id: uid(),
@@ -972,24 +1407,67 @@ document.addEventListener("DOMContentLoaded", function () {
             conversation.push(msg);
             sauver();
 
-            let resultat = null;
-
+            // Mode code : on propose, on n'applique pas sans le clic
             if (window.VIRTIA_MODE === "code") {
-                resultat = appliquerActionsAuto(data.reponse);
-            }
-
-            if (resultat && resultat.actions.length) {
+                const actions = extraireActionsAuto(data.reponse);
                 const resume = (String(data.reponse).split(/###\s*R[ÉE]SUM[ÉE]/i)[1] || "").trim();
-                ajouterRecap(resultat.actions, resume, resultat.snapshot);
+                const texte = retirerJson(data.reponse);
+
+                ajouterReponse(texte, true, msg);
+
+                // Boutons sous chaque bloc de code destiné à un fichier
+                proposerFichiers(data.reponse);
+
+                // Carte pour les actions (dossier, renommer, supprimer, écrire…)
+                if (actions && actions.length) {
+                    const bulle = messages.lastElementChild;
+                    const carte = construireCarteActions(actions, resume);
+
+                    if (bulle && carte) {
+                        bulle.appendChild(carte);
+                        defilerEnBas();
+                    }
+                }
             } else {
                 ajouterReponse(data.reponse, true, msg);
             }
         } catch (err) {
-            ecriture.remove();
+            if (err && err.name === "AbortError") {
+                reflexion.arreter();
+                afficherArret(reflexion.bulle);
+                return;
+            }
+
+            reflexion.bulle.remove();
             ajouterErreur("Connexion impossible. Vérifie ta connexion et réessaie.", texte);
         } finally {
-            envoyer.disabled = false;
+            controleurChat = null;
+            occuperEnvoyer(false);
         }
+    }
+
+    // Bouton d'envoi : devient « arrêter » pendant la réponse
+    function occuperEnvoyer(occupe) {
+        if (!envoyer) return;
+
+        envoyer.disabled = false;
+        envoyer.classList.toggle("occupe", !!occupe);
+        envoyer.setAttribute("aria-label", occupe ? "Arrêter la réponse" : "Envoyer le message");
+        envoyer.setAttribute("title", occupe ? "Arrêter la réponse" : "Envoyer le message");
+        envoyer.innerHTML = occupe
+            ? '<i class="fa-solid fa-stop" aria-hidden="true"></i>'
+            : '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i>';
+    }
+
+    function afficherArret(bulle) {
+        if (bulle && bulle.parentNode) {
+            bulle.className = "ia-message bot arretee";
+            bulle.textContent = "Réponse arrêtée.";
+            defilerEnBas();
+            return;
+        }
+
+        ajouterMessage("bot", "Réponse arrêtée.");
     }
 
     function envoyerMessage(texte) {
@@ -1199,7 +1677,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return code;
     }
 
-    function ajouterRecap(actions, resume, snapshot) {
+    function ajouterRecap(actions, resume, snapshot, parent) {
         if (vide) vide.hidden = true;
 
         const bulle = document.createElement("div");
@@ -1273,8 +1751,21 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         conteneur.appendChild(bloc);
-        bulle.appendChild(conteneur);
-        messages.appendChild(bulle);
+
+        if (parent) {
+            if (resume) {
+                const blocResume = document.createElement("div");
+                blocResume.className = "recap-resume";
+                remplirBlocs(blocResume, resume);
+                parent.appendChild(blocResume);
+            }
+
+            parent.appendChild(bloc);
+        } else {
+            bulle.appendChild(conteneur);
+            messages.appendChild(bulle);
+        }
+
         defilerEnBas();
     }
 
@@ -1390,23 +1881,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             return false;
-        }
-
-        function contexteSelection(texte) {
-            let contexte = window.VirtContexte ? window.VirtContexte(texte) : "";
-
-            const ed = window.VirtEditor;
-            if (!ed) return contexte;
-
-            const selection = ed.getSelection();
-            if (selection && selection.trim()) {
-                const depuis = ed.getCursor("from");
-                const jusqua = ed.getCursor("to");
-
-                contexte += "\n\n--- SÉLECTION ACTIVE (lignes " + (depuis.line + 1) + " → " + (jusqua.line + 1) + ") ---\n" + selection;
-            }
-
-            return contexte;
         }
 
         function executerAction(a) {
@@ -1550,6 +2024,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
+
+        // Pendant une réponse, le bouton arrête au lieu d'envoyer
+        if (controleurChat) {
+            controleurChat.abort();
+            return;
+        }
 
         if (modeEcriture) ecrireEnDirect(input.value);
         else envoyerMessage(input.value);
