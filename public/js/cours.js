@@ -1,4 +1,4 @@
-﻿// --- cours.js ---
+// --- cours.js ---
 // Page « Cours De Base » : les cours viennent de l'API (base de données).
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
         fetch('/api/cours/' + encodeURIComponent(slug) + '/vue', { method: 'POST' })
             .catch(function () { /* compteur non bloquant */ });
 
-        titre.textContent = 'Chargementâ€¦';
+        titre.textContent = 'Chargement…';
         contenu.innerHTML = '';
         overlay.classList.add('ouvert');
         panel.classList.add('ouvert');

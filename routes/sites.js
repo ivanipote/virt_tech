@@ -1,19 +1,24 @@
-﻿// --- routes/sites.js ---
-// API de publication + service des sites à /l/<slug>/...
+// --- routes/sites.js ---
+// Mise en ligne d'un projet : API (/api/sites) + service des pages (/l/<slug>/...)
 
 const path = require('path');
 const express = require('express');
 const router = express.Router();
 const service = require('../services/siteService');
+const versions = require('../services/versionService');
 
 const TYPES = {
     '.html': 'text/html; charset=utf-8',
     '.htm': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
     '.json': 'application/json; charset=utf-8',
     '.txt': 'text/plain; charset=utf-8',
     '.md': 'text/plain; charset=utf-8',
+    '.csv': 'text/csv; charset=utf-8',
+    '.yaml': 'text/plain; charset=utf-8',
+    '.yml': 'text/plain; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.xml': 'application/xml; charset=utf-8'
 };
@@ -21,7 +26,13 @@ const TYPES = {
 function gerer(fonction) {
     return async function (req, res) {
         try {
-            const resultat = await fonction(req);
+            const userId = req.utilisateur ? req.utilisateur.id : null;
+
+            if (!userId) {
+                return res.status(401).json({ succes: false, message: "Connexion requise." });
+            }
+
+            const resultat = await fonction(req, userId);
             res.json({ succes: true, ...resultat });
         } catch (e) {
             const status = e.status || 500;
@@ -31,22 +42,57 @@ function gerer(fonction) {
     };
 }
 
-router.post('/', gerer(async (req) => {
-    return await service.publier(req.body || {});
+// Publier / mettre à jour le site du projet
+router.post('/', gerer(async (req, userId) => {
+    const corps = req.body || {};
+    const resultat = await service.publierProjet(userId, corps);
+
+    // « Sauvegarde de la dernière version mise en ligne » :
+    // chaque publication laisse une version dans la table versions.
+    let version = null;
+
+    try {
+        const enregistrement = await versions.enregistrer(userId, {
+            projetId: corps.projetId,
+            nomProjet: corps.nomProjet,
+            entree: resultat.site.entree,
+            commentaire: 'Mise en ligne : ' + resultat.commit,
+            instantane: {
+                files: corps.fichiers,
+                dossiers: [],
+                ouverts: [resultat.site.entree],
+                actif: resultat.site.entree,
+                dossiersFermes: []
+            }
+        });
+
+        version = enregistrement.version;
+    } catch (e) {
+        // La mise en ligne reste valable même si la version n'a pas pu être rangée
+        console.error('[sites] version de mise en ligne :', e.message);
+    }
+
+    return {
+        site: resultat.site,
+        premiere: resultat.premiere,
+        version: version
+    };
 }));
 
-router.get('/:slug', gerer(async (req) => {
-    const site = await service.infos(req.params.slug);
-    if (!site) throw Object.assign(new Error("Site introuvable."), { status: 404 });
-    return { site };
+// État du site d'un projet
+router.get('/', gerer(async (req, userId) => {
+    return await service.infosProjet(userId, req.query.projet);
 }));
 
-router.post('/:slug/recuperer', gerer(async (req) => {
-    return await service.recuperer(req.params.slug, String((req.body || {}).code || ""));
+// Activer / désactiver (désactivé = 404)
+router.post('/activer', gerer(async (req, userId) => {
+    const corps = req.body || {};
+    return await service.basculerActif(userId, corps.projetId, corps.actif);
 }));
 
-router.delete('/:slug', gerer(async (req) => {
-    return await service.supprimer(req.params.slug, String((req.body || {}).code || ""));
+// Supprimer le site du projet (les versions, elles, restent)
+router.delete('/projet/:projetId', gerer(async (req, userId) => {
+    return await service.supprimerProjet(userId, req.params.projetId);
 }));
 
 // --- Service des fichiers publiés ---
@@ -67,7 +113,7 @@ async function servir(req, res) {
         if (!fichier) {
             return res.status(404).type('text/html; charset=utf-8').send(
                 '<!DOCTYPE html><meta charset="utf-8"><title>Page introuvable</title>' +
-                '<h1>Page introuvable</h1><p>Cette page n\'existe pas dans ce site.</p>'
+                '<h1>Page introuvable</h1><p>Cette page n\'existe pas, ou ce site n\'est pas en ligne.</p>'
             );
         }
 

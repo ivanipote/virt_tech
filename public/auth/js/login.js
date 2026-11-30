@@ -1,4 +1,4 @@
-﻿// ================================================================
+// ================================================================
 // FICHIER : VirtMarket/js/login.js
 // DESCRIPTION : Logique page login client (v6 - sans toasts)
 // VERSION : 6.0
@@ -78,7 +78,7 @@
     }
 
     // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // SI DÃ‰JÃ€ CONNECTÃ‰ â†’ REDIRECTION
+    // SI DÉJÀ CONNECTÉ → REDIRECTION
     // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     (async () => {
         try {
@@ -130,7 +130,7 @@
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span class="spinner"></span><span>Connexion...</span>';
 
-        VL.loader.show('Connexion en cours...', 'VÃ©rification des identifiants');
+        VL.loader.show('Connexion en cours...', 'Vérification des identifiants');
 
         try {
             const { ok, data } = await VL.api(VL.config.api.login, {
@@ -153,7 +153,7 @@
                 return;
             }
 
-            // SuccÃ¨s â†’ sauvegarder session
+            // Succès → sauvegarder session
             VL.session.save(data.client);
 
             // Redirection
@@ -164,7 +164,7 @@
         } catch (err) {
             console.error('âŒ Login:', err);
             VL.loader.hide();
-            showError('Erreur rÃ©seau');
+            showError('Erreur réseau');
 
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>Se connecter</span>';
@@ -222,11 +222,11 @@
     });
 
     // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // MOT DE PASSE OUBLIÃ‰ (Ã  venir)
+    // MOT DE PASSE OUBLIÉ (à venir)
     // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     if (forgotBtn) forgotBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        showError('RÃ©initialisation bientÃ´t disponible');
+        showError('Réinitialisation bientôt disponible');
     });
 
 })();

@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
@@ -18,6 +18,11 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
 // Middleware
+// Les versions "Sauvegarder mon code" et la mise en ligne envoient tout le projet :
+// limite plus large, declaree AVANT le parseur global (sinon 50 ko max).
+app.use('/api/versions', express.json({ limit: '3mb' }));
+app.use('/api/sites', express.json({ limit: '3mb' }));
+
 app.use(express.json({ limit: '50kb' })); // assez pour 10 000 caractÃ¨res de code
 app.use(express.urlencoded({ extended: true }));
 
@@ -138,10 +143,12 @@ const coursRoutes = require('./routes/cours');
 const sitesRoutes = require('./routes/sites');
 const sauvegardesRoutes = require('./routes/sauvegardes');
 const authRoutes = require('./routes/auth');
+const versionsRoutes = require('./routes/versions');
 app.use('/api/astuces', chargerUtilisateur, astucesRoutes);
 app.use('/api/cours', chargerUtilisateur, coursRoutes);
 app.use('/api/sites', chargerUtilisateur, exigerConnexion, sitesRoutes.router);
 app.use('/api/sauvegardes', chargerUtilisateur, exigerConnexion, sauvegardesRoutes);
+app.use('/api/versions', chargerUtilisateur, exigerConnexion, versionsRoutes);
 app.use('/api/auth', authRoutes.router);
 app.use('/l/:slug', sitesRoutes.servir);
 

@@ -227,3 +227,35 @@ ALTER TABLE sites       ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES user
 ALTER TABLE sauvegardes ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ia_echanges ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE links       ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+
+-- =====================================================================
+-- VERSIONS « Sauvegarder mon code » (10 dernières par projet, en ligne)
+-- =====================================================================
+-- projet_id = identifiant du projet côté navigateur ('p_...').
+-- instantane = { files, dossiers, ouverts, actif } — fichiers texte seulement.
+CREATE TABLE IF NOT EXISTS versions (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    projet_id VARCHAR(60) NOT NULL,
+    nom_projet VARCHAR(120) NOT NULL,
+    entree VARCHAR(200) NOT NULL DEFAULT 'index.html',
+    commentaire VARCHAR(120),
+    instantane JSONB NOT NULL,
+    poids INTEGER NOT NULL DEFAULT 0,
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_versions_projet ON versions (user_id, projet_id, cree_le DESC);
+
+-- =====================================================================
+-- MISE EN LIGNE PAR PROJET : un lien par projet, activable / désactivable
+-- =====================================================================
+ALTER TABLE sites ADD COLUMN IF NOT EXISTS projet_id VARCHAR(60);
+ALTER TABLE sites ADD COLUMN IF NOT EXISTS nom VARCHAR(120);
+ALTER TABLE sites ADD COLUMN IF NOT EXISTS commit_msg VARCHAR(120);
+ALTER TABLE sites ADD COLUMN IF NOT EXISTS actif BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Le code secret n'est plus utilisé : le site appartient au compte et au projet
+ALTER TABLE sites ALTER COLUMN code_hash DROP NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sites_projet ON sites (user_id, projet_id);

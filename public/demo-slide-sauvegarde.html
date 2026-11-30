@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — Sauvegarder mon code | VirtTech</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --or: #D4AF37;
+        --ombre: #161F27;
+        --metal: #3F4C55;
+        --metal-clair: #7b8891;
+        --bord: #e2e8ec;
+        --fond: #eef2f4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: var(--fond);
+        color: var(--ombre);
+        min-height: 100vh;
+    }
+
+    /* ---------- Bandeau de démo ---------- */
+    .bandeau-demo {
+        background: var(--ombre);
+        color: #fff;
+        padding: 12px 20px;
+        font-size: .78rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bandeau-demo i { color: var(--or); }
+
+    .bandeau-demo strong { color: var(--or); }
+
+    /* ---------- Mise en page ---------- */
+    .atelier {
+        display: flex;
+        min-height: calc(100vh - 44px);
+        align-items: stretch;
+    }
+
+    /* Éditeur (gauche) */
+    .editeur-zone {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .editeur-tete {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .editeur-titre {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--metal);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .editeur-titre i { color: var(--or); }
+
+    .btn-sauver {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 10px;
+        background: var(--ombre);
+        color: #fff;
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s, color .2s, transform .2s;
+    }
+
+    .btn-sauver:hover { background: var(--or); color: var(--ombre); transform: translateY(-1px); }
+    .btn-sauver i { font-size: .85rem; }
+
+    .editeur {
+        flex: 1;
+        width: 100%;
+        min-height: 320px;
+        resize: none;
+        border: 1.5px solid var(--bord);
+        border-radius: 14px;
+        padding: 18px;
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-size: .82rem;
+        line-height: 1.6;
+        color: #23303a;
+        background: #fbfcfd;
+        outline: none;
+    }
+
+    .editeur:focus { border-color: var(--or); background: #fff; }
+
+    /* ---------- Slide (droite) ---------- */
+    .slide {
+        flex: 0 0 380px;
+        max-width: 42vw;
+        background: #fff;
+        border-left: 1.5px solid var(--bord);
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+    }
+
+    .slide-tete {
+        padding: 18px 18px 14px;
+        border-bottom: 1px solid var(--bord);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .slide-tete i {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(212, 175, 55, .14);
+        color: var(--or);
+        font-size: .9rem;
+    }
+
+    .slide-tete h2 {
+        font-size: .95rem;
+        letter-spacing: -.01em;
+    }
+
+    .slide-tete small {
+        display: block;
+        font-size: .68rem;
+        color: var(--metal-clair);
+        font-weight: 400;
+        margin-top: 1px;
+    }
+
+    .slide-corps {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 18px 24px;
+    }
+
+    .champ-commentaire {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid var(--bord);
+        border-radius: 10px;
+        background: #fbfcfd;
+        font-family: inherit;
+        font-size: .78rem;
+        color: var(--ombre);
+        outline: none;
+        margin-bottom: 8px;
+        transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+
+    .champ-commentaire::placeholder { color: var(--metal-clair); }
+
+    .champ-commentaire:focus {
+        border-color: var(--or);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, .16);
+    }
+
+    .version-commentaire {
+        display: block;
+        font-size: .7rem;
+        color: var(--metal);
+        margin-top: 2px;
+        font-style: italic;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .action-principale {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px;
+        border: none;
+        border-radius: 11px;
+        background: var(--ombre);
+        color: #fff;
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, color .2s;
+    }
+
+    .action-principale:hover { background: var(--or); color: var(--ombre); }
+    .action-principale i { font-size: .85rem; }
+
+    .historique-titre {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 22px 0 10px;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+    }
+
+    .historique-titre span:last-child { color: var(--or); }
+
+    .vide {
+        padding: 26px 14px;
+        text-align: center;
+        font-size: .76rem;
+        color: var(--metal-clair);
+        border: 1px dashed var(--bord);
+        border-radius: 12px;
+        line-height: 1.5;
+    }
+
+    .vide i { display: block; font-size: 1.1rem; color: var(--or); margin-bottom: 8px; }
+
+    /* Versions */
+    .version {
+        border: 1px solid var(--bord);
+        border-radius: 13px;
+        margin-bottom: 9px;
+        overflow: hidden;
+        transition: border-color .2s;
+    }
+
+    .version.ouverte { border-color: rgba(212, 175, 55, .55); }
+
+    .version-ligne {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        background: #fff;
+        border: none;
+        font-family: inherit;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .version-ligne:hover { background: #fafbfc; }
+
+    .version-puce {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--or);
+    }
+
+    .version-infos { flex: 1; min-width: 0; }
+
+    .version-date {
+        display: block;
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--ombre);
+    }
+
+    .version-meta {
+        display: block;
+        font-size: .66rem;
+        color: var(--metal-clair);
+        margin-top: 1px;
+    }
+
+    .version-chevron {
+        color: var(--metal-clair);
+        font-size: .7rem;
+        transition: transform .2s;
+    }
+
+    .version.ouverte .version-chevron { transform: rotate(180deg); color: var(--or); }
+
+    .version-actions {
+        display: none;
+        gap: 8px;
+        padding: 0 12px 12px;
+    }
+
+    .version.ouverte .version-actions { display: flex; }
+
+    .btn-version {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 8px;
+        border-radius: 9px;
+        border: 1px solid var(--bord);
+        background: #fff;
+        color: var(--metal);
+        font-family: inherit;
+        font-size: .72rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .btn-version:hover { border-color: var(--or); color: var(--ombre); background: rgba(212, 175, 55, .08); }
+
+    .btn-version.confirmer {
+        border-color: #c0392b;
+        color: #c0392b;
+        background: #fdf3f2;
+    }
+
+    .btn-version i { font-size: .72rem; }
+
+    .note-slide {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(212, 175, 55, .08);
+        border: 1px solid rgba(212, 175, 55, .25);
+        font-size: .68rem;
+        color: var(--metal);
+        line-height: 1.5;
+    }
+
+    .note-slide i { color: var(--or); margin-right: 4px; }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 860px) {
+        .atelier { flex-direction: column; }
+
+        .slide {
+            flex: none;
+            max-width: none;
+            width: 100%;
+            border-left: none;
+            border-top: 1.5px solid var(--bord);
+        }
+
+        .editeur { min-height: 220px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="bandeau-demo">
+    <i class="fa-solid fa-flask"></i>
+    <span><strong>Démo</strong> du slide « Sauvegarder mon code » — données locales (aucun serveur).</span>
+</div>
+
+<div class="atelier">
+
+    <!-- Éditeur -->
+    <div class="editeur-zone">
+        <div class="editeur-tete">
+            <span class="editeur-titre"><i class="fa-solid fa-code"></i> index.html</span>
+            <button type="button" class="btn-sauver" id="btnSauver">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Sauvegarder</span>
+            </button>
+        </div>
+
+        <textarea class="editeur" id="editeur" spellcheck="false"><!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mon projet VirtTech</title>
+</head>
+<body>
+    <h1>Bonjour VirtTech</h1>
+    <p>Modifie ce code puis clique sur Sauvegarder.</p>
+</body>
+</html></textarea>
+    </div>
+
+    <!-- Slide -->
+    <aside class="slide" aria-label="Sauvegarder mon code">
+        <div class="slide-tete">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <div>
+                <h2>Sauvegarder mon code</h2>
+                <small>Historique de tes versions</small>
+            </div>
+        </div>
+
+        <div class="slide-corps">
+
+            <input
+                type="text"
+                class="champ-commentaire"
+                id="commentaire"
+                maxlength="80"
+                placeholder="Petit commentaire (optionnel)">
+
+            <button type="button" class="action-principale" id="btnSauverSlide">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Sauvegarder une version</span>
+            </button>
+
+            <div class="historique-titre">
+                <span>Historique</span>
+                <span id="compteur">0</span>
+            </div>
+
+            <div id="listeVersions"></div>
+
+            <div class="note-slide" id="noteSlide">
+                <i class="fa-solid fa-circle-info"></i>
+                Le code est enregistré avec la date et l'heure. Restaure ou télécharge une version à tout moment.
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    const CLE = 'virttech_demo_versions';
+
+    const editeur = document.getElementById('editeur');
+    const liste = document.getElementById('listeVersions');
+    const compteur = document.getElementById('compteur');
+
+    let versions = lire();
+    let ouverte = null;
+    let confirmation = null;
+
+    function lire() {
+        try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch (e) { return []; }
+    }
+
+    function ecrire() {
+        try { localStorage.setItem(CLE, JSON.stringify(versions)); } catch (e) { /* plein */ }
+    }
+
+    function dateLisible(iso) {
+        const d = new Date(iso);
+        const jour = d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+        const heure = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        return jour + ' — ' + heure;
+    }
+
+    function taille(texte) {
+        const octets = new Blob([texte]).size;
+        return octets < 1024 ? octets + ' o' : (octets / 1024).toFixed(1).replace('.', ',') + ' Ko';
+    }
+
+    function echapper(texte) {
+        return String(texte).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function sauvegarder() {
+        const contenu = editeur.value;
+        const champCommentaire = document.getElementById('commentaire');
+
+        if (!contenu.trim()) return;
+
+        versions.unshift({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            date: new Date().toISOString(),
+            commentaire: champCommentaire ? champCommentaire.value.trim() : '',
+            contenu: contenu
+        });
+
+        if (champCommentaire) champCommentaire.value = '';
+
+        ecrire();
+        afficher();
+
+        const derniere = liste.querySelector('.version');
+        if (derniere) derniere.classList.add('ouverte');
+        ouverte = versions[0].id;
+    }
+
+    function afficher() {
+        compteur.textContent = versions.length;
+
+        if (!versions.length) {
+            liste.innerHTML = '<div class="vide"><i class="fa-regular fa-folder-open"></i>Aucune version pour l\'instant.<br>Clique sur « Sauvegarder » pour créer la première.</div>';
+            return;
+        }
+
+        liste.innerHTML = versions.map(function (v) {
+            const active = ouverte === v.id;
+            const confirme = confirmation === v.id;
+
+            return `
+                <div class="version ${active ? 'ouverte' : ''}" data-id="${v.id}">
+                    <button type="button" class="version-ligne" data-action="ouvrir" data-id="${v.id}">
+                        <span class="version-puce"></span>
+                        <span class="version-infos">
+                            <span class="version-date">${dateLisible(v.date)}</span>
+                            ${v.commentaire ? '<span class="version-commentaire">' + echapper(v.commentaire) + '</span>' : ''}
+                            <span class="version-meta">${taille(v.contenu)}</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down version-chevron"></i>
+                    </button>
+
+                    <div class="version-actions">
+                        <button type="button" class="btn-version ${confirme ? 'confirmer' : ''}" data-action="restaurer" data-id="${v.id}">
+                            <i class="fa-solid ${confirme ? 'fa-check' : 'fa-rotate-left'}"></i>
+                            <span>${confirme ? 'Confirmer' : 'Restaurer'}</span>
+                        </button>
+                        <button type="button" class="btn-version" data-action="zip" data-id="${v.id}">
+                            <i class="fa-solid fa-file-zipper"></i>
+                            <span>ZIP</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function restaurer(id) {
+        const v = versions.find(function (x) { return x.id === id; });
+        if (!v) return;
+
+        editeur.value = v.contenu;
+        confirmation = null;
+        ouverte = id;
+        afficher();
+
+        editeur.focus();
+    }
+
+    async function telechargerZip(id) {
+        const v = versions.find(function (x) { return x.id === id; });
+        if (!v) return;
+
+        const zip = new JSZip();
+        zip.file('index.html', v.contenu);
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'virttech-' + v.date.slice(0, 10) + '.zip';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+
+    // ---------- Événements ----------
+    document.getElementById('btnSauver').addEventListener('click', sauvegarder);
+    document.getElementById('btnSauverSlide').addEventListener('click', sauvegarder);
+
+    liste.addEventListener('click', function (e) {
+        const bouton = e.target.closest('button');
+        if (!bouton) return;
+
+        const id = bouton.getAttribute('data-id');
+        const action = bouton.getAttribute('data-action');
+
+        if (action === 'ouvrir') {
+            ouverte = ouverte === id ? null : id;
+            confirmation = null;
+            afficher();
+            return;
+        }
+
+        if (action === 'restaurer') {
+            if (confirmation !== id) {
+                confirmation = id;
+                afficher();
+                return;
+            }
+
+            restaurer(id);
+            return;
+        }
+
+        if (action === 'zip') {
+            telechargerZip(id);
+        }
+    });
+
+    afficher();
+})();
+</script>
+
+</body>
+</html>

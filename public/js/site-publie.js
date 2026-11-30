@@ -1,39 +1,41 @@
 // --- site-publie.js ---
-// Slide « En ligne » : publier, sauvegarder (code 4 chiffres), récupérer (site ou sauvegarde).
+// Slide « Publier mon site » : un lien par projet, activable / désactivable.
+//
+// Chaque publication enregistre côté serveur une version « mise en ligne »
+// (visible dans le slide « Sauvegarder mon code »).
 
 document.addEventListener('DOMContentLoaded', function () {
     const bouton = document.getElementById('btnSite');
-    const panel = document.getElementById('sitePanel');
+    const panneau = document.getElementById('sitePanel');
 
-    if (!bouton || !panel) return;
+    if (!bouton || !panneau) return;
 
     const fermer = document.getElementById('siteFermer');
     const statut = document.getElementById('siteStatut');
+    const zoneInitiale = document.getElementById('siteZoneInitiale');
+    const zoneMaj = document.getElementById('siteZoneMaj');
+    const zoneDanger = document.getElementById('siteZoneDanger');
+
     const champCode = document.getElementById('siteCode');
     const champEntree = document.getElementById('siteEntree');
-    const champSecret = document.getElementById('siteSecret');
+    const champCommit = document.getElementById('siteCommit');
+    const champCommitMaj = document.getElementById('siteCommitMaj');
+
+    const btnPublier = document.getElementById('sitePublier');
+    const btnMettreAJour = document.getElementById('siteMettreAJour');
+    const btnSupprimer = document.getElementById('siteSupprimer');
+
     const lien = document.getElementById('siteLien');
     const adresse = document.getElementById('siteAdresse');
     const btnCopier = document.getElementById('siteCopier');
     const btnOuvrir = document.getElementById('siteOuvrir');
-    const btnPublier = document.getElementById('sitePublier');
-    const btnSupprimer = document.getElementById('siteSupprimer');
 
-    const champSauvegarde = document.getElementById('sauvegardeCode');
-    const btnSauvegarder = document.getElementById('siteSauvegarder');
-    const msgSauvegarde = document.getElementById('sauvegardeMessage');
+    const zoneEtat = document.getElementById('siteEtat');
+    const texteEtat = document.getElementById('siteEtatTexte');
+    const bascule = document.getElementById('siteActif');
 
-    const recupSlug = document.getElementById('recupSlug');
-    const recupSecret = document.getElementById('recupSecret');
-    const recupCode = document.getElementById('recupCode');
-    const btnRecupSite = document.getElementById('recupSite');
-    const btnRecupSauvegarde = document.getElementById('recupSauvegarde');
-    const msgRecup = document.getElementById('recupMessage');
-    const recupActions = document.getElementById('recupActions');
-    const btnCharger = document.getElementById('recupCharger');
-    const btnZip = document.getElementById('recupZip');
-
-    const BASE = location.origin;
+    const derniere = document.getElementById('siteDerniere');
+    const message = document.getElementById('siteMessage');
 
     const INTERDITES = [
         'png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'bmp', 'avif', 'tif', 'tiff',
@@ -43,14 +45,26 @@ document.addEventListener('DOMContentLoaded', function () {
         'pdf', 'zip', 'rar', '7z', 'gz'
     ];
 
-    let recupere = null;
+    let site = null;
+    let enCours = false;
     let suppressionArmee = false;
-    let chargementArme = false;
 
-    function alea(alphabet, taille) {
-        let s = '';
-        for (let i = 0; i < taille; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
-        return s;
+    /* =========================================================
+       OUTILS
+       ========================================================= */
+    function dire(texte, type) {
+        message.textContent = texte || '';
+        message.className = 'site-message' + (type ? ' ' + type : '');
+    }
+
+    function dateLisible(iso) {
+        if (!iso) return '';
+
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+
+        return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) +
+            ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     }
 
     function fichiersTexte() {
@@ -71,298 +85,337 @@ document.addEventListener('DOMContentLoaded', function () {
         return gardes;
     }
 
-    function dire(el, texte, ok) {
-        el.textContent = texte;
-        el.className = 'site-message' + (ok === undefined ? '' : ok ? ' ok' : ' ko');
-    }
+    function projetId() {
+        if (!window.VirtVersions) return null;
 
-    function majLien(slug) {
-        if (!slug) {
-            lien.hidden = true;
-            return;
+        try {
+            return window.VirtVersions.etat().projetId;
+        } catch (e) {
+            return null;
         }
-
-        adresse.textContent = BASE + '/l/' + slug + '/';
-        lien.hidden = false;
     }
 
-    function verifier() {
-        const slug = champCode.value.trim().toLowerCase();
-        if (!slug) return;
+    function nomProjet() {
+        if (!window.VirtVersions) return 'Projet';
 
-        fetch('/api/sites/' + encodeURIComponent(slug))
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (d.succes) {
-                    statut.textContent = 'En ligne — page d\'ouverture : ' + d.site.entree;
-                    statut.classList.add('en-ligne');
-                    majLien(slug);
-                    btnSupprimer.hidden = false;
-                } else {
-                    statut.textContent = 'Ce projet n\'est pas encore en ligne.';
-                    statut.classList.remove('en-ligne');
-                    majLien(null);
-                    btnSupprimer.hidden = true;
-                }
-            })
-            .catch(function () { statut.textContent = 'Impossible de vérifier le statut.'; });
+        try {
+            return window.VirtVersions.etat().nomProjet;
+        } catch (e) {
+            return 'Projet';
+        }
     }
 
     function remplirEntrees() {
-        const files = fichiersTexte();
-        const ancienne = champEntree.value;
+        if (!champEntree) return;
+
+        const fichiers = fichiersTexte();
+        const pages = Object.keys(fichiers).filter(function (c) { return /\.html?$/i.test(c); }).sort();
 
         champEntree.innerHTML = '';
 
-        Object.keys(files).filter(function (c) { return /\.html?$/i.test(c); }).forEach(function (c) {
+        if (!pages.length) pages.push('index.html');
+
+        pages.forEach(function (c) {
             const option = document.createElement('option');
             option.value = c;
             option.textContent = c;
             champEntree.appendChild(option);
         });
 
-        if (ancienne && files[ancienne] !== undefined) champEntree.value = ancienne;
+        if (site && site.entree && pages.indexOf(site.entree) !== -1) {
+            champEntree.value = site.entree;
+        }
     }
 
-    function ouvrirSlide() {
-        if (window.Panneaux) window.Panneaux.noter('site');
-        if (typeof window.VirtFermerAutres === 'function') window.VirtFermerAutres('site');
+    /* =========================================================
+       AFFICHAGE
+       ========================================================= */
+    function afficher() {
+        const publie = !!site;
 
-        if (!champSecret.value) champSecret.value = alea('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 8);
-        if (!champCode.value) champCode.value = 'v-' + alea('abcdefghjkmnpqrstuvwxyz23456789', 6);
-        if (!champSauvegarde.value) champSauvegarde.value = alea('0123456789', 4);
+        if (zoneInitiale) zoneInitiale.hidden = publie;
+        if (zoneMaj) zoneMaj.hidden = !publie;
+        if (zoneDanger) zoneDanger.hidden = !publie;
+        if (lien) lien.hidden = !publie;
+        if (zoneEtat) zoneEtat.hidden = !publie;
+
+        if (!publie) {
+            statut.textContent = 'Ce projet n’est pas encore en ligne.';
+            statut.classList.remove('en-ligne');
+            if (derniere) derniere.textContent = '';
+            suppressionArmee = false;
+            return;
+        }
+
+        const actif = site.actif !== false;
+
+        statut.textContent = actif
+            ? 'Ce projet est en ligne.'
+            : 'Site désactivé : le lien répond 404.';
+
+        statut.classList.toggle('en-ligne', actif);
+
+        if (adresse) adresse.textContent = location.origin + '/l/' + site.slug + '/';
+
+        if (texteEtat) {
+            texteEtat.textContent = actif ? 'En ligne' : 'Désactivé (404)';
+            texteEtat.classList.toggle('hors', !actif);
+        }
+
+        if (bascule) bascule.checked = actif;
+
+        if (derniere) {
+            derniere.textContent = 'Dernière mise en ligne : ' + dateLisible(site.maj_le || site.publie_le) +
+                (site.commit ? ' — « ' + site.commit + ' »' : '') +
+                (typeof site.nombre_fichiers === 'number' ? ' · ' + site.nombre_fichiers + ' fichier(s)' : '');
+        }
+
+        if (btnSupprimer) {
+            btnSupprimer.textContent = suppressionArmee ? 'Confirmer la suppression' : 'Supprimer le site';
+        }
+    }
+
+    /* =========================================================
+       CHARGEMENT
+       ========================================================= */
+    async function charger() {
+        const id = projetId();
+
+        site = null;
+
+        if (!id) {
+            statut.textContent = 'Ouvre un projet pour le publier.';
+            afficher();
+            return;
+        }
+
+        try {
+            const reponse = await fetch('/api/sites?projet=' + encodeURIComponent(id), {
+                credentials: 'same-origin'
+            });
+
+            const data = await reponse.json().catch(function () { return {}; });
+
+            if (reponse.status === 401) {
+                dire('Connecte-toi pour publier ton site.', 'ko');
+                afficher();
+                return;
+            }
+
+            if (!reponse.ok || !data.succes) throw new Error(data.message || 'Chargement impossible.');
+
+            site = data.site || null;
+            dire('', '');
+        } catch (e) {
+            dire(e.message || 'Chargement impossible.', 'ko');
+        }
 
         remplirEntrees();
-        suppressionArmee = false;
-        recupere = null;
-        recupActions.hidden = true;
-        dire(msgRecup, '', true);
-        dire(msgSauvegarde, '', true);
-
-        panel.classList.add('ouvert');
-        if (typeof window.MajClassePanneau === 'function') window.MajClassePanneau();
-
-        verifier();
+        afficher();
     }
 
-    function fermerSlide() {
-        panel.classList.remove('ouvert');
-        if (typeof window.MajClassePanneau === 'function') window.MajClassePanneau();
-    }
+    /* =========================================================
+       PUBLIER / METTRE À JOUR
+       ========================================================= */
+    async function publier(miseAJour) {
+        if (enCours) return;
 
-    function publier() {
-        const slug = champCode.value.trim().toLowerCase();
-        const code = champSecret.value.trim();
+        const id = projetId();
+        if (!id) { dire('Ouvre un projet pour le publier.', 'ko'); return; }
+
+        const commit = (miseAJour ? champCommitMaj : champCommit).value.trim();
+
+        if (commit.length < 3) {
+            dire('Écris un message de mise en ligne (3 caractères minimum).', 'ko');
+            (miseAJour ? champCommitMaj : champCommit).focus();
+            return;
+        }
+
         const fichiers = fichiersTexte();
-        const entree = champEntree.value;
+        const nombre = Object.keys(fichiers).length;
 
-        if (!/^[a-z0-9][a-z0-9-]{2,58}[a-z0-9]$/.test(slug)) {
-            return dire(statut, 'Code du site invalide : 3 à 60 caractères, minuscules, chiffres, tirets.', false);
+        if (!nombre) { dire('Aucun fichier texte à publier.', 'ko'); return; }
+
+        enCours = true;
+        (miseAJour ? btnMettreAJour : btnPublier).disabled = true;
+        dire(miseAJour ? 'Mise à jour…' : 'Publication…', '');
+
+        try {
+            const reponse = await fetch('/api/sites', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    projetId: id,
+                    nomProjet: nomProjet(),
+                    slug: miseAJour && site ? site.slug : (champCode ? champCode.value.trim().toLowerCase() : ''),
+                    entree: champEntree ? champEntree.value : 'index.html',
+                    commit: commit,
+                    fichiers: fichiers
+                })
+            });
+
+            const data = await reponse.json().catch(function () { return {}; });
+
+            if (!reponse.ok || !data.succes) throw new Error(data.message || 'Publication impossible.');
+
+            site = data.site;
+
+            if (champCommit) champCommit.value = '';
+            if (champCommitMaj) champCommitMaj.value = '';
+
+            afficher();
+
+            dire((miseAJour ? 'Site mis à jour' : 'Site publié') + ' · ' + nombre + ' fichier(s)' +
+                (data.version ? ' · version enregistrée' : '') + '.', 'ok');
+
+            if (typeof window.virtToast === 'function') {
+                window.virtToast(miseAJour ? 'Site mis à jour' : 'Site publié');
+            }
+        } catch (e) {
+            dire(e.message || 'Publication impossible.', 'ko');
+        } finally {
+            enCours = false;
+            (miseAJour ? btnMettreAJour : btnPublier).disabled = false;
         }
-
-        if (code.length < 4) {
-            return dire(statut, 'Le code secret doit faire au moins 4 caractères.', false);
-        }
-
-        if (!entree) {
-            return dire(statut, 'Choisis une page d\'accueil.', false);
-        }
-
-        btnPublier.disabled = true;
-        statut.textContent = 'Publication en cours…';
-
-        fetch('/api/sites', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug: slug, code: code, entree: entree, fichiers: fichiers })
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (!d.succes) {
-                    statut.textContent = d.message || 'Publication impossible.';
-                    statut.classList.remove('en-ligne');
-                    return;
-                }
-
-                statut.textContent = 'En ligne ! Ton lien est prêt.';
-                statut.classList.add('en-ligne');
-                majLien(slug);
-                btnSupprimer.hidden = false;
-                if (window.virtToast) window.virtToast('Site publié : ' + BASE + d.url);
-            })
-            .catch(function () { statut.textContent = 'Connexion impossible.'; })
-            .finally(function () { btnPublier.disabled = false; });
     }
 
-    function supprimer() {
-        const slug = champCode.value.trim().toLowerCase();
+    /* =========================================================
+       ACTIVER / DÉSACTIVER
+       ========================================================= */
+    async function changerEtat(actif) {
+        if (!site) return;
+
+        try {
+            const reponse = await fetch('/api/sites/activer', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ projetId: projetId(), actif: !!actif })
+            });
+
+            const data = await reponse.json().catch(function () { return {}; });
+
+            if (!reponse.ok || !data.succes) throw new Error(data.message || 'Changement impossible.');
+
+            site.actif = data.actif;
+            afficher();
+            dire(actif ? 'Site réactivé.' : 'Site désactivé : le lien répond 404.', 'ok');
+        } catch (e) {
+            if (bascule) bascule.checked = site.actif !== false;
+            dire(e.message || 'Changement impossible.', 'ko');
+        }
+    }
+
+    /* =========================================================
+       SUPPRIMER
+       ========================================================= */
+    async function supprimer() {
+        if (!site) return;
 
         if (!suppressionArmee) {
             suppressionArmee = true;
-            return dire(statut, 'Clique encore sur Supprimer pour confirmer.', false);
+            afficher();
+            dire('Clique à nouveau pour supprimer définitivement le site.', '');
+            return;
         }
 
-        fetch('/api/sites/' + encodeURIComponent(slug), {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: champSecret.value.trim() })
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                suppressionArmee = false;
+        try {
+            const reponse = await fetch('/api/sites/projet/' + encodeURIComponent(projetId()), {
+                method: 'DELETE',
+                credentials: 'same-origin'
+            });
 
-                if (!d.succes) return dire(statut, d.message || 'Suppression impossible.', false);
+            const data = await reponse.json().catch(function () { return {}; });
 
-                statut.textContent = 'Site supprimé.';
-                statut.classList.remove('en-ligne');
-                majLien(null);
-                btnSupprimer.hidden = true;
-            })
-            .catch(function () { dire(statut, 'Connexion impossible.', false); });
-    }
+            if (!reponse.ok || !data.succes) throw new Error(data.message || 'Suppression impossible.');
 
-    function sauvegarder() {
-        const code = champSauvegarde.value.trim();
-        const fichiers = fichiersTexte();
+            site = null;
+            suppressionArmee = false;
 
-        if (!/^\d{4}$/.test(code)) {
-            return dire(msgSauvegarde, 'Le code doit contenir 4 chiffres.', false);
-        }
+            if (champCode) champCode.value = '';
+            if (champCommit) champCommit.value = '';
 
-        if (!Object.keys(fichiers).length) {
-            return dire(msgSauvegarde, 'Aucun fichier texte à sauvegarder.', false);
-        }
-
-        btnSauvegarder.disabled = true;
-        dire(msgSauvegarde, 'Sauvegarde en cours…', true);
-
-        fetch('/api/sauvegardes', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: code, fichiers: fichiers })
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (!d.succes) return dire(msgSauvegarde, d.message || 'Sauvegarde impossible.', false);
-                dire(msgSauvegarde, 'Sauvegardé ! Note ton code : ' + code, true);
-            })
-            .catch(function () { dire(msgSauvegarde, 'Connexion impossible.', false); })
-            .finally(function () { btnSauvegarder.disabled = false; });
-    }
-
-    function afficherRecupere(donnees, entree) {
-        recupere = { fichiers: donnees, entree: entree || '' };
-        chargementArme = false;
-
-        recupActions.hidden = false;
-        btnCharger.textContent = 'Charger dans l\'éditeur';
-        dire(msgRecup, 'Contenu récupéré : ' + Object.keys(donnees).length + ' fichier(s).', true);
-    }
-
-    function recupSite() {
-        const slug = recupSlug.value.trim().toLowerCase();
-        const code = recupSecret.value.trim();
-
-        if (!slug || code.length < 4) {
-            return dire(msgRecup, 'Renseigne le code du site et le code secret.', false);
-        }
-
-        fetch('/api/sites/' + encodeURIComponent(slug) + '/recuperer', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: code })
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (!d.succes) return dire(msgRecup, d.message || 'Récupération impossible.', false);
-                afficherRecupere(d.fichiers, d.entree);
-            })
-            .catch(function () { dire(msgRecup, 'Connexion impossible.', false); });
-    }
-
-    function recupSauvegarde() {
-        const code = recupCode.value.trim();
-
-        if (!/^\d{4}$/.test(code)) {
-            return dire(msgRecup, 'Le code doit contenir 4 chiffres.', false);
-        }
-
-        fetch('/api/sauvegardes/recuperer', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: code })
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (!d.succes) return dire(msgRecup, d.message || 'Récupération impossible.', false);
-                afficherRecupere(d.fichiers, '');
-            })
-            .catch(function () { dire(msgRecup, 'Connexion impossible.', false); });
-    }
-
-    function chargerDansEditeur() {
-        if (!recupere) return;
-
-        if (!chargementArme) {
-            chargementArme = true;
-            btnCharger.textContent = 'Confirmer le remplacement';
-            return dire(msgRecup, 'Attention : cela remplace tout le projet actuel. Clique encore pour confirmer.', false);
-        }
-
-        if (window.VirtProjet && typeof window.VirtProjet.remplacer === 'function') {
-            window.VirtProjet.remplacer(recupere.fichiers);
-            dire(msgRecup, 'Projet chargé dans l\'éditeur.', true);
-            btnCharger.textContent = 'Charger dans l\'éditeur';
-            chargementArme = false;
+            afficher();
+            dire('Site supprimé. Tes versions restent dans « Sauvegarder mon code ».', 'ok');
+        } catch (e) {
+            suppressionArmee = false;
+            afficher();
+            dire(e.message || 'Suppression impossible.', 'ko');
         }
     }
 
-    function telechargerZip() {
-        if (!recupere) return;
+    /* =========================================================
+       OUVERTURE / FERMETURE
+       ========================================================= */
+    function ouvrir() {
+        if (window.Panneaux) window.Panneaux.noter('site');
+        if (typeof window.VirtFermerAutres === 'function') window.VirtFermerAutres('site');
 
-        if (!window.JSZip) {
-            return dire(msgRecup, 'ZIP indisponible dans ce navigateur.', false);
-        }
+        suppressionArmee = false;
+        dire('', '');
 
-        const zip = new JSZip();
+        remplirEntrees();
 
-        Object.keys(recupere.fichiers).forEach(function (c) {
-            zip.file(c, recupere.fichiers[c]);
-        });
+        if (champCode && !champCode.value) champCode.value = '';
 
-        zip.generateAsync({ type: 'blob' }).then(function (blob) {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'virttech-site.zip';
-            a.click();
-            URL.revokeObjectURL(a.href);
-        });
+        panneau.classList.add('ouvert');
+
+        if (typeof window.MajClassePanneau === 'function') window.MajClassePanneau();
+
+        charger();
     }
 
-    bouton.addEventListener('click', ouvrirSlide);
-    fermer.addEventListener('click', fermerSlide);
-    btnPublier.addEventListener('click', publier);
-    btnSupprimer.addEventListener('click', supprimer);
-    btnSauvegarder.addEventListener('click', sauvegarder);
-    btnRecupSite.addEventListener('click', recupSite);
-    btnRecupSauvegarde.addEventListener('click', recupSauvegarde);
-    btnCharger.addEventListener('click', chargerDansEditeur);
-    btnZip.addEventListener('click', telechargerZip);
+    function fermerPanneau() {
+        panneau.classList.remove('ouvert');
 
-    btnCopier.addEventListener('click', function () {
-        if (!adresse.textContent) return;
+        if (typeof window.MajClassePanneau === 'function') window.MajClassePanneau();
+    }
 
-        navigator.clipboard.writeText(adresse.textContent)
-            .then(function () { dire(statut, 'Lien copié !', true); })
-            .catch(function () { dire(statut, 'Copie impossible.', false); });
+    /* =========================================================
+       BRANCHEMENTS
+       ========================================================= */
+    if (bouton) bouton.addEventListener('click', ouvrir);
+    if (fermer) fermer.addEventListener('click', function () {
+        fermerPanneau();
+        if (window.Panneaux) window.Panneaux.reinitialiser();
     });
 
-    btnOuvrir.addEventListener('click', function () {
-        if (adresse.textContent) window.open(adresse.textContent, '_blank');
+    if (btnPublier) btnPublier.addEventListener('click', function () { publier(false); });
+    if (btnMettreAJour) btnMettreAJour.addEventListener('click', function () { publier(true); });
+    if (btnSupprimer) btnSupprimer.addEventListener('click', supprimer);
+
+    if (bascule) bascule.addEventListener('change', function () { changerEtat(bascule.checked); });
+
+    if (btnCopier) btnCopier.addEventListener('click', function () {
+        if (!site) return;
+
+        const url = location.origin + '/l/' + site.slug + '/';
+
+        if (navigator.clipboard) navigator.clipboard.writeText(url);
+
+        btnCopier.textContent = 'Copié';
+        setTimeout(function () { btnCopier.textContent = 'Copier'; }, 1500);
     });
 
-    champCode.addEventListener('blur', verifier);
+    if (btnOuvrir) btnOuvrir.addEventListener('click', function () {
+        if (site) window.open('/l/' + site.slug + '/', '_blank', 'noopener');
+    });
 
-    window.SiteOuvrir = ouvrirSlide;
-    window.SiteFermer = fermerSlide;
+    [champCommit, champCommitMaj].forEach(function (champ) {
+        if (!champ) return;
+
+        champ.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            publier(champ === champCommitMaj);
+        });
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && panneau.classList.contains('ouvert')) fermerPanneau();
+    });
+
+    window.SiteOuvrir = ouvrir;
+    window.SiteFermer = fermerPanneau;
 });

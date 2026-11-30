@@ -1,4 +1,4 @@
-﻿// ================================================================
+// ================================================================
 // FICHIER : VirtMarket/js/register.js
 // DESCRIPTION : Logique page inscription client (v5 - sans toasts)
 // VERSION : 5.0
@@ -80,7 +80,7 @@
         }
         if (password.length < VL.config.validation.minPassword) {
             markError(passwordInput);
-            showError(`Mot de passe : ${VL.config.validation.minPassword} caractÃ¨res minimum`);
+            showError(`Mot de passe : ${VL.config.validation.minPassword} caractères minimum`);
             return null;
         }
         if (password !== passwordConfirm) {
@@ -147,7 +147,7 @@
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span class="spinner"></span><span>Inscription...</span>';
 
-        VL.loader.show('CrÃ©ation du compte...', 'Enregistrement en cours');
+        VL.loader.show('Création du compte...', 'Enregistrement en cours');
 
         try {
             const { ok, data } = await VL.api(VL.config.api.register, {
@@ -164,7 +164,7 @@
                 return;
             }
 
-            // SuccÃ¨s â†’ sauvegarder session
+            // Succès → sauvegarder session
             if (data.client) {
                 VL.session.save(data.client);
             }
@@ -175,7 +175,7 @@
         } catch (err) {
             console.error('âŒ Register:', err);
             VL.loader.hide();
-            showError('Erreur rÃ©seau');
+            showError('Erreur réseau');
 
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="fas fa-user-plus"></i><span>S\'inscrire</span>';

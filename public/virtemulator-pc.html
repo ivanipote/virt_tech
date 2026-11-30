@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -33,7 +33,7 @@
 <!-- CSS VirtTech -->
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/header.css">
-<link rel="stylesheet" href="/css/virtemulator-pc.css">
+<link rel="stylesheet" href="/css/virtemulator-pc.css?v=7">
 
 <!-- CodeMirror -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -52,9 +52,15 @@
     <div class="emulator-container">
         
         <!-- ========================================= -->
-        <!-- TOOLBAR (gérée par toolsemulator.js) -->
+        <!-- BARRE 1 : CODE (switch de langage + symboles) -->
         <!-- ========================================= -->
-        <div class="toolbar" id="toolbar">
+        <div class="barre barre-code" data-barre="code" role="toolbar" aria-label="Barre 1 — code">
+            <button type="button" class="barre-plier" data-plie="code" aria-expanded="true" aria-controls="zoneCode" title="Plier la barre Code (Alt+1)">
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+            </button>
+
+            <span class="barre-label">Code</span>
+
             <!-- Switch des langages -->
             <div class="lang-switcher" id="btnSwitch">
                 <span id="currentLang">HTML</span>
@@ -67,9 +73,13 @@
                 </div>
             </div>
 
+            <button type="button" class="barre-fleche" data-fleche="gauche" tabindex="-1" aria-label="Défiler les boutons de code vers la gauche">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
 
             <!-- Conteneur des symboles -->
-            <div class="symbols-container" id="symbolsContainer">
+            <div class="defile" id="zoneCode" tabindex="0" role="group" aria-label="Boutons de code. Flèches gauche et droite pour défiler.">
+                <div class="symbols-container" id="symbolsContainer">
                 
                 <!-- ===== GROUPE HTML : 30 balises ===== -->
                 <div class="group-symbols active" id="grp-html">
@@ -155,43 +165,51 @@
 
                 <!-- ===== GROUPE MINI-PROJETS : 20 projets ===== -->
                 <div class="group-symbols" id="grp-projets">
-                    <button class="btn-symbol btn-project" data-project="calc">ðŸ§® Calculatrice</button>
-                    <button class="btn-symbol btn-project" data-project="login">ðŸ” Login</button>
-                    <button class="btn-symbol btn-project" data-project="portfolio">ðŸ’¼ Portfolio</button>
-                    <button class="btn-symbol btn-project" data-project="bouton">ðŸŽ¨ Boutons</button>
-                    <button class="btn-symbol btn-project" data-project="profil">ðŸ‘¤ Profil</button>
-                    <button class="btn-symbol btn-project" data-project="contact">âœ‰ï¸ Contact</button>
-                    <button class="btn-symbol btn-project" data-project="galerie">ðŸ–¼ï¸ Galerie</button>
-                    <button class="btn-symbol btn-project" data-project="horloge">ðŸ• Horloge</button>
-                    <button class="btn-symbol btn-project" data-project="compteur">ðŸ”¢ Compteur</button>
-                    <button class="btn-symbol btn-project" data-project="todo">ðŸ“ To-Do</button>
-                    <button class="btn-symbol btn-project" data-project="menu">ðŸ“± Menu</button>
-                    <button class="btn-symbol btn-project" data-project="typing">âŒ¨ï¸ Typing</button>
-                    <button class="btn-symbol btn-project" data-project="loader">â³ Loader</button>
-                    <button class="btn-symbol btn-project" data-project="accordeon">ðŸ“‚ FAQ</button>
-                    <button class="btn-symbol btn-project" data-project="tabs">ðŸ“‘ Onglets</button>
-                    <button class="btn-symbol btn-project" data-project="modal">ðŸ’¬ Modal</button>
-                    <button class="btn-symbol btn-project" data-project="quizHtml">ðŸŽ¯ Quiz HTML</button>
-                    <button class="btn-symbol btn-project" data-project="quizCss">ðŸŽ¨ Quiz CSS</button>
-                    <button class="btn-symbol btn-project" data-project="quizJs">âš¡ Quiz JS</button>
-                    <button class="btn-symbol btn-project" data-project="quizWeb">ðŸŒ Quiz Web</button>
+                    <button class="btn-symbol btn-project" data-project="calc"> Calculatrice</button>
+                    <button class="btn-symbol btn-project" data-project="login"> Login</button>
+                    <button class="btn-symbol btn-project" data-project="portfolio"> Portfolio</button>
+                    <button class="btn-symbol btn-project" data-project="bouton"> Boutons</button>
+                    <button class="btn-symbol btn-project" data-project="profil"> Profil</button>
+                    <button class="btn-symbol btn-project" data-project="contact"> Contact</button>
+                    <button class="btn-symbol btn-project" data-project="galerie"> Galerie</button>
+                    <button class="btn-symbol btn-project" data-project="horloge"> Horloge</button>
+                    <button class="btn-symbol btn-project" data-project="compteur"> Compteur</button>
+                    <button class="btn-symbol btn-project" data-project="todo"> To-Do</button>
+                    <button class="btn-symbol btn-project" data-project="menu"> Menu</button>
+                    <button class="btn-symbol btn-project" data-project="typing"> Typing</button>
+                    <button class="btn-symbol btn-project" data-project="loader"> Loader</button>
+                    <button class="btn-symbol btn-project" data-project="accordeon"> FAQ</button>
+                    <button class="btn-symbol btn-project" data-project="tabs"> Onglets</button>
+                    <button class="btn-symbol btn-project" data-project="modal"> Modal</button>
+                    <button class="btn-symbol btn-project" data-project="quizHtml"> Quiz HTML</button>
+                    <button class="btn-symbol btn-project" data-project="quizCss"> Quiz CSS</button>
+                    <button class="btn-symbol btn-project" data-project="quizJs"> Quiz JS</button>
+                    <button class="btn-symbol btn-project" data-project="quizWeb"> Quiz Web</button>
                 </div>
             </div>
+            </div>
 
-
-
-            <button type="button" class="btn-virtia" id="btnVirtIA" aria-label="Ouvrir VirtIA">
-                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-                <span>VirtIA</span>
+            <button type="button" class="barre-fleche" data-fleche="droite" tabindex="-1" aria-label="Défiler les boutons de code vers la droite">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
         </div>
 
         <!-- ========================================= -->
-        <!-- HEADER ÉDITEUR (onglets + Save/Export) -->
+        <!-- BARRE 2 : OUTILS (actions + slides) -->
         <!-- ========================================= -->
-        <div class="editor-header-wrapper">
-            <div class="editor-tabs" id="editorHeader"></div>
-            <div class="editor-actions">
+        <div class="barre barre-outils" data-barre="outils" role="toolbar" aria-label="Barre 2 — outils">
+            <button type="button" class="barre-plier" data-plie="outils" aria-expanded="true" aria-controls="zoneOutils" title="Plier la barre Outils (Alt+2)">
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+            </button>
+
+            <span class="barre-label">Outils</span>
+
+            <button type="button" class="barre-fleche" data-fleche="gauche" tabindex="-1" aria-label="Défiler les outils vers la gauche">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="defile" id="zoneOutils" tabindex="0" role="group" aria-label="Outils. Flèches gauche et droite pour défiler.">
+                <div class="editor-actions">
                 <button class="btn-header-action" id="btnFolder" title="Dossier du projet">
                     <i class="fa-solid fa-folder"></i>
                     Folder
@@ -204,6 +222,14 @@
                     <i class="fa-solid fa-globe" aria-hidden="true"></i>
                     En ligne
                 </button>
+                <button class="btn-header-action" id="btnVersions" title="Sauvegarder mon code (10 versions en ligne)">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    Sauvegarder
+                </button>
+                <button class="btn-header-action" id="btnVirtIA" title="Ouvrir VirtIA (assistant IA)">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    VirtIA
+                </button>
                 <button class="btn-header-action" id="btnExportCode" title="Télécharger">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
                     Exporter
@@ -212,7 +238,40 @@
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
                     Save
                 </button>
+                </div>
             </div>
+
+            <button type="button" class="barre-fleche" data-fleche="droite" tabindex="-1" aria-label="Défiler les outils vers la droite">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="btn-play-footer" id="btnPlay" title="Lancer l'aperçu">
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                <span>Run</span>
+            </button>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- BARRE 3 : FICHIERS OUVERTS -->
+        <!-- ========================================= -->
+        <div class="barre barre-fichiers" data-barre="fichiers" aria-label="Barre 3 — fichiers ouverts">
+            <button type="button" class="barre-plier" data-plie="fichiers" aria-expanded="true" aria-controls="zoneFichiers" title="Plier la barre Fichiers (Alt+3)">
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+            </button>
+
+            <span class="barre-label">Fichiers</span>
+
+            <button type="button" class="barre-fleche" data-fleche="gauche" tabindex="-1" aria-label="Défiler les fichiers ouverts vers la gauche">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="defile" id="zoneFichiers" tabindex="0" role="group" aria-label="Fichiers ouverts. Flèches gauche et droite pour défiler.">
+                <div class="editor-tabs" id="editorHeader"></div>
+            </div>
+
+            <button type="button" class="barre-fleche" data-fleche="droite" tabindex="-1" aria-label="Défiler les fichiers ouverts vers la droite">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
         </div>
 
         <!-- ========================================= -->
@@ -220,16 +279,10 @@
         <!-- ========================================= -->
         <div class="editor-body" id="editorBody">
             <textarea id="codeInput" style="display:none;"></textarea>
+            <div class="rallonge" id="rallonge" hidden></div>
         </div>
     </div>
 </div>
-
-<!-- ========================================= -->
-<!-- BOUTON PLAY (mobile) -->
-<!-- ========================================= -->
-<button class="btn-play-footer" id="btnPlay" title="Lancer l'émulateur">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-</button>
 
 <!-- ========================================= -->
 <!-- SLIDE TÉLÉPHONE -->
@@ -260,7 +313,7 @@
             </button>
             <button class="btn-zoom-header" id="btnZoomOut" title="Zoom arrière">-</button>
             <button class="btn-zoom-header" id="btnZoomIn" title="Zoom avant">+</button>
-            <button class="btn-fermer" id="btnFermerSlide">âœ•</button>
+            <button class="btn-fermer" id="btnFermerSlide">✕</button>
         </div>
     </div>
 
@@ -588,7 +641,7 @@
     <p class="ia-alerte" id="ia-alerte" hidden></p>
 
     <form class="ia-pied" id="ia-form">
-        <textarea id="ia-input" rows="1" placeholder="Écris ton messageâ€¦" autocomplete="off" aria-label="Ton message"></textarea>
+        <textarea id="ia-input" rows="1" placeholder="Écris ton message…" autocomplete="off" aria-label="Ton message"></textarea>
         <button type="submit" class="ia-envoyer" aria-label="Envoyer le message">
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
         </button>
@@ -631,7 +684,7 @@
             <i class="fa-solid fa-folder-tree" aria-hidden="true"></i>
             <div>
                 <h3 id="fldTitre">Folder</h3>
-                <small>VirtEmulator</small>
+                <small>3 projets maximum</small>
             </div>
         </div>
         <button type="button" class="fld-fermer" id="fldFermer" aria-label="Fermer le dossier">
@@ -640,12 +693,43 @@
     </div>
 
     <div class="fld-corps">
-        <div class="fld-arbre" id="fldArbre" role="tree" aria-label="Arborescence du projet VirtEmulator"></div>
-    </div>
 
-    <div class="fld-pied">
-        <span class="fld-selection" id="fldSelection">Aucun fichier sélectionné</span>
-        <button type="button" class="fld-btn-ouvrir" id="fldOuvrir" disabled>Ouvrir</button>
+        <!-- Vue 1 : mes projets -->
+        <div class="fld-vue" id="fldVueListe">
+            <div class="fld-liste-tete">
+                <span>Mes projets</span>
+                <span class="fld-compteur" id="fldCompteur">0 / 3</span>
+            </div>
+
+            <button type="button" class="fld-nouveau" id="fldNouveau">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Nouveau projet</span>
+            </button>
+
+            <form class="fld-form" id="fldFormProjet" hidden>
+                <label for="fldNomProjet">Nom du projet</label>
+                <input type="text" id="fldNomProjet" maxlength="40" placeholder="ex : Mon portfolio" autocomplete="off">
+                <p class="fld-aide">Tu choisiras la page d’accueil dans le projet.</p>
+                <div class="fld-form-actions">
+                    <button type="button" class="fld-annuler" id="fldAnnulerProjet">Annuler</button>
+                    <button type="submit" class="fld-valider" id="fldCreerProjet">Créer</button>
+                </div>
+            </form>
+
+            <div class="fld-projets" id="fldProjets"></div>
+        </div>
+
+        <!-- Vue 2 : le projet ouvert -->
+        <div class="fld-vue" id="fldVueProjet" hidden>
+            <button type="button" class="fld-retour" id="fldRetour">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span>Tous les projets</span>
+            </button>
+
+            <div class="fld-entete-projet" id="fldEnteteProjet"></div>
+
+            <div class="fld-arbre" id="fldArbre" role="tree" aria-label="Arborescence du projet"></div>
+        </div>
     </div>
 </div>
 
@@ -680,14 +764,14 @@
 <!-- ========================================= -->
 <div class="site-panel" id="sitePanel" role="dialog" aria-modal="true" aria-labelledby="siteTitre">
     <div class="fld-entete">
-        <button class="btn-retour-slide" type="button" hidden aria-label="Revenir au slide précédent">
+        <button class="btn-retour-slide" type="button" hidden aria-label="Revenir au slide précédent" title="Retour">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         </button>
         <div class="fld-id">
             <i class="fa-solid fa-globe" aria-hidden="true"></i>
             <div>
-                <h3 id="siteTitre">En ligne</h3>
-                <small>Rendre mon site accessible</small>
+                <h3 id="siteTitre">Publier mon site</h3>
+                <small>Un lien par projet</small>
             </div>
         </div>
         <button type="button" class="fld-fermer" id="siteFermer" aria-label="Fermer">
@@ -698,24 +782,37 @@
     <div class="site-corps">
         <p class="site-statut" id="siteStatut">Ce projet n'est pas encore en ligne.</p>
 
-        <h4 class="site-section">Publier mon site</h4>
+        <div id="siteZoneInitiale">
+            <div class="site-champ">
+                <label for="siteCode">Nom du site</label>
+                <div class="site-deux">
+                    <span class="site-prefixe">virttech.site/l/</span>
+                    <input type="text" id="siteCode" maxlength="60" placeholder="mon-portfolio" autocomplete="off">
+                </div>
+                <small>Le lien ne changera plus après la première publication.</small>
+            </div>
 
-        <div class="site-champ">
-            <label for="siteCode">Code du site</label>
-            <input type="text" id="siteCode" maxlength="60" placeholder="mon-portfolio" autocomplete="off">
-            <small>Le lien sera : virttech.site/l/&lt;code&gt;/</small>
+            <div class="site-champ">
+                <label for="siteEntree">Page d'accueil</label>
+                <select id="siteEntree"></select>
+                <small>C'est la page qui s'ouvre sur le lien.</small>
+            </div>
+
+            <div class="site-champ">
+                <label for="siteCommit">Message de mise en ligne</label>
+                <input type="text" id="siteCommit" maxlength="100" placeholder="ex : première mise en ligne" autocomplete="off">
+            </div>
+
+            <button type="button" class="site-btn-principal" id="sitePublier">Publier</button>
         </div>
 
-        <div class="site-champ">
-            <label for="siteEntree">Page d'accueil</label>
-            <select id="siteEntree"></select>
-            <small>C'est la page qui s'ouvre sur le lien.</small>
-        </div>
+        <div id="siteZoneMaj" hidden>
+            <div class="site-champ">
+                <label for="siteCommitMaj">Message de mise à jour</label>
+                <input type="text" id="siteCommitMaj" maxlength="100" placeholder="ex : correction du menu" autocomplete="off">
+            </div>
 
-        <div class="site-champ">
-            <label for="siteSecret">Code secret (republier / supprimer)</label>
-            <input type="text" id="siteSecret" maxlength="40" placeholder="au moins 4 caractères" autocomplete="off">
-            <small>Garde-le : il protège ton site.</small>
+            <button type="button" class="site-btn-principal" id="siteMettreAJour">Mettre à jour</button>
         </div>
 
         <div class="site-lien" id="siteLien" hidden>
@@ -726,51 +823,60 @@
             </div>
         </div>
 
-        <p class="site-info">
-            Tous les fichiers texte (HTML, CSS, JS, JSON, SVG…) sauf images et sons.<br>
-            Pour une image, mets son lien direct : <code>&lt;img src="https://..."&gt;</code>.
-        </p>
-
-        <h4 class="site-section">Sauvegarder mon code</h4>
-
-        <p class="site-aide">Enregistre ton projet sur le serveur, sans le publier. Un code à 4 chiffres te permet de le récupérer plus tard.</p>
-
-        <div class="site-champ">
-            <label for="sauvegardeCode">Code à 4 chiffres</label>
-            <input type="text" id="sauvegardeCode" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off">
+        <div class="site-etat" id="siteEtat" hidden>
+            <span class="site-etat-texte" id="siteEtatTexte">En ligne</span>
+            <label class="site-bascule" title="Activer ou désactiver">
+                <input type="checkbox" id="siteActif" checked>
+                <span class="site-rail"></span>
+            </label>
         </div>
 
-        <button type="button" class="site-btn-secondaire" id="siteSauvegarder">Save my code</button>
-        <p class="site-message" id="sauvegardeMessage"></p>
+        <p class="site-info" id="siteDerniere"></p>
+        <p class="site-message" id="siteMessage"></p>
 
-        <h4 class="site-section">Récupérer</h4>
-
-        <div class="site-champ">
-            <label for="recupSlug">Un site publié : code du site + code secret</label>
-            <div class="site-deux">
-                <input type="text" id="recupSlug" placeholder="code du site" autocomplete="off">
-                <input type="text" id="recupSecret" placeholder="code secret" autocomplete="off">
-            </div>
-            <button type="button" class="site-btn-secondaire" id="recupSite">Récupérer le site</button>
-        </div>
-
-        <div class="site-champ">
-            <label for="recupCode">Une sauvegarde : code à 4 chiffres</label>
-            <input type="text" id="recupCode" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off">
-            <button type="button" class="site-btn-secondaire" id="recupSauvegarde">Récupérer la sauvegarde</button>
-        </div>
-
-        <p class="site-message" id="recupMessage"></p>
-
-        <div class="site-recup-actions" id="recupActions" hidden>
-            <button type="button" id="recupCharger">Charger dans l'éditeur</button>
-            <button type="button" id="recupZip">Télécharger le ZIP</button>
+        <div class="site-danger" id="siteZoneDanger" hidden>
+            <button type="button" class="site-supprimer" id="siteSupprimer">Supprimer le site</button>
         </div>
     </div>
+</div>
 
-    <div class="site-actions">
-        <button type="button" class="site-publier" id="sitePublier">Publier</button>
-        <button type="button" class="site-supprimer" id="siteSupprimer" hidden>Supprimer</button>
+<!-- ========================================= -->
+<!-- SLIDE SAUVEGARDER MON CODE (versions en ligne) -->
+<!-- ========================================= -->
+<div class="versions-panel" id="versionsPanel" role="dialog" aria-modal="true" aria-labelledby="versionsTitre">
+    <div class="fld-entete">
+        <button class="btn-retour-slide" type="button" hidden aria-label="Revenir au slide précédent" title="Retour">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </button>
+        <div class="fld-id">
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            <div>
+                <h3 id="versionsTitre">Sauvegarder mon code</h3>
+                <small>10 versions par projet, en ligne</small>
+            </div>
+        </div>
+        <button type="button" class="fld-fermer" id="versionsFermer" aria-label="Fermer">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <div class="versions-corps">
+        <label class="versions-label" for="versionsCommentaire">Commentaire (optionnel)</label>
+        <input type="text" class="versions-champ" id="versionsCommentaire" maxlength="100" placeholder="ex : menu terminé" autocomplete="off">
+
+        <button type="button" class="versions-enregistrer" id="versionsEnregistrer">
+            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+            <span>Sauvegarder une version</span>
+        </button>
+
+        <p class="versions-message" id="versionsMessage"></p>
+
+        <div class="versions-tete">
+            <span>Historique</span>
+            <span class="versions-compteur" id="versionsCompteur">0 / 10</span>
+        </div>
+
+        <div class="versions-liste" id="versionsListe"></div>
     </div>
 </div>
 
@@ -849,14 +955,16 @@
 <!-- 4. Toolbar (logique) -->
 <script src="/js/toolsemulator.js"></script>
 
-<!-- 5. Émulateur (cÅ“ur) -->
+<!-- 5. Émulateur (cœur) -->
 <script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
 <script src="/js/mediaStore.js"></script>
 <script src="/js/dialogue.js"></script>
-<script src="/js/emulateur-pc.js"></script>
+<script src="/js/emulateur-pc.js?v=6"></script>
 <script src="/js/pc-boost.js"></script>
-<script src="/js/site-publie.js"></script>
+<script src="/js/pc-barres.js?v=5"></script>
+<script src="/js/site-publie.js?v=2"></script>
+<script src="/js/versions-pc.js?v=1"></script>
 <script src="/js/virtia-contexte.js"></script>
 <script>window.VIRTIA_MODE = "code";</script>
 <script src="/js/virtia-chat-pc.js"></script>

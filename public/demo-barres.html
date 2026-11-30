@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — Espace de code en 3 barres | VirtTech</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+
+<style>
+    :root {
+        --or: #D4AF37;
+        --ombre: #161F27;
+        --barre: #1b252e;
+        --bord: rgba(255, 255, 255, .07);
+        --texte: #cfd8de;
+        --metal: #7b8891;
+        --panneau: 40vw;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: #0c141b;
+        color: var(--texte);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* =========================================
+       BANDEAU DE DÉMO + OPTIONS
+       ========================================= */
+    .bandeau-demo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 9px 14px;
+        background: var(--ombre);
+        border-bottom: 1px solid rgba(212, 175, 55, .3);
+        font-size: .76rem;
+        flex: none;
+    }
+
+    .bandeau-demo > i { color: var(--or); }
+    .bandeau-demo strong { color: var(--or); }
+
+    .bandeau-options {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .aide-barres {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: .7rem;
+        color: var(--metal);
+    }
+
+    .aide-barres i { color: rgba(212, 175, 55, .7); }
+
+    .option {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, .12);
+        background: rgba(255, 255, 255, .04);
+        color: var(--texte);
+        font-family: inherit;
+        font-size: .7rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .option:hover { border-color: rgba(212, 175, 55, .55); color: #fff; background: rgba(212, 175, 55, .12); }
+    .option i { color: var(--or); font-size: .7rem; }
+    .option b { color: #fff; font-weight: 700; }
+
+    /* =========================================
+       ATELIER : colonne code + panneau
+       ========================================= */
+    .atelier {
+        flex: 1 1 auto;
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        min-height: 0;
+    }
+
+    .colonne-code {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--ombre);
+        border: 1px solid rgba(255, 255, 255, .06);
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    /* =========================================
+       LES 3 BARRES (base commune)
+       ========================================= */
+    .barre {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 50px;
+        min-height: 50px;
+        padding: 0 8px;
+        background: var(--barre);
+        border-bottom: 1px solid var(--bord);
+        flex: none;
+        transition: height .22s ease, min-height .22s ease, opacity .18s ease;
+    }
+
+    /* La barre 1 garde le menu des langues au-dessus des autres barres */
+    .barre-code { z-index: 25; }
+
+    /* Barre pliée : hauteur nulle, l'éditeur récupère la place */
+    .barre.pliee {
+        height: 0;
+        min-height: 0;
+        padding: 0 8px;
+        border-bottom-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    /* ---------- Défilement clair : barre fine visible + flèches ---------- */
+    .defile {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(212, 175, 55, .5) rgba(255, 255, 255, .05);
+        border-radius: 6px;
+    }
+
+    .defile::-webkit-scrollbar { height: 5px; }
+    .defile::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); border-radius: 3px; }
+    .defile::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, .5); border-radius: 3px; }
+    .defile::-webkit-scrollbar-thumb:hover { background: var(--or); }
+
+    .defile:focus { outline: none; }
+
+    .defile:focus-visible {
+        outline: 1px solid rgba(212, 175, 55, .65);
+        outline-offset: -2px;
+    }
+
+    .barre-fleche {
+        flex: none;
+        width: 22px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, .1);
+        border-radius: 7px;
+        background: rgba(255, 255, 255, .04);
+        color: var(--or);
+        font-size: .6rem;
+        cursor: pointer;
+        visibility: hidden;
+    }
+
+    .barre-fleche.visible { visibility: visible; }
+    .barre-fleche:hover { border-color: rgba(212, 175, 55, .6); background: rgba(212, 175, 55, .14); }
+
+    /* Bouton plier / déplier, à gauche de chaque barre */
+    .barre-plier {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 7px;
+        background: transparent;
+        color: var(--metal);
+        font-size: .58rem;
+        cursor: pointer;
+        transition: color .2s, border-color .2s;
+    }
+
+    .barre-plier:hover { color: var(--or); border-color: rgba(212, 175, 55, .55); }
+
+    /* Pastilles de rattrapage des barres pliées (dans l'éditeur) */
+    .rallonge {
+        position: absolute;
+        top: 8px;
+        right: 14px;
+        z-index: 30;
+        display: flex;
+        gap: 5px;
+    }
+
+    .rallonge[hidden] { display: none; }
+
+    .pastille {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 7px;
+        border: 1px solid rgba(212, 175, 55, .45);
+        background: rgba(16, 28, 38, .92);
+        color: #fff;
+        font-family: inherit;
+        font-size: .68rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .pastille:hover { background: rgba(212, 175, 55, .2); }
+    .pastille i { color: var(--or); font-size: .58rem; }
+
+    .barre-label {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        font-size: .6rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--or);
+        padding-right: 9px;
+        margin-right: 4px;
+        border-right: 1px solid rgba(255, 255, 255, .12);
+        white-space: nowrap;
+    }
+
+    body.sans-etiquettes .barre-label { display: none; }
+
+    /* =========================================
+       BARRE 1 — CODE
+       ========================================= */
+    .langues { position: relative; flex: none; }
+
+    .langue-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 9px;
+        border: 1px solid rgba(212, 175, 55, .5);
+        background: rgba(212, 175, 55, .12);
+        color: #fff;
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .langue-switch i { color: var(--or); font-size: .62rem; }
+
+    .langue-menu {
+        position: absolute;
+        top: calc(100% + 7px);
+        left: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        min-width: 158px;
+        padding: 5px;
+        border-radius: 11px;
+        background: #0e1b26;
+        border: 1px solid rgba(212, 175, 55, .35);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, .55);
+    }
+
+    .langue-menu[hidden] { display: none; }
+
+    .langue-menu button {
+        padding: 8px 10px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--texte);
+        font-family: inherit;
+        font-size: .78rem;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .langue-menu button:hover { background: rgba(212, 175, 55, .14); color: #fff; }
+    .langue-menu button.actif { color: var(--or); font-weight: 800; }
+
+    /* Variante : 4 groupes visibles d'un coup */
+    .langues-groupes { display: none; gap: 4px; flex: none; }
+
+    body.langues-groupes .langues { display: none; }
+    body.langues-groupes .langues-groupes { display: flex; }
+
+    .langue-onglet {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, .1);
+        background: rgba(255, 255, 255, .04);
+        color: var(--texte);
+        font-family: inherit;
+        font-size: .76rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .langue-onglet:hover { border-color: rgba(212, 175, 55, .5); color: #fff; }
+
+    .langue-onglet.actif {
+        border-color: rgba(212, 175, 55, .6);
+        background: rgba(212, 175, 55, .14);
+        color: #fff;
+    }
+
+    .symboles {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .groupe { display: flex; align-items: center; gap: 6px; }
+    .groupe[hidden] { display: none; }
+
+    .sym {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 11px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, .1);
+        background: rgba(255, 255, 255, .04);
+        color: var(--texte);
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .sym:hover {
+        border-color: rgba(212, 175, 55, .55);
+        background: rgba(212, 175, 55, .12);
+        color: #fff;
+    }
+
+    .sym i { color: var(--or); font-size: .8rem; width: 15px; text-align: center; }
+
+    /* =========================================
+       BARRE 2 — OUTILS
+       ========================================= */
+    .outil {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, .1);
+        background: rgba(255, 255, 255, .04);
+        color: var(--texte);
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        flex: none;
+        transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .outil:hover {
+        border-color: rgba(212, 175, 55, .55);
+        background: rgba(212, 175, 55, .12);
+        color: #fff;
+    }
+
+    .outil i { color: var(--or); font-size: .82rem; }
+
+    .outil.actif {
+        border-color: rgba(212, 175, 55, .6);
+        background: rgba(212, 175, 55, .16);
+        color: #fff;
+    }
+
+    /* Variante : icônes seules */
+    body.outils-icones .outil span { display: none; }
+    body.outils-icones .outil { width: 34px; padding: 0; justify-content: center; }
+
+    /* Le défilement est porté par .defile, Run reste toujours visible */
+    .outil.run {
+        margin-left: 6px;
+        padding: 0 16px;
+        height: 34px;
+        border: none;
+        border-radius: 9px;
+        background: var(--or);
+        color: var(--ombre);
+        font-weight: 800;
+        transition: background .2s, transform .2s;
+    }
+
+    .outil.run:hover { background: #e6c455; transform: translateY(-1px); }
+    .outil.run i { color: var(--ombre); }
+
+    /* =========================================
+       BARRE 3 — FICHIERS OUVERTS
+       ========================================= */
+    .onglets {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .onglet {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 6px 0 12px;
+        border: 1px solid transparent;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px 8px 0 0;
+        background: rgba(255, 255, 255, .03);
+        color: #9aa8b2;
+        font-family: inherit;
+        font-size: .76rem;
+        white-space: nowrap;
+        cursor: pointer;
+        flex: none;
+    }
+
+    .onglet .nom { font-weight: 600; }
+
+    .onglet .fermer {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        font-size: .62rem;
+        color: #7b8891;
+    }
+
+    .onglet .fermer:hover { background: rgba(255, 107, 107, .18); color: #ff8080; }
+
+    .onglet:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+
+    .onglet.actif {
+        color: #fff;
+        border-color: rgba(212, 175, 55, .35);
+        border-bottom-color: var(--or);
+        background: rgba(212, 175, 55, .1);
+    }
+
+    .onglet.actif .fermer { color: var(--or); }
+
+    .onglets-vide {
+        font-size: .75rem;
+        font-style: italic;
+        color: var(--metal);
+        padding: 0 4px;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       ÉDITEUR
+       ========================================= */
+    .zone-editeur {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .zone-editeur .CodeMirror {
+        position: absolute;
+        inset: 0;
+        height: auto;
+        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        font-size: 13.5px;
+        line-height: 1.55;
+    }
+
+    .zone-editeur .CodeMirror-gutters { border-right: 1px solid rgba(255, 255, 255, .06); }
+
+    /* =========================================
+       PANNEAU (slide de droite 40 vw)
+       ========================================= */
+    .panneau {
+        flex: 0 0 auto;
+        width: var(--panneau);
+        min-width: 320px;
+        max-width: 70vw;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background: #101c26;
+        border: 1px solid rgba(212, 175, 55, .3);
+        border-radius: 23px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+        overflow: hidden;
+        animation: glisser .35s cubic-bezier(.22, .8, .3, 1);
+    }
+
+    .panneau[hidden] { display: none; }
+
+    @keyframes glisser {
+        from { transform: translateX(40px); opacity: 0; }
+        to { transform: none; opacity: 1; }
+    }
+
+    .poignee {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 8px;
+        cursor: col-resize;
+        z-index: 5;
+    }
+
+    .poignee::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 3px;
+        width: 2px;
+        height: 44px;
+        margin-top: -22px;
+        border-radius: 2px;
+        background: rgba(212, 175, 55, .45);
+    }
+
+    .poignee:hover::after { background: var(--or); }
+
+    body.redimensionnement { cursor: col-resize; user-select: none; }
+
+    .panneau-tete {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px;
+        border-bottom: 1px solid var(--bord);
+        flex: none;
+    }
+
+    .panneau-tete > i { color: var(--or); font-size: .95rem; }
+    .panneau-tete h2 { font-size: .92rem; color: #fff; font-weight: 700; }
+    .panneau-tete small { display: block; font-size: .7rem; color: var(--metal); margin-top: 2px; }
+
+    .panneau-fermer {
+        margin-left: auto;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, .12);
+        background: rgba(255, 255, 255, .04);
+        color: var(--texte);
+        font-family: inherit;
+        font-size: .8rem;
+        cursor: pointer;
+        flex: none;
+    }
+
+    .panneau-fermer:hover { border-color: rgba(212, 175, 55, .6); color: var(--or); }
+
+    .panneau-corps {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px;
+        font-size: .84rem;
+        line-height: 1.65;
+    }
+
+    .panneau-corps p { margin-bottom: 12px; }
+    .panneau-corps strong { color: #fff; }
+
+    .lien-demo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+        padding: 9px 12px;
+        border-radius: 9px;
+        border: 1px solid rgba(212, 175, 55, .4);
+        background: rgba(212, 175, 55, .1);
+        color: #fff;
+        font-size: .78rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .lien-demo:hover { background: rgba(212, 175, 55, .2); }
+    .lien-demo i { color: var(--or); }
+
+    /* =========================================
+       TOAST (jamais d'alerte native)
+       ========================================= */
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translate(-50%, 10px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s, transform .25s;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--or);
+        background: #0b2534;
+        color: #fff;
+        font-size: .82rem;
+        z-index: 50;
+        max-width: 80vw;
+    }
+
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    /* =========================================
+       PETITS ÉCRANS
+       ========================================= */
+    @media (max-width: 900px) {
+        .atelier { flex-direction: column; }
+        .panneau { width: auto; min-width: 0; max-width: none; border-radius: 18px; animation: none; }
+        .poignee { display: none; }
+        .bandeau-options { margin-left: 0; }
+    }
+</style>
+</head>
+<body>
+
+<!-- =========================================
+     BANDEAU DE DÉMO
+     ========================================= -->
+<div class="bandeau-demo">
+    <i class="fa-solid fa-flask" aria-hidden="true"></i>
+    <span><strong>Démo</strong> — espace de code en 3 barres (VirtEmulator PC). Aucune donnée, rien n'est branché sur le site.</span>
+
+    <span class="aide-barres">
+        <i class="fa-solid fa-keyboard" aria-hidden="true"></i>
+        Alt+1 / 2 / 3 : plier une barre · Alt+0 : toutes · ← → : défiler
+    </span>
+
+    <div class="bandeau-options">
+        <button type="button" class="option" data-option="langues">
+            <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+            Langues : <b>menu</b>
+        </button>
+        <button type="button" class="option" data-option="onglets">
+            <i class="fa-solid fa-tag" aria-hidden="true"></i>
+            Onglets : <b>nom</b>
+        </button>
+        <button type="button" class="option" data-option="outils">
+            <i class="fa-solid fa-icons" aria-hidden="true"></i>
+            Outils : <b>libellés</b>
+        </button>
+        <button type="button" class="option" data-option="etiquettes">
+            <i class="fa-solid fa-heading" aria-hidden="true"></i>
+            Étiquettes : <b>oui</b>
+        </button>
+    </div>
+</div>
+
+<!-- =========================================
+     ATELIER
+     ========================================= -->
+<div class="atelier">
+
+    <section class="colonne-code">
+
+        <!-- ============ BARRE 1 : CODE ============ -->
+        <div class="barre barre-code" data-barre="code" role="toolbar" aria-label="Barre 1 — code">
+            <button type="button" class="barre-plier" data-plie="code" aria-expanded="true" aria-controls="zoneCode" title="Plier la barre Code (Alt+1)">
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+            </button>
+
+            <span class="barre-label">Code</span>
+
+            <div class="langues">
+                <button type="button" class="langue-switch" id="langueSwitch" aria-haspopup="true" aria-expanded="false">
+                    <span id="langueCourante">HTML</span>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="langue-menu" id="langueMenu" hidden role="menu"></div>
+            </div>
+
+            <div class="langues-groupes" id="languesGroupes"></div>
+
+            <button type="button" class="barre-fleche" data-fleche="gauche" tabindex="-1" aria-label="Défiler les boutons de code vers la gauche">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="defile" id="zoneCode" tabindex="0" role="group" aria-label="Boutons de code. Flèches gauche et droite pour défiler.">
+                <div class="symboles" id="symboles"></div>
+            </div>
+
+            <button type="button" class="barre-fleche" data-fleche="droite" tabindex="-1" aria-label="Défiler les boutons de code vers la droite">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- ============ BARRE 2 : OUTILS ============ -->
+        <div class="barre barre-outils" data-barre="outils" role="toolbar" aria-label="Barre 2 — outils">
+            <button type="button" class="barre-plier" data-plie="outils" aria-expanded="true" aria-controls="zoneOutils" title="Plier la barre Outils (Alt+2)">
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+            </button>
+
+            <span class="barre-label">Outils</span>
+
+            <button type="button" class="barre-fleche" data-fleche="gauche" tabindex="-1" aria-label="Défiler les outils vers la gauche">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="defile" id="zoneOutils" tabindex="0" role="group" aria-label="Outils. Flèches gauche et droite pour défiler.">
+                <button type="button" class="outil" data-slide="dossier" title="Gestionnaire de projets">
+                    <i class="fa-solid fa-folder" aria-hidden="true"></i><span>Folder</span>
+                </button>
+                <button type="button" class="outil" data-slide="console" title="Console d'erreurs">
+                    <i class="fa-solid fa-terminal" aria-hidden="true"></i><span>Console</span>
+                </button>
+                <button type="button" class="outil" data-slide="enligne" title="Publier mon site">
+                    <i class="fa-solid fa-globe" aria-hidden="true"></i><span>En ligne</span>
+                </button>
+                <button type="button" class="outil" data-slide="virtia" title="Ouvrir VirtIA">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>VirtIA</span>
+                </button>
+                <button type="button" class="outil" data-action="save" title="Enregistrer le projet">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Save</span>
+                </button>
+                <button type="button" class="outil" data-action="export" title="Télécharger le fichier">
+                    <i class="fa-solid fa-download" aria-hidden="true"></i><span>Exporter</span>
+                </button>
+                <button type="button" class="outil" data-action="zip" title="Exporter le projet en ZIP">
+                    <i class="fa-solid fa-file-zipper" aria-hidden="true"></i><span>ZIP</span>
+                </button>
+                <button type="button" class="outil" data-action="import" title="Importer un ZIP">
+                    <i class="fa-solid fa-file-import" aria-hidden="true"></i><span>Importer</span>
+                </button>
+                <button type="button" class="outil" data-action="format" title="Formater le fichier">
+                    <i class="fa-solid fa-align-left" aria-hidden="true"></i><span>Formater</span>
+                </button>
+                <button type="button" class="outil" data-action="record" title="Enregistrer l'écran">
+                    <i class="fa-solid fa-circle-dot" aria-hidden="true"></i><span>Écran</span>
+                </button>
+            </div>
+
+            <button type="button" class="barre-fleche" data-fleche="droite" tabindex="-1" aria-label="Défiler les outils vers la droite">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="outil run" id="btnRun" title="Lancer l'émulateur">
+                <i class="fa-solid fa-play" aria-hidden="true"></i><span>Run</span>
+            </button>
+        </div>
+
+        <!-- ============ BARRE 3 : FICHIERS OUVERTS ============ -->
+        <div class="barre barre-fichiers" data-barre="fichiers" aria-label="Barre 3 — fichiers ouverts">
+            <button type="button" class="barre-plier" data-plie="fichiers" aria-expanded="true" aria-controls="zoneFichiers" title="Plier la barre Fichiers (Alt+3)">
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+            </button>
+
+            <span class="barre-label">Fichiers</span>
+
+            <button type="button" class="barre-fleche" data-fleche="gauche" tabindex="-1" aria-label="Défiler les fichiers ouverts vers la gauche">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="defile" id="zoneFichiers" tabindex="0" role="group" aria-label="Fichiers ouverts. Flèches gauche et droite pour défiler.">
+                <div class="onglets" id="onglets"></div>
+            </div>
+
+            <button type="button" class="barre-fleche" data-fleche="droite" tabindex="-1" aria-label="Défiler les fichiers ouverts vers la droite">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- ============ ÉDITEUR ============ -->
+        <div class="zone-editeur">
+            <textarea id="code"></textarea>
+            <div class="rallonge" id="rallonge" hidden></div>
+        </div>
+
+    </section>
+
+    <!-- ============ PANNEAU DE DROITE ============ -->
+    <aside class="panneau" id="panneau" aria-label="Panneau d'outil" hidden>
+        <div class="poignee" id="poignee" title="Glisser pour redimensionner"></div>
+
+        <div class="panneau-tete">
+            <i class="fa-solid fa-folder" id="panneauIcone" aria-hidden="true"></i>
+            <div>
+                <h2 id="panneauTitre">Folder</h2>
+                <small id="panneauSous">Panneau d'exemple</small>
+            </div>
+            <button type="button" class="panneau-fermer" id="panneauFermer" aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="panneau-corps" id="panneauCorps"></div>
+    </aside>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+
+<script>
+(function () {
+    'use strict';
+
+    /* =========================================================
+       1. DONNÉES DE LA BARRE 1
+       ========================================================= */
+
+    var BALISES = [
+        { t: 'Structure', c: '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8">\n  <title>Mon site</title>\n</head>\n<body>\n  \n</body>\n</html>' },
+        { t: '&lt;html&gt;', c: '<html>\n  \n</html>' },
+        { t: '&lt;head&gt;', c: '<head>\n  \n</head>' },
+        { t: '&lt;body&gt;', c: '<body>\n  \n</body>' },
+        { t: '&lt;title&gt;', c: '<title>Mon titre</title>' },
+        { t: '&lt;div&gt;', c: '<div>\n  \n</div>' },
+        { t: '&lt;p&gt;', c: '<p>Texte</p>' },
+        { t: '&lt;h1&gt;', c: '<h1>Titre</h1>' },
+        { t: '&lt;h2&gt;', c: '<h2>Sous-titre</h2>' },
+        { t: '&lt;span&gt;', c: '<span>texte</span>' },
+        { t: '&lt;a&gt;', c: '<a href="#">Lien</a>' },
+        { t: '&lt;img&gt;', c: '<img src="" alt="">' },
+        { t: '&lt;ul&gt;', c: '<ul>\n  <li>Item 1</li>\n  <li>Item 2</li>\n</ul>' },
+        { t: '&lt;ol&gt;', c: '<ol>\n  <li>Item 1</li>\n  <li>Item 2</li>\n</ol>' },
+        { t: '&lt;li&gt;', c: '<li>Item</li>' },
+        { t: '&lt;button&gt;', c: '<button>Clique</button>' },
+        { t: '&lt;input&gt;', c: '<input type="text" placeholder="">' },
+        { t: '&lt;form&gt;', c: '<form>\n  \n</form>' },
+        { t: '&lt;label&gt;', c: '<label>Libellé</label>' },
+        { t: '&lt;textarea&gt;', c: '<textarea></textarea>' },
+        { t: '&lt;select&gt;', c: '<select>\n  <option>Option 1</option>\n  <option>Option 2</option>\n</select>' },
+        { t: '&lt;br&gt;', c: '<br>' },
+        { t: '&lt;hr&gt;', c: '<hr>' },
+        { t: '&lt;strong&gt;', c: '<strong>Important</strong>' },
+        { t: '&lt;em&gt;', c: '<em>Italique</em>' },
+        { t: '&lt;table&gt;', c: '<table>\n  <tr>\n    <td>Cellule</td>\n  </tr>\n</table>' },
+        { t: '&lt;header&gt;', c: '<header>\n  \n</header>' },
+        { t: '&lt;section&gt;', c: '<section>\n  \n</section>' },
+        { t: '&lt;link&gt;', c: '<link rel="stylesheet" href="style.css">' },
+        { t: '&lt;script&gt;', c: '<script>\n  \n<\/script>' }
+    ];
+
+    var PROPRIETES = [
+        { t: 'color:', c: 'color: ;' },
+        { t: 'background:', c: 'background-color: ;' },
+        { t: 'font-size:', c: 'font-size: ;' },
+        { t: 'font-family:', c: 'font-family: ;' },
+        { t: 'font-weight:', c: 'font-weight: ;' },
+        { t: 'text-align:', c: 'text-align: ;' },
+        { t: 'text-decor:', c: 'text-decoration: ;' },
+        { t: 'margin:', c: 'margin: ;' },
+        { t: 'padding:', c: 'padding: ;' },
+        { t: 'border:', c: 'border: ;' },
+        { t: 'radius:', c: 'border-radius: ;' },
+        { t: 'shadow:', c: 'box-shadow: ;' },
+        { t: 'display:', c: 'display: ;' },
+        { t: 'flex:', c: 'flex: ;' },
+        { t: 'justify:', c: 'justify-content: ;' },
+        { t: 'align:', c: 'align-items: ;' },
+        { t: 'gap:', c: 'gap: ;' },
+        { t: 'grid:', c: 'grid-template-columns: ;' },
+        { t: 'width:', c: 'width: ;' },
+        { t: 'height:', c: 'height: ;' },
+        { t: 'max-width:', c: 'max-width: ;' },
+        { t: 'position:', c: 'position: ;' },
+        { t: 'top:', c: 'top: ;' },
+        { t: 'z-index:', c: 'z-index: ;' },
+        { t: 'overflow:', c: 'overflow: ;' },
+        { t: 'opacity:', c: 'opacity: ;' },
+        { t: 'transform:', c: 'transform: ;' },
+        { t: 'transition:', c: 'transition: ;' },
+        { t: 'animation:', c: 'animation: ;' },
+        { t: ':hover', c: ':hover {\n  \n}' }
+    ];
+
+    var ELEMENTS_JS = [
+        { t: 'console.log', c: 'console.log();' },
+        { t: 'let', c: 'let ' },
+        { t: 'const', c: 'const ' },
+        { t: 'function', c: 'function nom() {\n  \n}' },
+        { t: 'if', c: 'if () {\n  \n}' },
+        { t: 'for', c: 'for () {\n  \n}' },
+        { t: 'while', c: 'while () {\n  \n}' },
+        { t: 'getElementById', c: 'document.getElementById("");' },
+        { t: 'querySelector', c: 'document.querySelector("");' },
+        { t: 'addEventListener', c: 'addEventListener("click", function () {\n  \n});' }
+    ];
+
+    var PROJETS = [
+        { cle: 'calc', nom: 'Calculatrice', icone: 'fa-calculator' },
+        { cle: 'login', nom: 'Login', icone: 'fa-right-to-bracket' },
+        { cle: 'portfolio', nom: 'Portfolio', icone: 'fa-briefcase' },
+        { cle: 'bouton', nom: 'Boutons', icone: 'fa-hand-pointer' },
+        { cle: 'profil', nom: 'Profil', icone: 'fa-user' },
+        { cle: 'contact', nom: 'Contact', icone: 'fa-envelope' },
+        { cle: 'galerie', nom: 'Galerie', icone: 'fa-images' },
+        { cle: 'horloge', nom: 'Horloge', icone: 'fa-clock' },
+        { cle: 'compteur', nom: 'Compteur', icone: 'fa-hashtag' },
+        { cle: 'todo', nom: 'To-Do', icone: 'fa-list-check' },
+        { cle: 'menu', nom: 'Menu', icone: 'fa-bars' },
+        { cle: 'typing', nom: 'Typing', icone: 'fa-keyboard' },
+        { cle: 'loader', nom: 'Loader', icone: 'fa-spinner' },
+        { cle: 'accordeon', nom: 'FAQ', icone: 'fa-circle-question' },
+        { cle: 'tabs', nom: 'Onglets', icone: 'fa-table-columns' },
+        { cle: 'modal', nom: 'Modal', icone: 'fa-comment-dots' },
+        { cle: 'quizHtml', nom: 'Quiz HTML', icone: 'fa-bullseye' },
+        { cle: 'quizCss', nom: 'Quiz CSS', icone: 'fa-palette' },
+        { cle: 'quizJs', nom: 'Quiz JS', icone: 'fa-bolt' },
+        { cle: 'quizWeb', nom: 'Quiz Web', icone: 'fa-globe' }
+    ];
+
+    /* =========================================================
+       2. FICHIERS DU PROJET (faux projet de démo)
+       ========================================================= */
+
+    var fichiers = {
+        'index.html': '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8">\n  <title>Mon site</title>\n  <link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n  <h1>Bonjour VirtTech</h1>\n  <p>Modifie ce code, puis clique sur Run.</p>\n  <script src="js/app.js"><\/script>\n</body>\n</html>',
+        'css/style.css': 'body {\n  font-family: system-ui, sans-serif;\n  background: #161F27;\n  color: #fff;\n  padding: 40px;\n}\n\nh1 {\n  color: #D4AF37;\n}\n',
+        'js/app.js': 'console.log("Prêt.");\n'
+    };
+
+    var ouverts = ['index.html', 'css/style.css', 'js/app.js'];
+    var actif = 'index.html';
+
+    /* =========================================================
+       3. ÉTAT DE LA DÉMO
+       ========================================================= */
+
+    var langue = 'html';
+    var editor = null;
+
+    var NOMS_LANGUES = { html: 'HTML', css: 'CSS', js: 'JS', projets: 'Mini-projets' };
+
+    /* =========================================================
+       4. UTILITAIRES
+       ========================================================= */
+
+    function $(id) { return document.getElementById(id); }
+
+    function toast(message) {
+        var el = $('toast');
+        el.textContent = message;
+        el.classList.add('visible');
+
+        clearTimeout(el._minuteur);
+        el._minuteur = setTimeout(function () { el.classList.remove('visible'); }, 2200);
+    }
+
+    function nomCourt(chemin) {
+        var morceaux = chemin.split('/');
+        return morceaux[morceaux.length - 1];
+    }
+
+    function libelleOnglet(chemin) {
+        return document.body.classList.contains('onglets-chemin') ? chemin : nomCourt(chemin);
+    }
+
+    function modeDe(chemin) {
+        var ext = chemin.split('.').pop().toLowerCase();
+        if (ext === 'css') return 'css';
+        if (ext === 'js') return 'javascript';
+        if (ext === 'json') return { name: 'javascript', json: true };
+        return 'htmlmixed';
+    }
+
+    /* =========================================================
+       5. BARRE 1 — CONSTRUCTION DES BOUTONS
+       ========================================================= */
+
+    function boutonSymbole(texte, code, titre) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sym';
+        b.innerHTML = texte;
+        if (titre) b.title = titre;
+        b.addEventListener('click', function () { inserer(code); });
+        return b;
+    }
+
+    function boutonProjet(projet) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sym';
+        b.title = 'Créer le mini-projet ' + projet.nom;
+        b.innerHTML = '<i class="fa-solid ' + projet.icone + '" aria-hidden="true"></i>' + projet.nom;
+        b.addEventListener('click', function () { creerMiniProjet(projet); });
+        return b;
+    }
+
+    function construireBarre1() {
+        var conteneur = $('symboles');
+
+        var listeHTML = document.createElement('div');
+        listeHTML.className = 'groupe';
+        listeHTML.dataset.groupe = 'html';
+        BALISES.forEach(function (item) {
+            listeHTML.appendChild(boutonSymbole(item.t, item.c, 'Insérer ' + item.t));
+        });
+
+        var listeCSS = document.createElement('div');
+        listeCSS.className = 'groupe';
+        listeCSS.dataset.groupe = 'css';
+        listeCSS.hidden = true;
+        PROPRIETES.forEach(function (item) {
+            listeCSS.appendChild(boutonSymbole(item.t, item.c, 'Insérer ' + item.t));
+        });
+
+        var listeJS = document.createElement('div');
+        listeJS.className = 'groupe';
+        listeJS.dataset.groupe = 'js';
+        listeJS.hidden = true;
+        ELEMENTS_JS.forEach(function (item) {
+            listeJS.appendChild(boutonSymbole(item.t, item.c, 'Insérer ' + item.t));
+        });
+
+        var listeProjets = document.createElement('div');
+        listeProjets.className = 'groupe';
+        listeProjets.dataset.groupe = 'projets';
+        listeProjets.hidden = true;
+        PROJETS.forEach(function (projet) {
+            listeProjets.appendChild(boutonProjet(projet));
+        });
+
+        conteneur.append(listeHTML, listeCSS, listeJS, listeProjets);
+
+        // Menu déroulant des langues
+        var menu = $('langueMenu');
+        Object.keys(NOMS_LANGUES).forEach(function (cle) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.langue = cle;
+            b.textContent = NOMS_LANGUES[cle];
+            if (cle === langue) b.className = 'actif';
+            b.addEventListener('click', function () {
+                choisirLangue(cle);
+                fermerMenu();
+            });
+            menu.appendChild(b);
+        });
+
+        // Variante « 4 groupes visibles »
+        var groupes = $('languesGroupes');
+        Object.keys(NOMS_LANGUES).forEach(function (cle) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'langue-onglet' + (cle === langue ? ' actif' : '');
+            b.dataset.langue = cle;
+            b.textContent = NOMS_LANGUES[cle];
+            b.addEventListener('click', function () { choisirLangue(cle); });
+            groupes.appendChild(b);
+        });
+    }
+
+    function choisirLangue(cle) {
+        langue = cle;
+
+        $('langueCourante').textContent = NOMS_LANGUES[cle];
+
+        document.querySelectorAll('.langue-menu button').forEach(function (b) {
+            b.classList.toggle('actif', b.dataset.langue === cle);
+        });
+
+        document.querySelectorAll('.langue-onglet').forEach(function (b) {
+            b.classList.toggle('actif', b.dataset.langue === cle);
+        });
+
+        document.querySelectorAll('.groupe').forEach(function (groupe) {
+            groupe.hidden = groupe.dataset.groupe !== cle;
+        });
+
+        editor.refresh();
+        setTimeout(majToutesFleches, 0);
+    }
+
+    function ouvrirMenu() {
+        var menu = $('langueMenu');
+        menu.hidden = false;
+        $('langueSwitch').setAttribute('aria-expanded', 'true');
+    }
+
+    function fermerMenu() {
+        var menu = $('langueMenu');
+        menu.hidden = true;
+        $('langueSwitch').setAttribute('aria-expanded', 'false');
+    }
+
+    /* =========================================================
+       6. INSERTION DANS L'ÉDITEUR
+       ========================================================= */
+
+    function inserer(texte) {
+        if (!actif) {
+            toast('Ouvre ou crée un fichier d’abord.');
+            return;
+        }
+
+        editor.replaceSelection(texte);
+        editor.focus();
+    }
+
+    function creerMiniProjet(projet) {
+        var chemin = 'projet-' + projet.cle + '.html';
+
+        if (fichiers[chemin] === undefined) {
+            fichiers[chemin] = '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8">\n  <title>' + projet.nom + '</title>\n  <link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n  <h1>' + projet.nom + '</h1>\n  \n</body>\n</html>';
+        }
+
+        toast('Mini-projet « ' + projet.nom + ' » créé : ' + chemin);
+        ouvrirFichier(chemin);
+    }
+
+    /* =========================================================
+       7. BARRE 3 — ONGLETS
+       ========================================================= */
+
+    function rendreOnglets() {
+        var conteneur = $('onglets');
+        conteneur.innerHTML = '';
+
+        if (!ouverts.length) {
+            var vide = document.createElement('span');
+            vide.className = 'onglets-vide';
+            vide.textContent = 'Aucun fichier ouvert';
+            conteneur.appendChild(vide);
+            setTimeout(majToutesFleches, 0);
+            return;
+        }
+
+        ouverts.forEach(function (chemin) {
+            var onglet = document.createElement('div');
+            onglet.className = 'onglet' + (chemin === actif ? ' actif' : '');
+            onglet.title = chemin;
+
+            var nom = document.createElement('span');
+            nom.className = 'nom';
+            nom.textContent = libelleOnglet(chemin);
+
+            var fermer = document.createElement('span');
+            fermer.className = 'fermer';
+            fermer.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+            fermer.setAttribute('role', 'button');
+            fermer.setAttribute('aria-label', 'Fermer ' + nomCourt(chemin));
+
+            onglet.append(nom, fermer);
+
+            onglet.addEventListener('click', function (e) {
+                if (e.target.closest('.fermer')) {
+                    fermerOnglet(chemin);
+                    return;
+                }
+                ouvrirFichier(chemin);
+            });
+
+            conteneur.appendChild(onglet);
+        });
+
+        setTimeout(majToutesFleches, 0);
+    }
+
+    function ouvrirFichier(chemin) {
+        if (fichiers[chemin] === undefined) return;
+
+        if (actif && fichiers[actif] !== undefined && editor) {
+            fichiers[actif] = editor.getValue();
+        }
+
+        actif = chemin;
+
+        if (ouverts.indexOf(chemin) === -1) {
+            ouverts.push(chemin);
+        }
+
+        editor.setOption('mode', modeDe(chemin));
+        editor.setValue(fichiers[chemin] !== undefined ? fichiers[chemin] : '');
+        editor.setOption('readOnly', false);
+
+        rendreOnglets();
+        editor.refresh();
+    }
+
+    function fermerOnglet(chemin) {
+        ouverts = ouverts.filter(function (c) { return c !== chemin; });
+
+        if (actif === chemin) {
+            actif = ouverts.length ? ouverts[ouverts.length - 1] : null;
+
+            if (actif) {
+                editor.setOption('mode', modeDe(actif));
+                editor.setValue(fichiers[actif] !== undefined ? fichiers[actif] : '');
+            } else {
+                editor.setValue('');
+                editor.setOption('readOnly', 'nocursor');
+            }
+        }
+
+        rendreOnglets();
+        editor.refresh();
+    }
+
+    /* =========================================================
+       8. BARRE 2 — OUTILS
+       ========================================================= */
+
+    var PANNEAUX = {
+        dossier: {
+            icone: 'fa-folder',
+            titre: 'Folder',
+            sous: 'Gestionnaire de projets — 3 maximum',
+            corps: '<p>Le slide <strong>Folder</strong> devient le gestionnaire de projets : liste des trois projets, projet actif, sous-slide par projet avec arborescence, lien officiel et sauvegarde.</p>' +
+                   '<a class="lien-demo" href="/demo-slide-dossier.html"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Voir la maquette complète</a>'
+        },
+        console: {
+            icone: 'fa-terminal',
+            titre: 'Console',
+            sous: 'Erreurs et avertissements de l’aperçu',
+            corps: '<p>Le slide <strong>Console</strong> remplace la console flottante : liste des erreurs, compteur, bouton Effacer.</p>' +
+                   '<p>Rien à brancher pour l’instant, c’est un panneau de démonstration.</p>'
+        },
+        enligne: {
+            icone: 'fa-globe',
+            titre: 'En ligne',
+            sous: 'Publier mon site',
+            corps: '<p>Le slide <strong>Publier</strong> : nom du site, page d’accueil, message de commit obligatoire, lien officiel, bascule En ligne / Désactivé, versions publiées.</p>' +
+                   '<a class="lien-demo" href="/demo-slide-publier.html"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Voir la maquette complète</a>'
+        },
+        virtia: {
+            icone: 'fa-wand-magic-sparkles',
+            titre: 'VirtIA',
+            sous: 'Assistant IA du projet',
+            corps: '<p>Le slide <strong>VirtIA</strong> garde son moteur actuel : lecture du projet, corrections ciblées, bouton « Écrire dans le fichier ».</p>' +
+                   '<p>Sa place passe simplement du header à la <strong>barre 2</strong>, comme les autres outils.</p>'
+        }
+    };
+
+    function ouvrirPanneau(cle) {
+        var info = PANNEAUX[cle];
+        if (!info) return;
+
+        var panneau = $('panneau');
+
+        $('panneauIcone').className = 'fa-solid ' + info.icone;
+        $('panneauTitre').textContent = info.titre;
+        $('panneauSous').textContent = info.sous;
+        $('panneauCorps').innerHTML = info.corps;
+
+        panneau.hidden = false;
+        panneau.dataset.panneau = cle;
+
+        document.querySelectorAll('.outil[data-slide]').forEach(function (b) {
+            b.classList.toggle('actif', b.dataset.slide === cle);
+        });
+
+        setTimeout(function () { if (editor) editor.refresh(); }, 60);
+    }
+
+    function fermerPanneau() {
+        $('panneau').hidden = true;
+        delete $('panneau').dataset.panneau;
+
+        document.querySelectorAll('.outil[data-slide]').forEach(function (b) {
+            b.classList.remove('actif');
+        });
+
+        setTimeout(function () { if (editor) editor.refresh(); }, 60);
+    }
+
+    var MESSAGES_OUTILS = {
+        save: 'Save — sauvegarde du projet',
+        export: 'Exporter — téléchargement du fichier actif',
+        zip: 'ZIP — export du projet complet',
+        import: 'Importer — lecture d’un ZIP',
+        format: 'Formater — mise en forme du fichier',
+        record: 'Écran — enregistrement de la démonstration'
+    };
+
+    /* =========================================================
+       9. REDIMENSIONNEMENT DU PANNEAU
+       ========================================================= */
+
+    function appliquerLargeur(largeur) {
+        var max = Math.floor(window.innerWidth * 0.7);
+        var propre = Math.min(max, Math.max(320, Math.round(largeur)));
+
+        document.documentElement.style.setProperty('--panneau', propre + 'px');
+
+        try { localStorage.setItem('demo_barres_panneau', String(propre)); } catch (e) { /* plein */ }
+        if (editor) editor.refresh();
+    }
+
+    function activerPoignee() {
+        var poignee = $('poignee');
+        var panneau = $('panneau');
+
+        poignee.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+
+            var depart = e.clientX;
+            var largeurDepart = panneau.getBoundingClientRect().width;
+
+            function deplacer(ev) {
+                appliquerLargeur(largeurDepart + (depart - ev.clientX));
+            }
+
+            function relacher() {
+                document.removeEventListener('pointermove', deplacer);
+                document.removeEventListener('pointerup', relacher);
+                document.body.classList.remove('redimensionnement');
+            }
+
+            document.body.classList.add('redimensionnement');
+            document.addEventListener('pointermove', deplacer);
+            document.addEventListener('pointerup', relacher);
+        });
+    }
+
+    /* =========================================================
+       10. OPTIONS DE DÉMO
+       ========================================================= */
+
+    var OPTIONS = {
+        langues: {
+            alterne: false,
+            classe: 'langues-groupes',
+            libelles: ['menu', '4 groupes']
+        },
+        onglets: {
+            alterne: false,
+            classe: 'onglets-chemin',
+            libelles: ['nom', 'chemin']
+        },
+        outils: {
+            alterne: false,
+            classe: 'outils-icones',
+            libelles: ['libellés', 'icônes']
+        },
+        etiquettes: {
+            alterne: false,
+            classe: 'sans-etiquettes',
+            libelles: ['oui', 'non']
+        }
+    };
+
+    function construireOptions() {
+        document.querySelectorAll('.option').forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                var cle = bouton.dataset.option;
+                var option = OPTIONS[cle];
+                if (!option) return;
+
+                option.alterne = !option.alterne;
+                document.body.classList.toggle(option.classe, option.alterne);
+
+                bouton.querySelector('b').textContent = option.libelles[option.alterne ? 1 : 0];
+
+                if (cle === 'onglets') rendreOnglets();
+
+                setTimeout(function () { if (editor) editor.refresh(); }, 60);
+            });
+        });
+    }
+
+    /* =========================================================
+       11. BARRES : PLIER / DÉPLIER + DÉFILEMENT CLAIR
+       ========================================================= */
+
+    var CLE_PLIEES = 'demo_barres_pliees';
+    var BARRES = [];
+
+    function initialiserBarres() {
+        ['code', 'outils', 'fichiers'].forEach(function (cle) {
+            var barre = document.querySelector('.barre[data-barre="' + cle + '"]');
+            if (!barre) return;
+
+            var etiquette = barre.querySelector('.barre-label');
+
+            var objet = {
+                cle: cle,
+                nom: etiquette ? etiquette.textContent.trim() : cle,
+                barre: barre,
+                defile: barre.querySelector('.defile'),
+                plier: barre.querySelector('.barre-plier'),
+                gauche: barre.querySelector('.barre-fleche[data-fleche="gauche"]'),
+                droite: barre.querySelector('.barre-fleche[data-fleche="droite"]')
+            };
+
+            if (!objet.defile || !objet.plier) return;
+
+            BARRES.push(objet);
+            brancherBarre(objet);
+        });
+
+        restaurerPliage();
+        majToutesFleches();
+    }
+
+    function brancherBarre(b) {
+        function pas() {
+            return Math.max(160, Math.round(b.defile.clientWidth * 0.7));
+        }
+
+        b.plier.addEventListener('click', function () { basculerPliage(b); });
+
+        b.gauche.addEventListener('click', function () {
+            b.defile.scrollBy({ left: -pas(), behavior: 'smooth' });
+        });
+
+        b.droite.addEventListener('click', function () {
+            b.defile.scrollBy({ left: pas(), behavior: 'smooth' });
+        });
+
+        // Défilement au clavier quand la zone est sélectionnée
+        b.defile.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                b.defile.scrollBy({ left: pas(), behavior: 'smooth' });
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                b.defile.scrollBy({ left: -pas(), behavior: 'smooth' });
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                b.defile.scrollTo({ left: 0, behavior: 'smooth' });
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                b.defile.scrollTo({ left: b.defile.scrollWidth, behavior: 'smooth' });
+            }
+        });
+
+        // Un bouton qui prend le focus reste visible
+        b.defile.addEventListener('focusin', function (e) {
+            if (e.target === b.defile) return;
+            e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+
+        b.defile.addEventListener('scroll', function () { majFleches(b); }, { passive: true });
+    }
+
+    function majFleches(b) {
+        var max = b.defile.scrollWidth - b.defile.clientWidth;
+
+        if (max <= 4) {
+            b.gauche.classList.remove('visible');
+            b.droite.classList.remove('visible');
+            return;
+        }
+
+        b.gauche.classList.toggle('visible', b.defile.scrollLeft > 4);
+        b.droite.classList.toggle('visible', b.defile.scrollLeft < max - 4);
+    }
+
+    function majToutesFleches() {
+        BARRES.forEach(majFleches);
+    }
+
+    function basculerPliage(b) {
+        appliquerPliage(b, !b.barre.classList.contains('pliee'));
+    }
+
+    function appliquerPliage(b, plie) {
+        b.barre.classList.toggle('pliee', plie);
+        b.plier.setAttribute('aria-expanded', String(!plie));
+
+        if (plie && !$('langueMenu').hidden) fermerMenu();
+
+        enregistrerPliage();
+        rendreRallonge();
+        majToutesFleches();
+
+        setTimeout(function () { if (editor) editor.refresh(); }, 260);
+    }
+
+    function etatPliees() {
+        return BARRES
+            .filter(function (b) { return b.barre.classList.contains('pliee'); })
+            .map(function (b) { return b.cle; });
+    }
+
+    function enregistrerPliage() {
+        try { localStorage.setItem(CLE_PLIEES, JSON.stringify(etatPliees())); } catch (e) { /* plein */ }
+    }
+
+    function restaurerPliage() {
+        var pliees = [];
+        try { pliees = JSON.parse(localStorage.getItem(CLE_PLIEES) || '[]') || []; } catch (e) { pliees = []; }
+
+        BARRES.forEach(function (b) {
+            if (pliees.indexOf(b.cle) === -1) return;
+            b.barre.classList.add('pliee');
+            b.plier.setAttribute('aria-expanded', 'false');
+        });
+
+        rendreRallonge();
+    }
+
+    function rendreRallonge() {
+        var zone = $('rallonge');
+        var pliees = BARRES.filter(function (b) { return b.barre.classList.contains('pliee'); });
+
+        zone.innerHTML = '';
+
+        if (!pliees.length) {
+            zone.hidden = true;
+            return;
+        }
+
+        pliees.forEach(function (b) {
+            var bouton = document.createElement('button');
+            bouton.type = 'button';
+            bouton.className = 'pastille';
+            bouton.title = 'Rouvrir la barre ' + b.nom;
+            bouton.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>' + b.nom;
+            bouton.addEventListener('click', function () { appliquerPliage(b, false); });
+            zone.appendChild(bouton);
+        });
+
+        zone.hidden = false;
+    }
+
+    function brancherRaccourcisBarres() {
+        document.addEventListener('keydown', function (e) {
+            if (!e.altKey || e.ctrlKey || e.metaKey) return;
+
+            // e.key dépend du clavier (AZERTY : Alt+1 donne « & »),
+            // e.code suit la position physique de la touche : on accepte les deux.
+            var parTouche = { '1': 'code', '2': 'outils', '3': 'fichiers' };
+            var parCode = { Digit1: 'code', Digit2: 'outils', Digit3: 'fichiers' };
+            var cle = parTouche[e.key] || parCode[e.code];
+
+            if (cle) {
+                e.preventDefault();
+                BARRES.forEach(function (b) { if (b.cle === cle) basculerPliage(b); });
+                return;
+            }
+
+            if (e.key === '0' || e.code === 'Digit0') {
+                e.preventDefault();
+                var toutPlie = BARRES.every(function (b) { return b.barre.classList.contains('pliee'); });
+                BARRES.forEach(function (b) { appliquerPliage(b, !toutPlie); });
+            }
+        });
+    }
+
+    /* =========================================================
+       12. DÉMARRAGE
+       ========================================================= */
+
+    function demarrer() {
+        editor = CodeMirror.fromTextArea($('code'), {
+            lineNumbers: true,
+            theme: 'dracula',
+            mode: 'htmlmixed',
+            indentUnit: 2,
+            tabSize: 2,
+            lineWrapping: false,
+            viewportMargin: Infinity
+        });
+
+        editor.setValue(fichiers[actif]);
+
+        editor.on('change', function () {
+            if (actif) fichiers[actif] = editor.getValue();
+        });
+
+        construireBarre1();
+        construireOptions();
+        activerPoignee();
+        rendreOnglets();
+        initialiserBarres();
+        brancherRaccourcisBarres();
+
+        // Les largeurs se stabilisent après les polices : on remesure
+        setTimeout(majToutesFleches, 300);
+        setTimeout(majToutesFleches, 1200);
+
+        $('langueSwitch').addEventListener('click', function (e) {
+            e.stopPropagation();
+            if ($('langueMenu').hidden) ouvrirMenu();
+            else fermerMenu();
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.langues')) fermerMenu();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+
+            if (!$('langueMenu').hidden) { fermerMenu(); return; }
+            if (!$('panneau').hidden) fermerPanneau();
+        });
+
+        document.querySelectorAll('.outil[data-slide]').forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                var cle = bouton.dataset.slide;
+
+                if ($('panneau').dataset.panneau === cle) {
+                    fermerPanneau();
+                    return;
+                }
+
+                ouvrirPanneau(cle);
+            });
+        });
+
+        document.querySelectorAll('.outil[data-action]').forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                toast(MESSAGES_OUTILS[bouton.dataset.action] || 'Action de démonstration');
+            });
+        });
+
+        $('btnRun').addEventListener('click', function () {
+            editor.refresh();
+            toast('Run — rendu de « ' + (actif ? nomCourt(actif) : 'aucun fichier') + ' »');
+        });
+
+        $('panneauFermer').addEventListener('click', fermerPanneau);
+
+        var largeur = 0;
+        try { largeur = parseInt(localStorage.getItem('demo_barres_panneau') || '0', 10); } catch (e) { largeur = 0; }
+        if (largeur > 0) appliquerLargeur(largeur);
+
+        window.addEventListener('resize', function () {
+            if (editor) editor.refresh();
+            majToutesFleches();
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', demarrer);
+    } else {
+        demarrer();
+    }
+})();
+</script>
+</body>
+</html>

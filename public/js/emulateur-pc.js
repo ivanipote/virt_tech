@@ -1,5 +1,5 @@
-﻿// --- emulateur.js ---
-// CÅ“ur de VirtEmulator MOBILE : CodeMirror, fichiers, slide, téléphones,
+// --- emulateur.js ---
+// Cœur de VirtEmulator MOBILE : CodeMirror, fichiers, slide, téléphones,
 // navigation, paramètres, horloge, chrono, save/export.
 //
 // + DÉTECTION PC : affiche un overlay "Mauvaise version détectée"
@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function() {
     'use strict';
 
     // ==========================================
-    // DÉTECTION PC â€” OVERLAY
+    // DÉTECTION PC — OVERLAY
     // ==========================================
     const estPC = window.matchMedia('(min-width: 900px)').matches;
 
@@ -65,6 +65,26 @@ document.addEventListener("DOMContentLoaded", function() {
     const dossiersFermes = new Set();   // dossiers repliés dans le slide
     const mediasUrls = new Map();       // chemin -> URL blob (images / vidéos)
     let activeFile = "index.html";
+    let ouverts = [];
+
+    // ==========================================
+    // PROJETS (Folder) : index + données par projet
+    // ==========================================
+    const MAX_PROJETS = 3;
+    const CLE_PROJETS = 'virtemulator_projets';
+    const CLE_PROJET_ACTIF = 'virtemulator_projet_actif';
+    const PREFIXE_DONNEES = 'virtemulator_projet_';
+
+    let projets = [];        // [{ id, nom, entree, cree, maj }]
+    let projetActif = null;  // id du projet ouvert
+    let fldVue = 'liste';    // 'liste' ou 'projet'
+    let fldVueAffichee = null; // pour la transition entre les deux pages
+
+    const CONTENU_DEPART = {
+        'index.html': '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8">\n  <title>Mon projet</title>\n  <link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n  <h1>Bonjour VirtTech</h1>\n  <script src="js/app.js"></script>\n</body>\n</html>',
+        'css/style.css': 'body {\n  font-family: system-ui, sans-serif;\n  background: #161F27;\n  color: #fff;\n  padding: 40px;\n}\n\nh1 {\n  color: #D4AF37;\n}\n',
+        'js/app.js': 'console.log("Prêt.");\n'
+    };
 
     // API lecture seule pour VirtIA
     window.VirtProjet = {
@@ -79,7 +99,7 @@ document.addEventListener("DOMContentLoaded", function() {
             if (!propre) return;
 
             if (dossiers.indexOf(propre) === -1) dossiers.push(propre);
-            try { localStorage.setItem('virtemulator_dossiers', JSON.stringify(dossiers)); } catch (e) { /* plein */ }
+            sauvegarder();
 
             rendreDossier();
         },
@@ -100,8 +120,6 @@ document.addEventListener("DOMContentLoaded", function() {
             dossiers = dossiers.filter(function (d) {
                 return d !== propre && d.indexOf(prefixe) !== 0;
             });
-
-            try { localStorage.setItem('virtemulator_dossiers', JSON.stringify(dossiers)); } catch (e) { /* plein */ }
 
             sauvegarder();
             mettreAJourOnglets();
@@ -132,8 +150,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 return d;
             });
 
-            try { localStorage.setItem('virtemulator_dossiers', JSON.stringify(dossiers)); } catch (e) { /* plein */ }
-
             sauvegarder();
             mettreAJourOnglets();
             rendreDossier();
@@ -154,9 +170,58 @@ document.addEventListener("DOMContentLoaded", function() {
             rendreDossier();
 
             const premier = objets && objets['index.html'] !== undefined ? 'index.html' : Object.keys(objets || {})[0];
+            ouverts = ouverts.filter(function (c) { return files[c] !== undefined; });
+            sauvegarder();
             if (premier) ouvrirFichier(premier);
         }
     };
+    // API pour le slide « Sauvegarder mon code » (versions en ligne)
+    window.VirtVersions = {
+        etat: function () {
+            const p = projetParId(projetActif);
+
+            return {
+                projetId: projetActif,
+                nomProjet: p ? p.nom : 'Projet',
+                entree: p ? p.entree : 'index.html',
+                instantane: donneesActuelles()
+            };
+        },
+
+        restaurer: function (instantane, entree) {
+            if (!instantane || typeof instantane !== 'object') return false;
+
+            const nouveaux = {};
+            Object.keys(instantane.files || {}).forEach(function (c) {
+                nouveaux[c] = String(instantane.files[c]);
+            });
+
+            if (!Object.keys(nouveaux).length) return false;
+
+            files = nouveaux;
+            dossiers = Array.isArray(instantane.dossiers) ? instantane.dossiers.slice() : [];
+
+            ouverts = (Array.isArray(instantane.ouverts) ? instantane.ouverts : [])
+                .filter(function (c) { return files[c] !== undefined; });
+
+            const demande = entree || (projetParId(projetActif) || {}).entree;
+
+            activeFile = (typeof instantane.actif === 'string' && files[instantane.actif] !== undefined)
+                ? instantane.actif
+                : (demande && files[demande] !== undefined ? demande : Object.keys(files)[0]);
+
+            dossiersFermes.clear();
+            (Array.isArray(instantane.dossiersFermes) ? instantane.dossiersFermes : []).forEach(function (c) {
+                dossiersFermes.add(c);
+            });
+
+            sauvegarder();
+            rafraichirEditeurProjet();
+
+            return true;
+        }
+    };
+
     let editor;
     let zoomLevel = 1;
     let debounceTimer;
@@ -226,13 +291,301 @@ document.addEventListener("DOMContentLoaded", function() {
         return document.getElementById(getPrefix() + '-' + suffixe);
     }
 
-    function sauvegarder() {
+    // ==========================================
+    // PROJETS : stockage, chargement, ouverture
+    // ==========================================
+    function lireStockage(cle, defaut) {
         try {
-            localStorage.setItem('virtemulator_files', JSON.stringify(files));
-            localStorage.setItem('virtemulator_dossiers', JSON.stringify(dossiers));
+            const brut = localStorage.getItem(cle);
+            if (brut === null) return defaut;
+            const valeur = JSON.parse(brut);
+            return valeur === null ? defaut : valeur;
         } catch (e) {
-            console.error('Erreur sauvegarde:', e);
+            return defaut;
         }
+    }
+
+    function ecrireStockage(cle, valeur) {
+        try {
+            localStorage.setItem(cle, JSON.stringify(valeur));
+            return true;
+        } catch (e) {
+            console.error('Stockage plein :', e);
+            return false;
+        }
+    }
+
+    function nouvelId() {
+        return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function projetParId(id) {
+        return projets.filter(function (p) { return p.id === id; })[0] || null;
+    }
+
+    function ecrireIndex() {
+        ecrireStockage(CLE_PROJETS, projets);
+    }
+
+    function dateLisible(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+
+        return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) +
+            ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // État courant de l'éditeur, tel qu'il sera rangé dans le projet
+    function donneesActuelles() {
+        return {
+            files: files,
+            dossiers: dossiers,
+            ouverts: ouverts,
+            actif: activeFile,
+            dossiersFermes: Array.from(dossiersFermes)
+        };
+    }
+
+    function sauvegarder() {
+        if (!projetActif) return;
+
+        ecrireStockage(PREFIXE_DONNEES + projetActif, donneesActuelles());
+
+        const p = projetParId(projetActif);
+        if (p) {
+            p.maj = new Date().toISOString();
+            ecrireIndex();
+        }
+    }
+
+    // Installe les données d'un projet dans l'éditeur
+    function appliquerDonneesProjet(donnees) {
+        const p = projetParId(projetActif);
+
+        files = (donnees && donnees.files && typeof donnees.files === 'object' && !Array.isArray(donnees.files))
+            ? donnees.files
+            : { 'index.html': '' };
+
+        dossiers = (donnees && Array.isArray(donnees.dossiers)) ? donnees.dossiers : [];
+
+        ouverts = (donnees && Array.isArray(donnees.ouverts))
+            ? donnees.ouverts.filter(function (c) { return typeof c === 'string' && files[c] !== undefined; })
+            : [];
+
+        activeFile = (donnees && donnees.actif && files[donnees.actif] !== undefined)
+            ? donnees.actif
+            : (p && files[p.entree] !== undefined ? p.entree : null);
+
+        if (!activeFile) {
+            activeFile = files['index.html'] !== undefined ? 'index.html' : (Object.keys(files)[0] || 'index.html');
+        }
+
+        dossiersFermes.clear();
+        (donnees && Array.isArray(donnees.dossiersFermes) ? donnees.dossiersFermes : []).forEach(function (c) {
+            dossiersFermes.add(c);
+        });
+    }
+
+    function chargerProjets() {
+        const index = lireStockage(CLE_PROJETS, null);
+
+        // Premier lancement : on reprend le projet unique des anciennes versions.
+        // Un index vide, lui, est un vrai état (tous les projets supprimés).
+        if (Array.isArray(index)) {
+            projets = index;
+        } else {
+            migrerProjetExistant();
+        }
+
+        projetActif = lireStockage(CLE_PROJET_ACTIF, null);
+
+        if (!projetActif || !projetParId(projetActif)) {
+            projetActif = projets.length ? projets[0].id : null;
+        }
+
+        appliquerDonneesProjet(projetActif ? lireStockage(PREFIXE_DONNEES + projetActif, null) : null);
+
+        if (projetActif) ecrireStockage(CLE_PROJET_ACTIF, projetActif);
+    }
+
+    // Reprise du projet unique des versions précédentes : rien n'est perdu
+    function migrerProjetExistant() {
+        const id = nouvelId();
+        const maintenant = new Date().toISOString();
+
+        const anciensFichiers = lireStockage('virtemulator_files', null);
+        const anciensDossiers = lireStockage('virtemulator_dossiers', null);
+        const anciensOuverts = lireStockage('virtemulator_ouverts', null);
+
+        const donnees = {
+            files: (anciensFichiers && typeof anciensFichiers === 'object' && !Array.isArray(anciensFichiers))
+                ? anciensFichiers
+                : { 'index.html': '' },
+            dossiers: Array.isArray(anciensDossiers) ? anciensDossiers : [],
+            ouverts: Array.isArray(anciensOuverts) ? anciensOuverts : ['index.html'],
+            actif: 'index.html',
+            dossiersFermes: []
+        };
+
+        if (!Object.keys(donnees.files).length) donnees.files['index.html'] = '';
+
+        projets = [{ id: id, nom: 'Projet 1', entree: 'index.html', cree: maintenant, maj: maintenant }];
+
+        ecrireStockage(PREFIXE_DONNEES + id, donnees);
+        ecrireStockage(CLE_PROJETS, projets);
+        ecrireStockage(CLE_PROJET_ACTIF, id);
+    }
+
+    // Recharge l'éditeur, les onglets et l'arbre après un changement de projet
+    function rafraichirEditeurProjet() {
+        if (!editor) return;
+
+        editor.setOption('mode', activeFile ? modeDe(activeFile) : 'htmlmixed');
+        editor.setValue(activeFile && files[activeFile] !== undefined ? files[activeFile] : '');
+        editor.clearHistory();
+
+        mettreAJourOnglets();
+        rendreDossier();
+        genererUserApps();
+        rafraichirNavigateurSiOuvert();
+    }
+
+    // Installe un projet comme projet actif et recharge l'éditeur
+    function activerProjet(id) {
+        const p = projetParId(id);
+        if (!p) return false;
+
+        if (id !== projetActif) sauvegarder();
+
+        projetActif = id;
+        ecrireStockage(CLE_PROJET_ACTIF, id);
+        appliquerDonneesProjet(lireStockage(PREFIXE_DONNEES + id, null));
+        rafraichirEditeurProjet();
+
+        return true;
+    }
+
+    // 1 clic sur un projet : ouvert dans l'éditeur, le slide reste ouvert
+    function ouvrirProjet(id) {
+        const p = projetParId(id);
+        if (!activerProjet(id)) return;
+
+        fldVue = 'projet';
+        rendreDossier();
+    }
+
+    function verifierNomProjet(nom, saufId) {
+        const propre = String(nom || '').trim().replace(/\s+/g, ' ');
+
+        if (propre.length < 2) return { ok: false, message: 'Le nom doit contenir au moins 2 caractères.' };
+        if (propre.length > 40) return { ok: false, message: 'Le nom doit faire 40 caractères maximum.' };
+
+        const doublon = projets.some(function (p) {
+            return p.id !== saufId && p.nom.toLowerCase() === propre.toLowerCase();
+        });
+
+        if (doublon) return { ok: false, message: 'Un projet porte déjà ce nom.' };
+
+        return { ok: true, nom: propre };
+    }
+
+    function creerProjet(nom) {
+        if (projets.length >= MAX_PROJETS) {
+            toast(MAX_PROJETS + ' projets maximum. Supprime un projet pour en créer un autre.');
+            return false;
+        }
+
+        const verif = verifierNomProjet(nom);
+        if (!verif.ok) { toast(verif.message); return false; }
+
+        if (projetActif) sauvegarder();
+
+        const id = nouvelId();
+        const maintenant = new Date().toISOString();
+
+        const contenu = {};
+        Object.keys(CONTENU_DEPART).forEach(function (c) { contenu[c] = CONTENU_DEPART[c]; });
+
+        projets.unshift({ id: id, nom: verif.nom, entree: 'index.html', cree: maintenant, maj: maintenant });
+        ecrireStockage(PREFIXE_DONNEES + id, {
+            files: contenu,
+            dossiers: ['css', 'js'],
+            ouverts: ['index.html'],
+            actif: 'index.html',
+            dossiersFermes: []
+        });
+        ecrireIndex();
+
+        projetActif = id;
+        ecrireStockage(CLE_PROJET_ACTIF, id);
+        appliquerDonneesProjet(lireStockage(PREFIXE_DONNEES + id, null));
+        rafraichirEditeurProjet();
+
+        // On reste dans le slide, sur l'arborescence du projet créé
+        fldVue = 'projet';
+        rendreDossier();
+        toast('Projet « ' + verif.nom + ' » créé');
+
+        return true;
+    }
+
+    function renommerProjet(id, nom) {
+        const p = projetParId(id);
+        if (!p) return false;
+
+        const verif = verifierNomProjet(nom, id);
+        if (!verif.ok) { toast(verif.message); return false; }
+
+        p.nom = verif.nom;
+        p.maj = new Date().toISOString();
+        ecrireIndex();
+        rendreDossier();
+        toast('Projet renommé : ' + p.nom);
+
+        return true;
+    }
+
+    function supprimerProjet(id) {
+        const p = projetParId(id);
+        if (!p) return;
+
+        VirtDialogue.confirmer({
+            titre: 'Supprimer le projet',
+            message: 'Supprimer « ' + p.nom + ' » et tous ses fichiers ? Cette action est définitive.',
+            confirmer: 'Supprimer',
+            danger: true
+        }).then(function (ok) {
+            if (!ok) return;
+
+            projets = projets.filter(function (x) { return x.id !== id; });
+
+            try { localStorage.removeItem(PREFIXE_DONNEES + id); } catch (e) { /* rien */ }
+
+            ecrireIndex();
+
+            if (projetActif === id) {
+                projetActif = projets.length ? projets[0].id : null;
+
+                if (projetActif) {
+                    ecrireStockage(CLE_PROJET_ACTIF, projetActif);
+                    appliquerDonneesProjet(lireStockage(PREFIXE_DONNEES + projetActif, null));
+                } else {
+                    try { localStorage.removeItem(CLE_PROJET_ACTIF); } catch (e) { /* rien */ }
+                    files = {};
+                    dossiers = [];
+                    ouverts = [];
+                    activeFile = null;
+                    dossiersFermes.clear();
+                }
+
+                fldVue = 'liste';
+                rafraichirEditeurProjet();
+            }
+
+            rendreDossier();
+            toast('Projet supprimé');
+        });
     }
 
     // Écriture d'un fichier par VirtIA (PC) : contenu complet appliqué
@@ -269,28 +622,8 @@ document.addEventListener("DOMContentLoaded", function() {
     function init() {
         // PC : on initialise normalement (plus de blocage)
 
-        // 1. Charger les fichiers sauvegardés
-        const savedFiles = localStorage.getItem('virtemulator_files');
-        if (savedFiles) {
-            try {
-                files = JSON.parse(savedFiles) || {};
-            } catch (e) {
-                files = {};
-            }
-        }
-
-        const savedDossiers = localStorage.getItem('virtemulator_dossiers');
-        if (savedDossiers) {
-            try {
-                dossiers = JSON.parse(savedDossiers) || [];
-            } catch (e) {
-                dossiers = [];
-            }
-        }
-
-        if (files["index.html"] === undefined) {
-            files["index.html"] = "";
-        }
+        // 1. Charger les projets et le projet ouvert
+        chargerProjets();
 
         // 2. Restaurer le modèle choisi
         const savedModele = localStorage.getItem('virtemulator_modele');
@@ -336,8 +669,14 @@ document.addEventListener("DOMContentLoaded", function() {
             window.setOnProjetClick(gererCreationProjet);
         }
 
-        // 6. Charger le premier fichier
-        activeFile = Object.keys(files)[0] || "index.html";
+        // 6. Charger le fichier actif du projet
+        if (!activeFile || files[activeFile] === undefined) {
+            const projet = projetParId(projetActif);
+            activeFile = (projet && files[projet.entree] !== undefined)
+                ? projet.entree
+                : (files['index.html'] !== undefined ? 'index.html' : Object.keys(files)[0] || 'index.html');
+        }
+
         editor.setOption('mode', modeDe(activeFile));
         editor.setValue(files[activeFile] !== undefined ? files[activeFile] : "");
 
@@ -353,7 +692,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         // 9. Écoute des modifications
         editor.on('change', function() {
-            files[activeFile] = editor.getValue();
+            if (activeFile) files[activeFile] = editor.getValue();
             sauvegarder();
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(function() {
@@ -433,7 +772,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (files[nomFichier]) {
             ouvrirFichier(nomFichier);
-            toast('ðŸ“‚ Projet ouvert');
             return;
         }
 
@@ -441,7 +779,7 @@ document.addEventListener("DOMContentLoaded", function() {
         sauvegarder();
         ouvrirFichier(nomFichier);
         genererUserApps();
-        toast('âœ… Projet "' + projKey + '" créé !');
+        toast('Mini-projet « ' + projKey + ' » ajouté');
     }
 
     // ==========================================
@@ -499,10 +837,45 @@ document.addEventListener("DOMContentLoaded", function() {
         const fldOverlay = document.getElementById('fldOverlay');
         if (fldOverlay) fldOverlay.onclick = fermerDossier;
 
-        const fldOuvrir = document.getElementById('fldOuvrir');
-        if (fldOuvrir) {
-            fldOuvrir.onclick = function () {
-                if (fldSelection) ouvrirDepuisDossier(fldSelection);
+        // --- Folder : liste des projets ---
+        const fldNouveau = document.getElementById('fldNouveau');
+        const fldFormProjet = document.getElementById('fldFormProjet');
+        const fldNomProjet = document.getElementById('fldNomProjet');
+        const fldAnnulerProjet = document.getElementById('fldAnnulerProjet');
+        const fldRetour = document.getElementById('fldRetour');
+
+        if (fldNouveau && fldFormProjet) {
+            fldNouveau.onclick = function () {
+                fldFormProjet.hidden = !fldFormProjet.hidden;
+
+                if (!fldFormProjet.hidden && fldNomProjet) fldNomProjet.focus();
+            };
+        }
+
+        if (fldFormProjet) {
+            fldFormProjet.onsubmit = function (e) {
+                e.preventDefault();
+
+                const ok = creerProjet(fldNomProjet ? fldNomProjet.value : '');
+
+                if (ok) {
+                    fldFormProjet.reset();
+                    fldFormProjet.hidden = true;
+                }
+            };
+        }
+
+        if (fldAnnulerProjet && fldFormProjet) {
+            fldAnnulerProjet.onclick = function () {
+                fldFormProjet.reset();
+                fldFormProjet.hidden = true;
+            };
+        }
+
+        if (fldRetour) {
+            fldRetour.onclick = function () {
+                fldVue = 'liste';
+                rendreDossier();
             };
         }
 
@@ -946,7 +1319,22 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!header) return;
         header.innerHTML = '';
 
-        Object.keys(files).forEach(function (chemin) {
+        // Le fichier actif a toujours un onglet
+        if (files[activeFile] !== undefined && ouverts.indexOf(activeFile) === -1) {
+            ouverts.push(activeFile);
+            sauvegarder();
+        }
+
+        if (!ouverts.length) {
+            const vide = document.createElement('span');
+            vide.className = 'tab-vide';
+            vide.textContent = 'Aucun fichier ouvert';
+            header.appendChild(vide);
+            return;
+        }
+
+        ouverts.forEach(function (chemin) {
+            if (files[chemin] === undefined) return;
             if (estMedia(chemin)) return; // pas d'onglet pour les médias
 
             const tab = document.createElement('div');
@@ -960,12 +1348,12 @@ document.addEventListener("DOMContentLoaded", function() {
             const croix = document.createElement('span');
             croix.className = 'tab-close';
             croix.dataset.file = chemin;
-            croix.textContent = 'âœ•';
+            croix.textContent = '✕';
 
             tab.append(nom, croix);
             tab.onclick = function (e) {
                 if (e.target.classList.contains('tab-close')) {
-                    supprimerFichier(e.target.dataset.file);
+                    fermerOnglet(e.target.dataset.file);
                 } else {
                     ouvrirFichier(chemin);
                 }
@@ -975,6 +1363,19 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    function fermerOnglet(chemin) {
+        ouverts = ouverts.filter(function (c) { return c !== chemin; });
+        sauvegarder();
+        if (activeFile === chemin) {
+            if (ouverts.length) {
+                ouvrirFichier(ouverts[ouverts.length - 1]);
+                return;
+            }
+        }
+
+        mettreAJourOnglets();
+    }
+
     function ouvrirFichier(chemin) {
         if (activeFile && files[activeFile] !== undefined) {
             files[activeFile] = editor.getValue();
@@ -982,6 +1383,12 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         activeFile = chemin;
+
+        if (ouverts.indexOf(chemin) === -1) {
+            ouverts.push(chemin);
+            sauvegarder();
+        }
+
         editor.setOption('mode', modeDe(chemin));
         editor.setValue(files[chemin] !== undefined ? files[chemin] : "");
         mettreAJourOnglets();
@@ -1074,7 +1481,6 @@ document.addEventListener("DOMContentLoaded", function() {
         return racine;
     }
 
-    let fldSelection = "";
     let fldMode = null;
     let fldParent = null;
     let fldNoeud = null;
@@ -1106,12 +1512,236 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     function rendreDossier() {
+        const vueListe = document.getElementById('fldVueListe');
+        const vueProjet = document.getElementById('fldVueProjet');
+        if (!vueListe || !vueProjet) return;
+
+        const panneau = document.getElementById('fldPanel');
+        const panneauOuvert = !!(panneau && panneau.classList.contains('ouvert'));
+
+        const surProjet = fldVue === 'projet' && !!projetParId(projetActif);
+        const vueAffichee = surProjet ? 'projet' : 'liste';
+
+        vueListe.hidden = surProjet;
+        vueProjet.hidden = !surProjet;
+
+        // Courte transition entre les deux pages du slide
+        if (panneauOuvert && fldVueAffichee && fldVueAffichee !== vueAffichee) {
+            const cible = surProjet ? vueProjet : vueListe;
+
+            cible.classList.remove('fld-glisse-droite', 'fld-glisse-gauche');
+            void cible.offsetWidth;
+            cible.classList.add(surProjet ? 'fld-glisse-droite' : 'fld-glisse-gauche');
+        }
+
+        fldVueAffichee = vueAffichee;
+
+        if (surProjet) rendreVueProjet();
+        else rendreVueListe();
+    }
+
+    // ---------- Vue 1 : la liste des projets ----------
+    function rendreVueListe() {
+        const compteur = document.getElementById('fldCompteur');
+        const zone = document.getElementById('fldProjets');
+        const bouton = document.getElementById('fldNouveau');
+        const form = document.getElementById('fldFormProjet');
+
+        if (compteur) compteur.textContent = projets.length + ' / ' + MAX_PROJETS;
+
+        if (bouton) {
+            bouton.disabled = projets.length >= MAX_PROJETS;
+            bouton.title = projets.length >= MAX_PROJETS
+                ? 'Limite atteinte : ' + MAX_PROJETS + ' projets maximum'
+                : 'Créer un projet';
+        }
+
+        if (form && projets.length >= MAX_PROJETS) form.hidden = true;
+        if (!zone) return;
+
+        zone.innerHTML = '';
+
+        if (!projets.length) {
+            const vide = document.createElement('p');
+            vide.className = 'fld-liste-vide';
+            vide.textContent = 'Aucun projet pour l’instant. Crée ton premier projet.';
+            zone.appendChild(vide);
+            return;
+        }
+
+        projets.forEach(function (p) {
+            zone.appendChild(construireCarteProjet(p));
+        });
+    }
+
+    function construireCarteProjet(p) {
+        const actif = p.id === projetActif;
+
+        const carte = document.createElement('button');
+        carte.type = 'button';
+        carte.className = 'fld-projet' + (actif ? ' actif' : '');
+        carte.dataset.id = p.id;
+        carte.title = 'Ouvrir le projet ' + p.nom;
+
+        const icone = document.createElement('i');
+        icone.className = 'fa-solid ' + (actif ? 'fa-folder-open' : 'fa-folder') + ' fld-projet-icone';
+        icone.setAttribute('aria-hidden', 'true');
+
+        const infos = document.createElement('span');
+        infos.className = 'fld-projet-infos';
+
+        const nom = document.createElement('span');
+        nom.className = 'fld-projet-nom';
+        nom.textContent = p.nom;
+
+        if (actif) {
+            const badge = document.createElement('span');
+            badge.className = 'fld-badge';
+            badge.textContent = 'Actif';
+            nom.appendChild(badge);
+        }
+
+        const meta = document.createElement('span');
+        meta.className = 'fld-projet-meta';
+        meta.textContent = p.entree + ' · ' + dateLisible(p.maj);
+
+        infos.append(nom, meta);
+
+        const fleche = document.createElement('i');
+        fleche.className = 'fa-solid fa-chevron-right fld-projet-fleche';
+        fleche.setAttribute('aria-hidden', 'true');
+
+        carte.append(icone, infos, fleche);
+        carte.addEventListener('click', function () { ouvrirProjet(p.id); });
+
+        return carte;
+    }
+
+    // ---------- Vue 2 : le projet ouvert ----------
+    function rendreVueProjet() {
+        const p = projetParId(projetActif);
         const cible = document.getElementById('fldArbre');
-        if (!cible) return;
+        const entete = document.getElementById('fldEnteteProjet');
+        if (!p || !cible) return;
+
+        if (entete) rendreEnteteProjet(p, entete);
 
         cible.innerHTML = '';
         cible.appendChild(construireNoeudDossier(construireArbre(), true));
-        majSelectionDossier();
+    }
+
+    function rendreEnteteProjet(p, entete) {
+        entete.innerHTML = '';
+
+        const titre = document.createElement('div');
+        titre.className = 'fld-projet-titre';
+
+        const icone = document.createElement('i');
+        icone.className = 'fa-solid fa-folder-open fld-pastille-projet';
+        icone.setAttribute('aria-hidden', 'true');
+
+        const bloc = document.createElement('span');
+        bloc.className = 'fld-projet-infos';
+
+        const nom = document.createElement('strong');
+        nom.className = 'fld-projet-nom';
+        nom.textContent = p.nom;
+
+        const meta = document.createElement('small');
+        meta.className = 'fld-projet-meta';
+        meta.textContent = Object.keys(files).length + ' fichier(s) · ' + dateLisible(p.maj);
+
+        bloc.append(nom, meta);
+        titre.append(icone, bloc, construireMenuProjet(p));
+
+        // Page d'accueil du projet (sert à l'aperçu)
+        const ligneEntree = document.createElement('label');
+        ligneEntree.className = 'fld-projet-entree';
+
+        const texte = document.createElement('span');
+        texte.textContent = 'Page d’accueil';
+
+        const select = document.createElement('select');
+        select.id = 'fldEntree';
+
+        const pages = Object.keys(files)
+            .filter(function (c) { return /\.html?$/i.test(c); })
+            .sort();
+
+        if (!pages.length) pages.push('index.html');
+
+        pages.forEach(function (c) {
+            const option = document.createElement('option');
+            option.value = c;
+            option.textContent = c;
+            if (c === p.entree) option.selected = true;
+            select.appendChild(option);
+        });
+
+        select.addEventListener('change', function () {
+            p.entree = select.value;
+            p.maj = new Date().toISOString();
+            ecrireIndex();
+            rendreDossier();
+            toast('Page d’accueil : ' + p.entree);
+        });
+
+        ligneEntree.append(texte, select);
+        entete.append(titre, ligneEntree);
+    }
+
+    function construireMenuProjet(p) {
+        const enveloppe = document.createElement('span');
+        enveloppe.className = 'fld-menu-wrap';
+
+        const bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'fld-bouton-plus';
+        bouton.setAttribute('aria-label', 'Options du projet ' + p.nom);
+        bouton.setAttribute('aria-haspopup', 'menu');
+        bouton.setAttribute('aria-expanded', 'false');
+        bouton.innerHTML = '<i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>';
+
+        const menu = document.createElement('div');
+        menu.className = 'fld-menu';
+        menu.setAttribute('role', 'menu');
+        menu.hidden = true;
+
+        const renommer = document.createElement('button');
+        renommer.type = 'button';
+        renommer.setAttribute('role', 'menuitem');
+        renommer.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i> Renommer';
+
+        const supprimer = document.createElement('button');
+        supprimer.type = 'button';
+        supprimer.className = 'danger';
+        supprimer.setAttribute('role', 'menuitem');
+        supprimer.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i> Supprimer';
+
+        renommer.addEventListener('click', function (e) {
+            e.stopPropagation();
+            fermerMenus();
+            ouvrirModalProjet(p);
+        });
+
+        supprimer.addEventListener('click', function (e) {
+            e.stopPropagation();
+            fermerMenus();
+            supprimerProjet(p.id);
+        });
+
+        bouton.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const etaitFerme = menu.hidden;
+            fermerMenus();
+            menu.hidden = !etaitFerme;
+            bouton.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+        });
+
+        menu.append(renommer, supprimer);
+        enveloppe.append(bouton, menu);
+
+        return enveloppe;
     }
 
     function boutonMini(action, titre, icone) {
@@ -1125,7 +1755,7 @@ document.addEventListener("DOMContentLoaded", function() {
         return b;
     }
 
-    // Menu « â‹¯ » : Renommer / Supprimer
+    // Menu « ⋯ » : Renommer / Supprimer
     function fermerMenus() {
         document.querySelectorAll('.fld-menu').forEach(function (m) { m.hidden = true; });
         document.querySelectorAll('.fld-bouton-plus').forEach(function (b) {
@@ -1182,7 +1812,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 if (!ok) return;
 
                 supprimerChemin(noeud.chemin, estDossier);
-                if (fldSelection === noeud.chemin) fldSelection = '';
                 rendreDossier();
                 toast('Supprimé : ' + noeud.nom);
             });
@@ -1288,7 +1917,7 @@ document.addEventListener("DOMContentLoaded", function() {
         else if (estImage(noeud.nom)) { classe = 'fa-solid fa-file-image'; teinte = 'image'; }
 
         const bloc = document.createElement('div');
-        bloc.className = 'fld-noeud fld-fichier' + (fldSelection === noeud.chemin ? ' selectionne' : '');
+        bloc.className = 'fld-noeud fld-fichier' + (activeFile === noeud.chemin ? ' actif' : '');
         bloc.setAttribute('role', 'treeitem');
         bloc.setAttribute('tabindex', '0');
         bloc.dataset.chemin = noeud.chemin;
@@ -1314,8 +1943,7 @@ document.addEventListener("DOMContentLoaded", function() {
         bloc.appendChild(ligne);
 
         function choisir() {
-            fldSelection = noeud.chemin;
-            rendreDossier();
+            ouvrirDepuisDossier(noeud.chemin);
         }
 
         bloc.addEventListener('click', choisir);
@@ -1329,32 +1957,14 @@ document.addEventListener("DOMContentLoaded", function() {
         return bloc;
     }
 
-    function majSelectionDossier() {
-        const el = document.getElementById('fldSelection');
-        const bouton = document.getElementById('fldOuvrir');
-        if (!el || !bouton) return;
-
-        if (!fldSelection) {
-            el.textContent = 'Aucun fichier sélectionné';
-            bouton.disabled = true;
-            return;
-        }
-
-        el.innerHTML = '';
-        const fort = document.createElement('strong');
-        fort.textContent = fldSelection;
-        el.append('Fichier : ', fort);
-        bouton.disabled = false;
-    }
-
     function ouvrirDepuisDossier(chemin) {
         if (estMedia(chemin)) {
-            toast("Média : ouvre-le avec le bouton â–¶ de l'aperçu");
+            toast("Média : ouvre-le avec le bouton ▶ de l'aperçu");
             return;
         }
-        fermerDossier();
+
         ouvrirFichier(chemin);
-        toast('Ouvert : ' + chemin);
+        rendreDossier();
     }
 
     // ==========================================
@@ -1374,6 +1984,34 @@ document.addEventListener("DOMContentLoaded", function() {
             input.value = '';
             if (aide) aide.textContent = '25 Mo maximum.';
         }
+    }
+
+    // Modale de renommage d'un projet (réutilise la modale du dossier)
+    function ouvrirModalProjet(p) {
+        const overlay = document.getElementById('fldModal');
+        const titre = document.getElementById('fldModalTitre');
+        const nom = document.getElementById('fldNom');
+        const typeWrap = document.getElementById('fldTypeWrap');
+        const erreur = document.getElementById('fldErreur');
+        const valider = document.getElementById('fldValider');
+        if (!overlay || !titre || !nom || !p) return;
+
+        fldMode = 'projet';
+        fldParent = null;
+        fldNoeud = p;
+
+        if (erreur) erreur.hidden = true;
+        titre.textContent = 'Renommer le projet';
+        if (typeWrap) typeWrap.hidden = true;
+        majChampMedia('');
+
+        nom.value = p.nom;
+        nom.placeholder = 'ex : Mon portfolio';
+        if (valider) valider.textContent = 'Renommer';
+
+        overlay.hidden = false;
+        nom.focus();
+        nom.select();
     }
 
     function ouvrirModalFichier(mode, parentChemin, noeud) {
@@ -1444,6 +2082,22 @@ document.addEventListener("DOMContentLoaded", function() {
 
         let nom = nomEl.value.trim();
 
+        // Renommage d'un projet : nom libre, pas d'extension
+        if (fldMode === 'projet') {
+            const p = fldNoeud;
+
+            if (!p) { fermerModalFichier(); return; }
+
+            if (renommerProjet(p.id, nom)) {
+                fermerModalFichier();
+                rendreDossier();
+            } else {
+                erreurModalFichier('Nom invalide, ou déjà utilisé par un autre projet.');
+            }
+
+            return;
+        }
+
         if (estMediaType) {
             if (!mediaInput || !mediaInput.files || !mediaInput.files[0]) {
                 return erreurModalFichier('Choisis un fichier à importer.');
@@ -1489,7 +2143,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const ancien = fldNoeud.nom;
             fermerModalFichier();
             rendreDossier();
-            toast('Renommé : ' + ancien + ' â†’ ' + nom);
+            toast('Renommé : ' + ancien + ' → ' + nom);
             return;
         }
 
@@ -1513,7 +2167,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     sauvegarder();
                     fermerModalFichier();
                     genererUserApps();
-                    fermerDossier();
+                    rendreDossier();
                     toast('Importé : ' + chemin);
                 }).catch(function () {
                     erreurModalFichier('Import impossible (stockage du navigateur).');
@@ -1525,8 +2179,8 @@ document.addEventListener("DOMContentLoaded", function() {
             sauvegarder();
             fermerModalFichier();
             genererUserApps();
-            fermerDossier();
             ouvrirFichier(chemin);
+            rendreDossier();
             toast('Créé : ' + chemin);
         } else {
             dossiers.push(chemin);
@@ -1635,11 +2289,12 @@ document.addEventListener("DOMContentLoaded", function() {
         if (sauf !== 'virtia' && typeof window.VirtIAFermer === 'function') window.VirtIAFermer();
         if (sauf !== 'console' && typeof window.VirtConsoleFermer === 'function') window.VirtConsoleFermer();
         if (sauf !== 'site' && typeof window.SiteFermer === 'function') window.SiteFermer();
+        if (sauf !== 'versions' && typeof window.VersionsFermer === 'function') window.VersionsFermer();
     }
 
     // Classe globale : un panneau est ouvert -> l'éditeur se réduit
     window.MajClassePanneau = function () {
-        const ouverts = document.querySelectorAll('.slide-panel.ouvert, .fld-panel.ouvert, .ia-panel.ouvert, .console-panel.ouvert, .site-panel.ouvert');
+        const ouverts = document.querySelectorAll('.slide-panel.ouvert, .fld-panel.ouvert, .ia-panel.ouvert, .console-panel.ouvert, .site-panel.ouvert, .versions-panel.ouvert');
         document.body.classList.toggle('pc-phone-ouvert', ouverts.length > 0);
     };
 
@@ -1686,6 +2341,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (id === 'dossier') { ouvrirDossier(); return; }
         if (id === 'virtia' && typeof window.VirtIAOuvrir === 'function') { window.VirtIAOuvrir(); return; }
         if (id === 'console' && typeof window.VirtConsoleOuvrir === 'function') { window.VirtConsoleOuvrir(); return; }
+        if (id === 'versions' && typeof window.VersionsOuvrir === 'function') { window.VersionsOuvrir(); return; }
         if (id === 'site' && typeof window.SiteOuvrir === 'function') { window.SiteOuvrir(); }
     }
 
@@ -1846,7 +2502,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 files[activeFile] = editor.getValue();
                 sauvegarder();
                 genererUserApps();
-                btnSave.innerHTML = "âœ… Sauvegardé";
+                btnSave.innerHTML = "✅ Sauvegardé";
                 setTimeout(function() {
                     btnSave.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg> Save';
                 }, 2000);
@@ -1865,7 +2521,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                btnExport.innerHTML = "âœ… Exporté";
+                btnExport.innerHTML = "✅ Exporté";
                 setTimeout(function() {
                     btnExport.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Exporter';
                 }, 2000);

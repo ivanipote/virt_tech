@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — Publier mon site | VirtTech</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --or: #D4AF37;
+        --ombre: #161F27;
+        --metal: #3F4C55;
+        --metal-clair: #7b8891;
+        --bord: #e2e8ec;
+        --fond: #eef2f4;
+        --vert: #2e7d32;
+        --rouge: #c0392b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: var(--fond);
+        color: var(--ombre);
+        min-height: 100vh;
+    }
+
+    .bandeau-demo {
+        background: var(--ombre);
+        color: #fff;
+        padding: 12px 20px;
+        font-size: .78rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bandeau-demo i { color: var(--or); }
+    .bandeau-demo strong { color: var(--or); }
+
+    .atelier { display: flex; min-height: calc(100vh - 44px); align-items: stretch; }
+
+    /* Éditeur */
+    .editeur-zone {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .editeur-tete {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .editeur-titre {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--metal);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .editeur-titre i { color: var(--or); }
+
+    .editeur {
+        flex: 1;
+        width: 100%;
+        min-height: 320px;
+        resize: none;
+        border: 1.5px solid var(--bord);
+        border-radius: 14px;
+        padding: 18px;
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-size: .82rem;
+        line-height: 1.6;
+        color: #23303a;
+        background: #fbfcfd;
+        outline: none;
+    }
+
+    .editeur:focus { border-color: var(--or); background: #fff; }
+
+    /* Slide */
+    .slide {
+        flex: 0 0 400px;
+        max-width: 44vw;
+        background: #fff;
+        border-left: 1.5px solid var(--bord);
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+    }
+
+    .slide-tete {
+        padding: 18px 18px 14px;
+        border-bottom: 1px solid var(--bord);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .slide-tete i {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(212, 175, 55, .14);
+        color: var(--or);
+        font-size: .9rem;
+    }
+
+    .slide-tete h2 { font-size: .95rem; letter-spacing: -.01em; }
+
+    .slide-tete small {
+        display: block;
+        font-size: .68rem;
+        color: var(--metal-clair);
+        font-weight: 400;
+        margin-top: 1px;
+    }
+
+    .slide-corps { flex: 1; overflow-y: auto; padding: 16px 18px 24px; }
+
+    label.champ-label {
+        display: block;
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+        margin: 0 0 6px;
+    }
+
+    label.champ-label .obligatoire { color: var(--rouge); }
+
+    .champ {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1.5px solid var(--bord);
+        border-radius: 10px;
+        background: #fbfcfd;
+        font-family: inherit;
+        font-size: .8rem;
+        color: var(--ombre);
+        outline: none;
+        margin-bottom: 12px;
+        transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+
+    .champ::placeholder { color: #aeb9c0; }
+    .champ:focus { border-color: var(--or); background: #fff; box-shadow: 0 0 0 3px rgba(212, 175, 55, .16); }
+
+    .champ.invalide {
+        border-color: var(--rouge);
+        background: #fdf3f2;
+        box-shadow: 0 0 0 3px rgba(192, 57, 43, .12);
+    }
+
+    select.champ { appearance: none; cursor: pointer; }
+
+    .champ-url { display: flex; align-items: center; margin-bottom: 12px; }
+
+    .champ-url span {
+        padding: 11px 10px;
+        border: 1.5px solid var(--bord);
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        background: #f1f4f6;
+        font-size: .78rem;
+        color: var(--metal-clair);
+        white-space: nowrap;
+    }
+
+    .champ-url input {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        border-radius: 0 10px 10px 0;
+        text-transform: lowercase;
+    }
+
+    .action-principale {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px;
+        border: none;
+        border-radius: 11px;
+        background: var(--ombre);
+        color: #fff;
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, color .2s;
+    }
+
+    .action-principale:hover { background: var(--or); color: var(--ombre); }
+    .action-principale.maj { background: var(--or); color: var(--ombre); }
+    .action-principale.maj:hover { background: #c9a52f; }
+
+    .bloc-lien {
+        margin-top: 14px;
+        padding: 13px;
+        border-radius: 12px;
+        border: 1px solid rgba(212, 175, 55, .35);
+        background: rgba(212, 175, 55, .07);
+    }
+
+    .bloc-lien-titre {
+        font-size: .66rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+        margin-bottom: 6px;
+    }
+
+    .ligne-lien { display: flex; align-items: center; gap: 8px; }
+
+    .lien-officiel {
+        flex: 1;
+        min-width: 0;
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--ombre);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-decoration: none;
+        border-bottom: 2px solid var(--or);
+        padding-bottom: 1px;
+        cursor: pointer;
+    }
+
+    .lien-officiel:hover { color: var(--or); }
+
+    .meta-site {
+        margin-top: 7px;
+        font-size: .68rem;
+        color: var(--metal-clair);
+    }
+
+    .meta-site strong { color: var(--metal); }
+
+    .btn-icone {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        border: 1px solid var(--bord);
+        background: #fff;
+        color: var(--metal);
+        cursor: pointer;
+        font-size: .75rem;
+        transition: border-color .2s, color .2s;
+    }
+
+    .btn-icone:hover { border-color: var(--or); color: var(--ombre); }
+
+    .etat-ligne {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #f6f8f9;
+        border: 1px solid var(--bord);
+    }
+
+    .etat-texte { font-size: .74rem; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .etat-texte .point { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); }
+    .etat-texte.hors { color: var(--rouge); }
+    .etat-texte.hors .point { background: var(--rouge); }
+
+    .bascule { position: relative; width: 42px; height: 24px; flex: none; }
+    .bascule input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+
+    .bascule .rail {
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        background: #cfd8de;
+        transition: background .2s;
+    }
+
+    .bascule .rail::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+
+    .bascule input:checked + .rail { background: var(--vert); }
+    .bascule input:checked + .rail::after { transform: translateX(18px); }
+
+    .erreur-404 {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #fdf3f2;
+        border: 1px solid #f0c9c4;
+        color: var(--rouge);
+        font-size: .72rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .historique-titre {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 22px 0 10px;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+    }
+
+    .historique-titre span:last-child { color: var(--or); }
+
+    .vide {
+        padding: 26px 14px;
+        text-align: center;
+        font-size: .76rem;
+        color: var(--metal-clair);
+        border: 1px dashed var(--bord);
+        border-radius: 12px;
+        line-height: 1.5;
+    }
+
+    .vide i { display: block; font-size: 1.1rem; color: var(--or); margin-bottom: 8px; }
+
+    .version {
+        border: 1px solid var(--bord);
+        border-radius: 13px;
+        margin-bottom: 9px;
+        overflow: hidden;
+    }
+
+    .version.ouverte { border-color: rgba(212, 175, 55, .55); }
+
+    .version-ligne {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        background: #fff;
+        border: none;
+        font-family: inherit;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .version-ligne:hover { background: #fafbfc; }
+
+    .version-puce { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--or); }
+    .version-infos { flex: 1; min-width: 0; }
+    .version-date { display: block; font-size: .78rem; font-weight: 700; color: var(--ombre); }
+    .version-info { display: block; font-size: .7rem; color: var(--metal); font-style: italic; margin-top: 2px; }
+
+    .version-chevron { color: var(--metal-clair); font-size: .7rem; transition: transform .2s; }
+    .version.ouverte .version-chevron { transform: rotate(180deg); color: var(--or); }
+
+    .version-actions { display: none; gap: 6px; padding: 0 12px 12px; }
+    .version.ouverte .version-actions { display: flex; }
+
+    .btn-version {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 8px 4px;
+        border-radius: 9px;
+        border: 1px solid var(--bord);
+        background: #fff;
+        color: var(--metal);
+        font-family: inherit;
+        font-size: .68rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .btn-version:hover { border-color: var(--or); color: var(--ombre); background: rgba(212, 175, 55, .08); }
+
+    .note-slide {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(212, 175, 55, .08);
+        border: 1px solid rgba(212, 175, 55, .25);
+        font-size: .68rem;
+        color: var(--metal);
+        line-height: 1.5;
+    }
+
+    .note-slide i { color: var(--or); margin-right: 4px; }
+
+    .zone-danger {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px dashed var(--bord);
+    }
+
+    .btn-danger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px;
+        border-radius: 10px;
+        border: 1px solid #f0c9c4;
+        background: #fdf3f2;
+        color: var(--rouge);
+        font-family: inherit;
+        font-size: .76rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, border-color .2s;
+    }
+
+    .btn-danger:hover { background: #fbe6e3; border-color: var(--rouge); }
+
+    /* ---------- Overlay de confirmation ---------- */
+    .voile {
+        position: fixed;
+        inset: 0;
+        background: rgba(12, 18, 24, .62);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 100;
+    }
+
+    .voile.ouvert { display: flex; }
+
+    .boite {
+        width: 100%;
+        max-width: 380px;
+        background: #fff;
+        border-radius: 18px;
+        padding: 24px 22px 20px;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, .35);
+        animation: pop .22s ease-out both;
+    }
+
+    @keyframes pop {
+        from { transform: translateY(14px) scale(.97); opacity: 0; }
+        to { transform: none; opacity: 1; }
+    }
+
+    .boite-icone {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fdf3f2;
+        color: var(--rouge);
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+    }
+
+    .boite h3 { font-size: 1.02rem; margin-bottom: 6px; letter-spacing: -.01em; }
+
+    .boite p {
+        font-size: .8rem;
+        color: var(--metal);
+        line-height: 1.55;
+        margin-bottom: 18px;
+    }
+
+    .boite-actions { display: flex; gap: 9px; }
+
+    .btn-annuler {
+        flex: 1;
+        padding: 11px;
+        border-radius: 10px;
+        border: 1.5px solid var(--bord);
+        background: #fff;
+        color: var(--metal);
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-annuler:hover { border-color: var(--metal-clair); }
+
+    .btn-supprimer {
+        flex: 1;
+        padding: 11px;
+        border-radius: 10px;
+        border: none;
+        background: var(--rouge);
+        color: #fff;
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-supprimer:hover { background: #a93226; }
+
+    @media (max-width: 900px) {
+        .atelier { flex-direction: column; }
+        .slide { flex: none; max-width: none; width: 100%; border-left: none; border-top: 1.5px solid var(--bord); }
+        .editeur { min-height: 220px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="bandeau-demo">
+    <i class="fa-solid fa-flask"></i>
+    <span><strong>Démo</strong> du slide « Publier mon site » — données locales (aucun serveur).</span>
+</div>
+
+<div class="atelier">
+
+    <div class="editeur-zone">
+        <div class="editeur-tete">
+            <span class="editeur-titre"><i class="fa-solid fa-code"></i> index.html</span>
+            <span class="editeur-titre" id="etatEditeur"><i class="fa-solid fa-circle-info"></i> prêt à publier</span>
+        </div>
+
+        <textarea class="editeur" id="editeur" spellcheck="false"><!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mon site VirtTech</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #161F27; color: #fff; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+        h1 { color: #D4AF37; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Mon site est en ligne</h1>
+        <p>Publié avec VirtTech.</p>
+    </main>
+</body>
+</html></textarea>
+    </div>
+
+    <aside class="slide" aria-label="Publier mon site">
+        <div class="slide-tete">
+            <i class="fa-solid fa-globe"></i>
+            <div>
+                <h2>Publier mon site</h2>
+                <small>Lien officiel et versions publiées</small>
+            </div>
+        </div>
+
+        <div class="slide-corps">
+
+            <!-- Première publication -->
+            <div id="zoneInitiale">
+                <label class="champ-label" for="nomSite">Nom du site <span class="obligatoire">*</span></label>
+                <div class="champ-url">
+                    <span>/l/</span>
+                    <input type="text" class="champ" id="nomSite" maxlength="40" placeholder="mon-site" value="mon-site">
+                </div>
+
+                <label class="champ-label" for="pageAccueil">Page d'accueil <span class="obligatoire">*</span></label>
+                <select class="champ" id="pageAccueil">
+                    <option value="index.html">index.html</option>
+                    <option value="accueil.html">accueil.html</option>
+                    <option value="main.html">main.html</option>
+                </select>
+
+                <label class="champ-label" for="commitInitial">Message de commit <span class="obligatoire">*</span></label>
+                <input type="text" class="champ" id="commitInitial" maxlength="100" placeholder="ex : première mise en ligne">
+
+                <button type="button" class="action-principale" id="btnPublier">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Publier</span>
+                </button>
+            </div>
+
+            <!-- Mises à jour -->
+            <div id="zoneMaj" hidden>
+                <label class="champ-label" for="commitMaj">Message de commit <span class="obligatoire">*</span></label>
+                <input type="text" class="champ" id="commitMaj" maxlength="100" placeholder="ex : correction du menu">
+
+                <button type="button" class="action-principale maj" id="btnMettreAJour">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Mettre à jour</span>
+                </button>
+            </div>
+
+            <div id="zoneLien"></div>
+
+            <div class="historique-titre">
+                <span>Versions publiées</span>
+                <span id="compteur">0</span>
+            </div>
+
+            <div id="listeVersions"></div>
+
+            <div class="note-slide">
+                <i class="fa-solid fa-circle-info"></i>
+                Chaque publication crée aussi une <strong>sauvegarde</strong> dans le slide « Sauvegarder mon code ». Même après suppression du site, ton code reste récupérable là-bas.
+            </div>
+
+            <div class="zone-danger" id="zoneDanger" hidden>
+                <button type="button" class="btn-danger" id="btnSupprimer">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Supprimer le site</span>
+                </button>
+            </div>
+
+        </div>
+    </aside>
+
+</div>
+
+<!-- Overlay de confirmation -->
+<div class="voile" id="voileSuppression" role="dialog" aria-modal="true" aria-labelledby="titreSuppression">
+    <div class="boite">
+        <div class="boite-icone"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3 id="titreSuppression">Supprimer le site ?</h3>
+        <p>Le lien officiel et toutes les versions publiées seront effacés. Tes <strong>sauvegardes</strong> restent disponibles dans le slide « Sauvegarder mon code ».</p>
+        <div class="boite-actions">
+            <button type="button" class="btn-annuler" id="annulerSuppression">Annuler</button>
+            <button type="button" class="btn-supprimer" id="confirmerSuppression">Supprimer</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    const CLE_SITE = 'virttech_demo_site';
+    const CLE_SAUVEGARDES = 'virttech_demo_versions';
+
+    const editeur = document.getElementById('editeur');
+    const nomSite = document.getElementById('nomSite');
+    const pageAccueil = document.getElementById('pageAccueil');
+    const commitInitial = document.getElementById('commitInitial');
+    const commitMaj = document.getElementById('commitMaj');
+    const zoneInitiale = document.getElementById('zoneInitiale');
+    const zoneMaj = document.getElementById('zoneMaj');
+    const zoneLien = document.getElementById('zoneLien');
+    const zoneDanger = document.getElementById('zoneDanger');
+    const listeVersions = document.getElementById('listeVersions');
+    const compteur = document.getElementById('compteur');
+    const etatEditeur = document.getElementById('etatEditeur');
+
+    const voile = document.getElementById('voileSuppression');
+
+    let site = lire(CLE_SITE);
+    let ouverte = null;
+
+    function lire(cle) {
+        try { return JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { return null; }
+    }
+
+    function ecrire(cle, valeur) {
+        try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* plein */ }
+    }
+
+    function echapper(t) {
+        return String(t).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function dateLisible(iso) {
+        const d = new Date(iso);
+        return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) +
+            ' — ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function slugPropre(valeur) {
+        return String(valeur || '')
+            .toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 40);
+    }
+
+    // Sauvegarde automatique (visible dans le slide « Sauvegarder mon code »)
+    function ajouterSauvegarde(commentaire) {
+        const liste = lire(CLE_SAUVEGARDES) || [];
+
+        liste.unshift({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            date: new Date().toISOString(),
+            commentaire: commentaire,
+            contenu: editeur.value
+        });
+
+        ecrire(CLE_SAUVEGARDES, liste);
+    }
+
+    function marquerInvalide(champ) {
+        champ.classList.add('invalide');
+        champ.focus();
+        setTimeout(function () { champ.classList.remove('invalide'); }, 1800);
+    }
+
+    function publier() {
+        const nom = slugPropre(nomSite.value);
+        const commit = commitInitial.value.trim();
+
+        if (!nom) return marquerInvalide(nomSite);
+        if (!commit) return marquerInvalide(commitInitial);
+
+        site = {
+            nom: nom,
+            entree: pageAccueil.value,
+            actif: true,
+            versions: [{
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                date: new Date().toISOString(),
+                commit: commit,
+                contenu: editeur.value
+            }]
+        };
+
+        ajouterSauvegarde(commit);
+        ecrire(CLE_SITE, site);
+
+        commitInitial.value = '';
+        afficher();
+    }
+
+    function mettreAJour() {
+        const commit = commitMaj.value.trim();
+        if (!commit) return marquerInvalide(commitMaj);
+
+        site.versions.unshift({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            date: new Date().toISOString(),
+            commit: commit,
+            contenu: editeur.value
+        });
+
+        ajouterSauvegarde(commit);
+        ecrire(CLE_SITE, site);
+
+        commitMaj.value = '';
+        afficher();
+    }
+
+    function supprimerSite() {
+        site = null;
+        localStorage.removeItem(CLE_SITE);
+        ouverte = null;
+        voile.classList.remove('ouvert');
+        afficher();
+    }
+
+    function afficher() {
+        const publie = !!(site && site.versions && site.versions.length);
+
+        zoneInitiale.hidden = publie;
+        zoneMaj.hidden = !publie;
+        zoneDanger.hidden = !publie;
+
+        etatEditeur.innerHTML = publie
+            ? '<i class="fa-solid fa-circle-check"></i> site en ligne'
+            : '<i class="fa-solid fa-circle-info"></i> prêt à publier';
+
+        if (!publie) {
+            zoneLien.innerHTML = '';
+            compteur.textContent = '0';
+            listeVersions.innerHTML = '<div class="vide"><i class="fa-regular fa-folder-open"></i>Aucune version publiée.<br>Publie ton site pour obtenir le lien.</div>';
+            return;
+        }
+
+        const actif = site.actif !== false;
+        const lien = 'virttech.site/l/' + site.nom;
+
+        zoneLien.innerHTML = `
+            <div class="bloc-lien">
+                <div class="bloc-lien-titre">Lien officiel</div>
+                <div class="ligne-lien">
+                    <a class="lien-officiel" id="ouvrirLien">${echapper(lien)}</a>
+                    <button type="button" class="btn-icone" id="copierLien" title="Copier le lien"><i class="fa-regular fa-copy"></i></button>
+                    <button type="button" class="btn-icone" id="ouvrirApercu" title="Ouvrir le site"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                </div>
+
+                <div class="meta-site">Page d'accueil : <strong>${echapper(site.entree)}</strong></div>
+
+                <div class="etat-ligne">
+                    <span class="etat-texte ${actif ? '' : 'hors'}"><span class="point"></span>${actif ? 'En ligne' : 'Désactivé (404)'}</span>
+                    <label class="bascule" title="Activer / Désactiver">
+                        <input type="checkbox" id="basculeLigne" ${actif ? 'checked' : ''}>
+                        <span class="rail"></span>
+                    </label>
+                </div>
+            </div>
+        `;
+
+        compteur.textContent = site.versions.length;
+
+        listeVersions.innerHTML = site.versions.map(function (v) {
+            const active = ouverte === v.id;
+
+            return `
+                <div class="version ${active ? 'ouverte' : ''}">
+                    <button type="button" class="version-ligne" data-action="ouvrir" data-id="${v.id}">
+                        <span class="version-puce"></span>
+                        <span class="version-infos">
+                            <span class="version-date">${dateLisible(v.date)}</span>
+                            <span class="version-info">${echapper(v.commit)}</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down version-chevron"></i>
+                    </button>
+
+                    <div class="version-actions">
+                        <button type="button" class="btn-version" data-action="voir" data-id="${v.id}"><i class="fa-solid fa-eye"></i><span>Voir</span></button>
+                        <button type="button" class="btn-version" data-action="restaurer" data-id="${v.id}"><i class="fa-solid fa-rotate-left"></i><span>Restaurer</span></button>
+                        <button type="button" class="btn-version" data-action="zip" data-id="${v.id}"><i class="fa-solid fa-file-zipper"></i><span>ZIP</span></button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function voirVersion(id) {
+        const v = site.versions.find(function (x) { return x.id === id; });
+        if (!v) return;
+
+        if (site.actif === false) {
+            zoneLien.querySelector('.bloc-lien').insertAdjacentHTML('beforeend',
+                '<div class="erreur-404"><i class="fa-solid fa-triangle-exclamation"></i> 404 — ce site n\'est pas en ligne.</div>');
+            return;
+        }
+
+        const blob = new Blob([v.contenu], { type: 'text/html' });
+        window.open(URL.createObjectURL(blob), '_blank', 'noopener');
+    }
+
+    function restaurer(id) {
+        const v = site.versions.find(function (x) { return x.id === id; });
+        if (!v) return;
+
+        editeur.value = v.contenu;
+        editeur.focus();
+        etatEditeur.innerHTML = '<i class="fa-solid fa-circle-info"></i> version restaurée — prête à republier';
+        ouverte = null;
+        afficher();
+    }
+
+    async function telechargerZip(id) {
+        const v = site.versions.find(function (x) { return x.id === id; });
+        if (!v) return;
+
+        const zip = new JSZip();
+        zip.file(site.entree || 'index.html', v.contenu);
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = site.nom + '-' + v.date.slice(0, 10) + '.zip';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+
+    // ---------- Événements ----------
+    document.getElementById('btnPublier').addEventListener('click', publier);
+    document.getElementById('btnMettreAJour').addEventListener('click', mettreAJour);
+
+    document.getElementById('btnSupprimer').addEventListener('click', function () {
+        voile.classList.add('ouvert');
+    });
+
+    document.getElementById('annulerSuppression').addEventListener('click', function () {
+        voile.classList.remove('ouvert');
+    });
+
+    document.getElementById('confirmerSuppression').addEventListener('click', supprimerSite);
+
+    voile.addEventListener('click', function (e) {
+        if (e.target === voile) voile.classList.remove('ouvert');
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && voile.classList.contains('ouvert')) voile.classList.remove('ouvert');
+    });
+
+    zoneLien.addEventListener('click', function (e) {
+        if (!site) return;
+
+        if (e.target.closest('#copierLien')) {
+            const lien = 'https://virttech.site/l/' + site.nom;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(lien);
+                const b = document.getElementById('copierLien');
+                b.innerHTML = '<i class="fa-solid fa-check"></i>';
+                setTimeout(function () { b.innerHTML = '<i class="fa-regular fa-copy"></i>'; }, 1500);
+            }
+
+            return;
+        }
+
+        if (e.target.closest('#ouvrirApercu') || e.target.closest('#ouvrirLien')) {
+            if (site.versions.length) voirVersion(site.versions[0].id);
+            return;
+        }
+
+        const bascule = e.target.closest('#basculeLigne');
+        if (bascule) {
+            site.actif = bascule.checked;
+            ecrire(CLE_SITE, site);
+            afficher();
+        }
+    });
+
+    listeVersions.addEventListener('click', function (e) {
+        const bouton = e.target.closest('button');
+        if (!bouton || !site) return;
+
+        const id = bouton.getAttribute('data-id');
+        const action = bouton.getAttribute('data-action');
+
+        if (action === 'ouvrir') {
+            ouverte = ouverte === id ? null : id;
+            afficher();
+            return;
+        }
+
+        if (action === 'voir') return voirVersion(id);
+        if (action === 'restaurer') return restaurer(id);
+        if (action === 'zip') return telechargerZip(id);
+    });
+
+    afficher();
+})();
+</script>
+
+</body>
+</html>

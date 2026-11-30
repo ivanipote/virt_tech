@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VirtIa – Assistant de code</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--bd:#e2e5ea;--tx:#1d2430;--mu:#6b7585;--ac:#6d5dfc;--ok:#1f9d55;--ko:#d6455d;--wa:#b7791f;--nt:#eef0f3;--cd:#10131a;--cdt:#d6deeb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1117;--panel:#161b22;--bd:#2a313c;--tx:#e6edf3;--mu:#8b96a5;--nt:#222934;--cd:#0a0d12;--wa:#e0a63e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1117;--panel:#161b22;--bd:#2a313c;--tx:#e6edf3;--mu:#8b96a5;--nt:#222934;--cd:#0a0d12;--wa:#e0a63e}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:760px;height:100%;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
+header{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd)}
+header .t{flex:1;text-align:center}header b{display:block;font-size:15px;font-weight:600}header small{color:var(--mu);font-size:12px}
+.ib{border:0;background:transparent;color:var(--tx);cursor:pointer;padding:6px;border-radius:8px;display:flex}.ib:hover{background:var(--nt)}
+button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--bd);background:var(--panel);color:var(--tx);border-radius:8px;padding:6px 11px}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}button.ko{color:var(--ko)}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.m{line-height:1.65;animation:fade .3s}
+.m.u{align-self:flex-end;max-width:85%;background:var(--ac);color:#fff;padding:9px 13px;border-radius:14px 14px 4px 14px;animation:up .45s ease-out;line-height:1.5}
+.m.a{width:100%}.m.a p{margin:0 0 8px}.m.a ol,.m.a ul{margin:0 0 8px;padding-left:22px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--nt);padding:1px 6px;border-radius:4px}
+.rc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);cursor:pointer;margin-bottom:4px}.rc svg{width:16px;height:16px}
+.rl div{font-size:12.5px;color:var(--mu);padding:2px 0 2px 22px;animation:fade .3s}.sp{animation:sp 1.2s linear infinite}
+.ac{display:flex;gap:2px;margin-top:6px}.ia{border:0;background:transparent;color:var(--mu);padding:4px 6px;display:flex;border-radius:6px}.ia:hover{background:var(--nt)}.ia.on{color:var(--ac)}.ia svg{width:16px;height:16px}.flip svg{transform:rotate(180deg)}
+.card{margin:8px 0;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--panel)}
+.ch{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--nt);font-size:12.5px;color:var(--mu);cursor:pointer}.ch b{font-weight:500;color:var(--tx)}.ch svg{width:15px;height:15px}.ch .s1{flex:1}
+.ch button{font-size:12px;padding:2px 9px}
+.tag{font-size:10px;padding:1px 7px;border-radius:9px;color:#fff}.tag.new{background:var(--ok)}.tag.mod{background:var(--ac)}
+pre{margin:0;padding:10px 12px;background:var(--cd);color:var(--cdt);font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:240px}
+.ln{display:block;padding:0 4px;white-space:pre}.ln.add{background:rgba(31,157,85,.25)}.ln.del{background:rgba(214,69,93,.25);text-decoration:line-through;opacity:.8}
+.bar{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin:8px 0 0;font-size:13px;color:var(--mu)}
+iframe{width:100%;height:230px;border:0;background:#fff;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:500;font-size:12.5px}
+.al{border:1px solid var(--ko);background:rgba(214,69,93,.1);border-radius:10px;padding:10px 12px;margin:0 0 8px}.al b{color:var(--ko);font-weight:600}
+.cl label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}
+.qc{display:flex;gap:6px;flex-wrap:wrap}.qc button{border-radius:14px}
+.chips{display:flex;gap:6px;padding:0 16px 8px;overflow-x:auto;white-space:nowrap}.chips button{border-radius:14px;flex:none}
+.in{padding:8px 16px 14px;border-top:1px solid var(--bd)}
+.ctx{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:var(--mu)}.ctx svg{width:14px;height:14px}.ctx .s1{flex:1}.ctx button{border:0;background:transparent;padding:2px 4px;color:var(--mu);display:flex}
+.f{display:flex;align-items:center;gap:8px;background:var(--nt);border-radius:14px;padding:5px 6px 5px 14px}
+.f input{flex:1;border:0;background:transparent;outline:0;font:inherit;color:var(--tx);height:34px;min-width:0}
+.go{width:34px;height:34px;border-radius:50%;background:var(--ac);border:0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.rv{animation:rise .35s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><button class="ib" id="back" aria-label="Retour"></button><div class="t"><b>VirtIa</b><small>Assistant de code</small></div><button class="ib" id="set" aria-label="Mon espace"></button></header>
+<div class="msgs" id="msgs"></div>
+<div class="chips" id="chips"></div>
+<div class="in"><div class="ctx" id="ctx"></div><div class="f"><input id="q" placeholder="Que veux-tu changer dans ce fichier ?"><button class="go" id="send" aria-label="Envoyer"></button></div></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function ic(p){return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+"</svg>"}
+var IC={back:ic('<polyline points="15 18 9 12 15 6"/>'),set:ic('<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>'),up:ic('<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>'),file:ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>'),x:ic('<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>'),spark:ic('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'),copy:ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),redo:ic('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/>'),thumb:ic('<path d="M7 11v9H4v-9z"/><path d="M7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-1 7a2 2 0 0 1-2 2H7"/>'),dn:ic('<polyline points="6 9 12 15 18 9"/>'),rt:ic('<polyline points="9 6 15 12 9 18"/>')};
+$("back").innerHTML=IC.back;$("set").innerHTML=IC.set;$("send").innerHTML=IC.up;
+var fs={"index.html":'<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Mon premier site</h1>\n  <p>Bienvenue !</p>\n</body>\n</html>',"style.css":"body{font-family:sans-serif;padding:24px}\nh1{color:#333}"};
+var ctxOn=true,busy=false,ROLE={"index.html":"La page","style.css":"Le style","script.js":"Le comportement","README.md":"La documentation"};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function scroll(){$("msgs").scrollTop=1e9}
+function msg(c,h){var d=document.createElement("div");d.className="m "+c;d.innerHTML=h;$("msgs").appendChild(d);scroll();return d}
+function renderCtx(){$("ctx").innerHTML=ctxOn?IC.file+"index.html <span>· fichier actif</span><span class=\"s1\"></span><button id=\"cx\" aria-label=\"Retirer le fichier actif\">"+IC.x+"</button>":"<button id=\"ca\">+ Ajouter index.html comme contexte</button>";
+  ($("cx")||$("ca")).onclick=function(){ctxOn=!ctxOn;renderCtx()}}
+function build(){return(fs["index.html"]||"").replace(/<link[^>]*href="style.css"[^>]*>/,"<style>"+(fs["style.css"]||"")+"</style>").replace(/<script[^>]*src="script.js"[^>]*><\/script>/,"<script>"+(fs["script.js"]||"")+"<\/script>")}
+function diff(a,b){var A=a.split("\n"),B=b.split("\n"),o=[],iA={},iB={};A.forEach(function(l){iA[l]=1});B.forEach(function(l){iB[l]=1});A.forEach(function(l){if(!iB[l])o.push(["del",l])});B.forEach(function(l){o.push([iA[l]?"":"add",l])});return o}
+var plans={
+ bouton:{t:"J’ajoute un bouton interactif à ta page.",l:["Je lis index.html","Je prépare le bouton","Je crée script.js pour le clic"],c:{
+  "script.js":"var b = document.getElementById('btn');\nvar n = 0;\nb.onclick = function () {\n  n++;\n  b.textContent = 'Cliqué ' + n + ' fois';\n};",
+  "index.html":'<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Mon premier site</h1>\n  <p>Bienvenue !</p>\n  <button id="btn">Clique-moi</button>\n  <script src="script.js"><\/script>\n</body>\n</html>',
+  "style.css":"body{font-family:sans-serif;padding:24px}\nh1{color:#333}\nbutton{background:#6d5dfc;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer}"}},
+ dark:{t:"Je passe ta page en thème sombre.",l:["Je lis style.css","Je choisis des couleurs sombres"],c:{"style.css":"body{font-family:sans-serif;padding:24px;background:#0e1117;color:#e6edf3}\nh1{color:#a99dff}"}},
+ fichier:{t:"Je crée un fichier README pour ton projet.",l:["Je regarde tes fichiers","J’écris la documentation"],c:{"README.md":"# Mon premier site\n\nProjet créé avec VirtEumleto.\n\n## Fichiers\n- index.html : la page\n- style.css : le style"}}};
+var R={
+ texte:function(){return"<p>Je suis VirtIa, ton assistant de code. Je peux t’expliquer une notion, écrire du code, modifier tes fichiers ou en créer de nouveaux. Dis-moi simplement ce que tu veux faire.</p>"},
+ tableau:function(){return"<p>Voici tes fichiers :</p><table><tr><th>Fichier</th><th>Rôle</th><th>Lignes</th></tr>"+Object.keys(fs).map(function(n){return"<tr><td><code>"+n+"</code></td><td>"+(ROLE[n]||"Fichier")+"</td><td>"+fs[n].split("\n").length+"</td></tr>"}).join("")+"</table>"},
+ liste:function(){return"<p>Pour ajouter un bouton, voici les étapes :</p><ol><li>Ajouter <code>&lt;button id=\"btn\"&gt;</code> dans <code>index.html</code></li><li>Créer <code>script.js</code> pour gérer le clic</li><li>Relier le script à la page</li></ol>"},
+ checklist:function(){return"<p>Voici la checklist du projet :</p><div class=\"cl\"><label><input type=\"checkbox\" checked> Créer la page d’accueil</label><label><input type=\"checkbox\"> Ajouter un bouton</label><label><input type=\"checkbox\"> Passer en thème sombre</label><label><input type=\"checkbox\"> Écrire le README</label></div>"},
+ arbo:function(){var k=Object.keys(fs);return"<p>Voici l’arborescence de ton projet :</p><div class=\"card\"><pre>VirtEumleto/\n"+k.map(function(n,i){return(i<k.length-1?"├─ ":"└─ ")+n}).join("\n")+"</pre></div>"},
+ alerte:function(){return"<div class=\"al\"><b>Erreur dans script.js, ligne 2</b><br>Le bouton avec l’id <code>btn</code> est introuvable dans <code>index.html</code>.</div><p>Je peux corriger ça pour toi.</p><div class=\"qc\"><button class=\"ok\" data-go=\"bouton\">Corriger avec VirtIa</button></div>"},
+ choix:function(){return"<p>Quel style de bouton veux-tu ?</p><div class=\"qc\"><button data-q=\"Arrondi\">Arrondi</button><button data-q=\"Carré\">Carré</button><button data-q=\"Rond\">Rond</button></div>"},
+ apercu:function(){return"<p>Voici l’aperçu de ta page :</p><div class=\"card\"><div class=\"ch\"><b>Aperçu en direct</b></div><iframe sandbox=\"allow-scripts\"></iframe></div>"}};
+var TL={texte:["Je prépare ma réponse"],tableau:["Je liste tes fichiers","Je prépare le tableau"],liste:["Je découpe le travail","J’ordonne les étapes"],checklist:["Je regarde ton projet","Je prépare la checklist"],arbo:["Je parcours tes dossiers"],alerte:["Je lis script.js","Je repère l’erreur"],choix:["Je prépare mes options"],apercu:["Je construis ta page"]};
+var CH=[["Texte","Explique-moi ce que tu sais faire","texte"],["Code","Ajoute un bouton","bouton"],["Tableau","Montre mes fichiers dans un tableau","tableau"],["Liste","Donne-moi les étapes pour ajouter un bouton","liste"],["Checklist","Fais-moi une checklist du projet","checklist"],["Arborescence","Montre l’arborescence du projet","arbo"],["Alerte","J’ai une erreur dans mon script","alerte"],["Choix rapides","Aide-moi à choisir un style de bouton","choix"],["Aperçu","Montre-moi l’aperçu de ma page","apercu"]];
+function pick(q){q=q.toLowerCase();return/tableau/.test(q)?"tableau":/[ée]tape|liste/.test(q)?"liste":/check|t[âa]che/.test(q)?"checklist":/arbo|dossier/.test(q)?"arbo":/erreur|bug|alerte/.test(q)?"alerte":/choix|choisir/.test(q)?"choix":/aper[cç]u/.test(q)?"apercu":/sombre|dark|noir/.test(q)?"dark":/readme|fichier/.test(q)?"fichier":/bouton|clic/.test(q)?"bouton":"texte"}
+function actions(){return'<div class="ac"><button class="ia" data-a="cp" aria-label="Copier">'+IC.copy+'</button><button class="ia" data-a="rg" aria-label="Régénérer">'+IC.redo+'</button><button class="ia" data-a="up" aria-label="Utile">'+IC.thumb+'</button><button class="ia flip" data-a="dn" aria-label="Pas utile">'+IC.thumb+"</button></div>"}
+function lines(){return}
+async function ask(q,type,silent){
+  q=q.trim();if(!q||busy)return;busy=true;$("q").value="";if(!silent)msg("u",esc(q));
+  var k=type||pick(q),p=plans[k],ch={};
+  if(p)Object.keys(p.c).forEach(function(n){ch[n]=p.c[n]});
+  await wait(500);
+  var w=msg("a",'<div class="rc"><span class="sp">'+IC.spark+'</span><span class="tm">Réflexion · 0 s</span></div><div class="rl"></div><div class="an"></div>');
+  var tm=w.querySelector(".tm"),rl=w.querySelector(".rl"),t0=Date.now(),L=p?p.l:TL[k];
+  var iv=setInterval(function(){tm.textContent="Réflexion · "+Math.round((Date.now()-t0)/1000)+" s"},200);
+  w.querySelector(".rc").onclick=function(){rl.style.display=rl.style.display==="none"?"block":"none"};
+  for(var i=0;i<L.length;i++){var d=document.createElement("div");d.textContent=L[i];rl.appendChild(d);scroll();await wait(700)}
+  clearInterval(iv);tm.textContent="Réfléchi pendant "+Math.max(1,Math.round((Date.now()-t0)/1000))+" s";w.querySelector(".sp").className="";rl.style.display="none";
+  var an=w.querySelector(".an"),h;
+  if(p){h="<p>"+esc(p.t)+"</p>";
+    Object.keys(ch).forEach(function(n,ix){var isNew=!(n in fs),d=diff(isNew?"":fs[n],ch[n]);
+      h+='<div class="card"><div class="ch" data-t="1"><span class="chv">'+IC.dn+"</span>"+IC.file+"<b>"+n+'</b><span class="tag '+(isNew?"new":"mod")+'">'+(isNew?"créé":"modifié")+'</span><span>· '+ch[n].split("\n").length+' lignes</span><span class="s1"></span><button data-cp="1">Copier</button></div><pre>'+
+      d.map(function(x){return'<span class="ln '+x[0]+'">'+(x[0]==="add"?"+ ":x[0]==="del"?"- ":"  ")+esc(x[1])+"</span>"}).join("")+"</pre></div>"});
+    h+='<div class="bar"><button class="ko">Refuser</button><button class="ok">Appliquer</button></div>'
+  }else h=R[k]();
+  an.innerHTML=h+actions();scroll();
+  var fr=an.querySelector("iframe");if(fr)fr.srcdoc=build();
+  Array.prototype.forEach.call(an.querySelectorAll(".ch[data-t]"),function(hd){hd.onclick=function(e){var pr=hd.nextSibling,o=pr.style.display==="none";pr.style.display=o?"block":"none";hd.querySelector(".chv").innerHTML=o?IC.dn:IC.rt};
+    hd.querySelector("[data-cp]").onclick=function(e){e.stopPropagation();var b=e.target;b.textContent="Copié";setTimeout(function(){b.textContent="Copier"},1500)}});
+  Array.prototype.forEach.call(an.querySelectorAll("[data-go]"),function(b){b.onclick=function(){ask("Ajoute un bouton",b.dataset.go)}});
+  Array.prototype.forEach.call(an.querySelectorAll("[data-q]"),function(b){b.onclick=function(){msg("u",esc(b.dataset.q));var m=msg("a","<p>Parfait, j’utilise le style <b style=\"font-weight:600\">"+b.dataset.q.toLowerCase()+"</b> pour ton bouton.</p>"+actions());bindA(m,"Parfait",q,k);reveal(m,m)}});
+  bindA(an,an.textContent,q,k);
+  var bar=an.querySelector(".bar");
+  if(bar){var snap;
+    bar.querySelector(".ok").onclick=function(){snap=JSON.parse(JSON.stringify(fs));Object.keys(ch).forEach(function(n){fs[n]=ch[n]});
+      bar.innerHTML='✅ Appliqué <button id="un">Annuler</button>';
+      
+      scroll();
+      bar.querySelector("button").onclick=function(){fs=snap;bar.innerHTML="↶ Modification annulée"}};
+    bar.querySelector(".ko").onclick=function(){bar.innerHTML="❌ Refusé"}}
+  await reveal(w,an);busy=false;
+}
+function typeEl(el,w){var ns=[],t=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;while(n=t.nextNode())ns.push([n,n.nodeValue]);ns.forEach(function(x){x[0].nodeValue=""});
+ return(async function(){for(var i=0;i<ns.length;i++){var s=ns[i][1];for(var j=0;j<s.length;j+=3){ns[i][0].nodeValue=s.slice(0,j+3);scroll();if(!w._skip)await wait(16)}ns[i][0].nodeValue=s}})()}
+async function stag(items,w,ms){items.forEach(function(x){x.style.display="none"});for(var j=0;j<items.length;j++){items[j].style.display="";items[j].classList.add("rv");scroll();if(!w._skip)await wait(ms)}}
+async function reveal(w,an){
+ an.onclick=function(){w._skip=true};
+ var ks=Array.prototype.slice.call(an.children);ks.forEach(function(k){k.style.display="none"});
+ for(var i=0;i<ks.length;i++){var k=ks[i],tg=k.tagName,c=k.classList;k.style.display="";c.add("rv");
+  if(tg==="P"||c.contains("al"))await typeEl(k,w);
+  else if(tg==="OL"||tg==="UL"||c.contains("cl")||c.contains("qc"))await stag(Array.prototype.slice.call(k.children),w,260);
+  else if(tg==="TABLE")await stag(Array.prototype.slice.call(k.rows),w,260);
+  else if(c.contains("card")){var pr=k.querySelector("pre");if(pr){var ls=pr.querySelectorAll(".ln");if(ls.length)await stag(Array.prototype.slice.call(ls),w,55);else await typeEl(pr,w)}if(!w._skip)await wait(150)}
+  else if(!w._skip)await wait(200);
+  scroll()}
+}
+function bindA(root,txt,q,k){Array.prototype.forEach.call(root.querySelectorAll(".ia"),function(b){b.onclick=function(){var a=b.dataset.a;
+  if(a==="cp"){try{navigator.clipboard.writeText(root.textContent)}catch(e){}b.classList.add("on");setTimeout(function(){b.classList.remove("on")},1200)}
+  else if(a==="rg")ask(q,k,true);else{var o=b.parentNode.querySelectorAll('[data-a="up"],[data-a="dn"]');Array.prototype.forEach.call(o,function(x){x.classList.remove("on")});b.classList.add("on")}}})}
+$("send").onclick=function(){ask($("q").value)};
+$("q").onkeydown=function(e){if(e.key==="Enter")ask($("q").value)};
+$("set").onclick=function(){var m=msg("a","<p><b style=\"font-weight:600\">Mon espace</b></p>");Object.keys(fs).forEach(function(n){m.insertAdjacentHTML("beforeend",'<div class="card"><div class="ch">'+IC.file+"<b>"+n+"</b></div><pre>"+esc(fs[n])+"</pre></div>")})};
+$("back").onclick=function(){msg("a","<p>Retour à l’éditeur (à brancher dans VirtEumleto).</p>")};
+CH.forEach(function(c){var b=document.createElement("button");b.textContent=c[0];b.onclick=function(){ask(c[1],c[2])};$("chips").appendChild(b)});
+var wm=msg("a","<p>Salut ! Je suis VirtIa. Choisis un type de réponse avec les boutons juste au-dessus du champ, ou écris-moi directement.</p>");reveal(wm,wm);
+renderCtx();
+</script>
+</body>
+</html>

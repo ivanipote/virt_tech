@@ -1,4 +1,4 @@
-﻿// --- vl-api.js ---
+// --- vl-api.js ---
 // Adaptateur : branche la logique des pages (VL.api) sur notre API /api/auth.
 
 (function () {
@@ -62,7 +62,7 @@
             });
 
             if (!r.ok || !r.data.succes) {
-                if (r.data && /vÃ©rifi/i.test(String(r.data.message || ''))) {
+                if (r.data && /vérifi/i.test(String(r.data.message || ''))) {
                     ecrire({ identifiant: corps.identifier });
                     return { ok: false, data: { success: false, error: r.data.message, next: '/verification' } };
                 }
@@ -77,7 +77,7 @@
             return { ok: true, data: { success: true, next: next, client: r.data.utilisateur } };
         }
 
-        // ---------- Infos de vÃ©rification ----------
+        // ---------- Infos de vérification ----------
         if (chemin.indexOf('/auth/verify-info') !== -1) {
             const p = lire();
             if (!p) return { ok: false, data: { success: false } };
@@ -92,10 +92,10 @@
             };
         }
 
-        // ---------- ContrÃ´le du code ----------
+        // ---------- Contrôle du code ----------
         if (chemin.indexOf('/auth/verify-check') !== -1) {
             const p = lire();
-            if (!p) return { ok: false, data: { success: false, error: "Aucune vÃ©rification en cours" } };
+            if (!p) return { ok: false, data: { success: false, error: "Aucune vérification en cours" } };
 
             const r = await poster('/api/auth/verifier', { identifiant: p.identifiant, code: corps.code });
 
@@ -110,7 +110,7 @@
         // ---------- Renvoyer le code ----------
         if (chemin.indexOf('/auth/verify-resend') !== -1) {
             const p = lire();
-            if (!p) return { ok: false, data: { success: false, error: "Aucune vÃ©rification en cours" } };
+            if (!p) return { ok: false, data: { success: false, error: "Aucune vérification en cours" } };
 
             const r = await poster('/api/auth/renvoyer', { identifiant: p.identifiant });
 
@@ -132,7 +132,7 @@
             }
         }
 
-        // ---------- DÃ©connexion ----------
+        // ---------- Déconnexion ----------
         if (chemin.indexOf('/auth/logout') !== -1) {
             await fetch('/api/auth/deconnexion', { method: 'POST', credentials: 'same-origin' });
             return { ok: true, data: { success: true } };

@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — Mes projets | VirtTech</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --or: #D4AF37;
+        --ombre: #161F27;
+        --metal: #3F4C55;
+        --metal-clair: #7b8891;
+        --bord: #e2e8ec;
+        --fond: #eef2f4;
+        --vert: #2e7d32;
+        --rouge: #c0392b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: var(--fond);
+        color: var(--ombre);
+        min-height: 100vh;
+    }
+
+    .bandeau-demo {
+        background: var(--ombre);
+        color: #fff;
+        padding: 12px 20px;
+        font-size: .78rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bandeau-demo i { color: var(--or); }
+    .bandeau-demo strong { color: var(--or); }
+
+    .atelier { display: flex; min-height: calc(100vh - 44px); align-items: stretch; }
+
+    /* ---------- Éditeur ---------- */
+    .editeur-zone {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .editeur-tete {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .editeur-titre {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--metal);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .editeur-titre i { color: var(--or); }
+
+    .editeur {
+        flex: 1;
+        width: 100%;
+        min-height: 320px;
+        resize: none;
+        border: 1.5px solid var(--bord);
+        border-radius: 14px;
+        padding: 18px;
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-size: .82rem;
+        line-height: 1.6;
+        color: #23303a;
+        background: #fbfcfd;
+        outline: none;
+    }
+
+    .editeur:focus { border-color: var(--or); background: #fff; }
+    .editeur:disabled { opacity: .55; }
+
+    /* ---------- Slide ---------- */
+    .slide {
+        flex: 0 0 400px;
+        max-width: 44vw;
+        background: #fff;
+        border-left: 1.5px solid var(--bord);
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        overflow: hidden;
+    }
+
+    .slide-tete {
+        padding: 18px 18px 14px;
+        border-bottom: 1px solid var(--bord);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: none;
+    }
+
+    .slide-tete > i {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(212, 175, 55, .14);
+        color: var(--or);
+        font-size: .9rem;
+    }
+
+    .slide-tete h2 { font-size: .95rem; letter-spacing: -.01em; }
+
+    .slide-tete small {
+        display: block;
+        font-size: .68rem;
+        color: var(--metal-clair);
+        font-weight: 400;
+        margin-top: 1px;
+    }
+
+    .slide-tete .compteur-projets {
+        margin-left: auto;
+        font-size: .72rem;
+        font-weight: 800;
+        color: var(--or);
+        background: rgba(212, 175, 55, .12);
+        border: 1px solid rgba(212, 175, 55, .3);
+        border-radius: 20px;
+        padding: 4px 10px;
+        white-space: nowrap;
+    }
+
+    .slide-corps { flex: 1; position: relative; overflow: hidden; }
+
+    .vue {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        padding: 16px 18px 24px;
+        background: #fff;
+        transition: transform .3s cubic-bezier(.22, .8, .3, 1), opacity .3s;
+    }
+
+    .vue.cachee-droite { transform: translateX(100%); opacity: 0; pointer-events: none; }
+    .vue.cachee-gauche { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+
+    /* ---------- Liste ---------- */
+    .btn-nouveau {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border: 1.5px dashed rgba(212, 175, 55, .55);
+        border-radius: 11px;
+        background: rgba(212, 175, 55, .06);
+        color: var(--ombre);
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, border-color .2s;
+    }
+
+    .btn-nouveau:hover:not(:disabled) { background: rgba(212, 175, 55, .14); border-color: var(--or); }
+    .btn-nouveau:disabled { opacity: .45; cursor: not-allowed; }
+
+    .limite-note {
+        margin-top: 6px;
+        font-size: .66rem;
+        color: var(--metal-clair);
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .zone-creation {
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 13px;
+        border: 1px solid rgba(212, 175, 55, .35);
+        background: rgba(212, 175, 55, .05);
+    }
+
+    label.champ-label {
+        display: block;
+        font-size: .66rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+        margin: 0 0 6px;
+    }
+
+    label.champ-label .obligatoire { color: var(--rouge); }
+
+    .champ {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid var(--bord);
+        border-radius: 10px;
+        background: #fff;
+        font-family: inherit;
+        font-size: .78rem;
+        color: var(--ombre);
+        outline: none;
+        margin-bottom: 11px;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .champ::placeholder { color: #aeb9c0; }
+    .champ:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(212, 175, 55, .16); }
+
+    .champ.invalide {
+        border-color: var(--rouge);
+        background: #fdf3f2;
+        box-shadow: 0 0 0 3px rgba(192, 57, 43, .12);
+    }
+
+    select.champ { appearance: none; cursor: pointer; }
+
+    .champ-url { display: flex; align-items: center; margin-bottom: 11px; }
+
+    .champ-url span {
+        padding: 10px;
+        border: 1.5px solid var(--bord);
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        background: #f1f4f6;
+        font-size: .76rem;
+        color: var(--metal-clair);
+        white-space: nowrap;
+    }
+
+    .champ-url input {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        border-radius: 0 10px 10px 0;
+        text-transform: lowercase;
+    }
+
+    .btn-creer {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px;
+        border: none;
+        border-radius: 10px;
+        background: var(--ombre);
+        color: #fff;
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, color .2s;
+    }
+
+    .btn-creer:hover { background: var(--or); color: var(--ombre); }
+
+    .liste-titre {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 20px 0 10px;
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+    }
+
+    /* Carte projet (liste) */
+    .carte-projet {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border: 1.5px solid var(--bord);
+        border-radius: 14px;
+        background: #fff;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        margin-bottom: 9px;
+        transition: border-color .2s, box-shadow .2s, transform .15s;
+    }
+
+    .carte-projet:hover { border-color: var(--or); transform: translateX(2px); }
+
+    .carte-projet.actif { border-color: var(--or); box-shadow: 0 8px 22px rgba(212, 175, 55, .16); }
+
+    .projet-avatar {
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(212, 175, 55, .14);
+        color: var(--or);
+        font-size: .85rem;
+    }
+
+    .projet-infos { flex: 1; min-width: 0; }
+
+    .projet-nom {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: .84rem;
+        font-weight: 800;
+        color: var(--ombre);
+        flex-wrap: wrap;
+    }
+
+    .badge-en-ligne {
+        font-size: .55rem;
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--vert);
+        background: rgba(46, 125, 50, .1);
+        border: 1px solid rgba(46, 125, 50, .28);
+        border-radius: 20px;
+        padding: 2px 7px;
+    }
+
+    .badge-actif {
+        font-size: .55rem;
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: #8a6d10;
+        background: rgba(212, 175, 55, .18);
+        border: 1px solid rgba(212, 175, 55, .45);
+        border-radius: 20px;
+        padding: 2px 7px;
+    }
+
+    .projet-meta {
+        display: block;
+        margin-top: 2px;
+        font-size: .66rem;
+        color: var(--metal-clair);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .carte-chevron { color: var(--metal-clair); font-size: .7rem; }
+
+    /* ---------- Vue projet ---------- */
+    .retour {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px 6px 6px;
+        margin-bottom: 12px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--metal);
+        font-family: inherit;
+        font-size: .74rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .retour:hover { background: rgba(212, 175, 55, .1); color: var(--ombre); }
+    .retour i { color: var(--or); }
+
+    .entete-projet {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 13px;
+        border: 1px solid rgba(212, 175, 55, .35);
+        background: rgba(212, 175, 55, .06);
+        margin-bottom: 12px;
+    }
+
+    .entete-projet .projet-avatar { width: 38px; height: 38px; }
+
+    .lien-officiel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: #fff;
+        border: 1px solid var(--bord);
+        margin-bottom: 12px;
+    }
+
+    .lien-officiel a {
+        flex: 1;
+        min-width: 0;
+        font-size: .76rem;
+        font-weight: 700;
+        color: var(--ombre);
+        text-decoration: none;
+        border-bottom: 2px solid var(--or);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+
+    .lien-officiel a:hover { color: var(--or); }
+
+    .btn-icone {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 1px solid var(--bord);
+        background: #fff;
+        color: var(--metal);
+        cursor: pointer;
+        font-size: .7rem;
+        transition: border-color .2s, color .2s;
+    }
+
+    .btn-icone:hover { border-color: var(--or); color: var(--ombre); }
+
+    .arbre-titre {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 4px 0 8px;
+        font-size: .66rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+    }
+
+    .noeud {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        padding: 8px 8px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        font-family: inherit;
+        font-size: .74rem;
+        color: var(--metal);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .noeud:hover { background: rgba(212, 175, 55, .08); }
+
+    .noeud.fichier.actif {
+        background: rgba(212, 175, 55, .14);
+        color: var(--ombre);
+        font-weight: 700;
+    }
+
+    .noeud i { flex: none; width: 14px; text-align: center; font-size: .7rem; }
+    .noeud.dossier i { color: var(--or); }
+    .noeud.fichier i { color: #8aa0ae; }
+    .noeud.fichier.actif i { color: var(--or); }
+
+    .noeud .fleche { margin-left: auto; font-size: .6rem; color: var(--metal-clair); transition: transform .2s; }
+    .noeud.dossier.ouvert .fleche { transform: rotate(90deg); }
+
+    .sous-arbre { display: none; }
+    .sous-arbre.ouvert { display: block; }
+
+    .actions-projet { display: flex; gap: 8px; margin-top: 16px; }
+
+    .btn-action {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid var(--bord);
+        background: #fff;
+        color: var(--metal);
+        font-family: inherit;
+        font-size: .74rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .btn-action.sauve {
+        background: rgba(46, 125, 50, .1);
+        border-color: rgba(46, 125, 50, .35);
+        color: var(--vert);
+    }
+
+    .btn-action.sauve:hover { background: rgba(46, 125, 50, .18); }
+
+    .btn-action.danger { color: var(--rouge); }
+    .btn-action.danger:hover { background: #fdf3f2; border-color: var(--rouge); }
+
+    .note-slide {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(212, 175, 55, .08);
+        border: 1px solid rgba(212, 175, 55, .25);
+        font-size: .68rem;
+        color: var(--metal);
+        line-height: 1.5;
+    }
+
+    .note-slide i { color: var(--or); margin-right: 4px; }
+
+    .vide {
+        padding: 26px 14px;
+        text-align: center;
+        font-size: .76rem;
+        color: var(--metal-clair);
+        border: 1px dashed var(--bord);
+        border-radius: 12px;
+        line-height: 1.5;
+    }
+
+    .vide i { display: block; font-size: 1.1rem; color: var(--or); margin-bottom: 8px; }
+
+    /* ---------- Overlay ---------- */
+    .voile {
+        position: fixed;
+        inset: 0;
+        background: rgba(12, 18, 24, .62);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 100;
+    }
+
+    .voile.ouvert { display: flex; }
+
+    .boite {
+        width: 100%;
+        max-width: 380px;
+        background: #fff;
+        border-radius: 18px;
+        padding: 24px 22px 20px;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, .35);
+        animation: pop .22s ease-out both;
+    }
+
+    @keyframes pop {
+        from { transform: translateY(14px) scale(.97); opacity: 0; }
+        to { transform: none; opacity: 1; }
+    }
+
+    .boite-icone {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fdf3f2;
+        color: var(--rouge);
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+    }
+
+    .boite h3 { font-size: 1.02rem; margin-bottom: 6px; letter-spacing: -.01em; }
+    .boite p { font-size: .8rem; color: var(--metal); line-height: 1.55; margin-bottom: 18px; }
+    .boite-actions { display: flex; gap: 9px; }
+
+    .btn-annuler {
+        flex: 1;
+        padding: 11px;
+        border-radius: 10px;
+        border: 1.5px solid var(--bord);
+        background: #fff;
+        color: var(--metal);
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-annuler:hover { border-color: var(--metal-clair); }
+
+    .btn-supprimer {
+        flex: 1;
+        padding: 11px;
+        border-radius: 10px;
+        border: none;
+        background: var(--rouge);
+        color: #fff;
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-supprimer:hover { background: #a93226; }
+
+    @media (max-width: 900px) {
+        .atelier { flex-direction: column; }
+        .slide { flex: none; max-width: none; width: 100%; border-left: none; border-top: 1.5px solid var(--bord); }
+        .editeur { min-height: 220px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="bandeau-demo">
+    <i class="fa-solid fa-flask"></i>
+    <span><strong>Démo</strong> du gestionnaire de projets — clic sur un projet → sous-slide dédié.</span>
+</div>
+
+<div class="atelier">
+
+    <div class="editeur-zone">
+        <div class="editeur-tete">
+            <span class="editeur-titre" id="titreProjet"><i class="fa-solid fa-code"></i> aucun fichier</span>
+            <span class="editeur-titre" id="etatEditeur"><i class="fa-solid fa-circle-info"></i> ouvre un projet</span>
+        </div>
+
+        <textarea class="editeur" id="editeur" spellcheck="false" disabled placeholder="Sélectionne un projet puis clic sur un fichier…"></textarea>
+    </div>
+
+    <aside class="slide" aria-label="Mes projets">
+        <div class="slide-tete">
+            <i class="fa-solid fa-folder-tree"></i>
+            <div>
+                <h2>Mes projets</h2>
+                <small>3 maximum — un site par projet</small>
+            </div>
+            <span class="compteur-projets" id="compteur">0 / 3</span>
+        </div>
+
+        <div class="slide-corps">
+
+            <!-- VUE 1 : liste -->
+            <div class="vue" id="vueListe">
+                <button type="button" class="btn-nouveau" id="btnNouveau">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Nouveau projet</span>
+                </button>
+                <div class="limite-note" id="noteLimite">Chaque projet a son site en ligne.</div>
+
+                <div class="zone-creation" id="zoneCreation" hidden>
+                    <label class="champ-label" for="nomProjet">Nom du projet <span class="obligatoire">*</span></label>
+                    <div class="champ-url">
+                        <span>/l/</span>
+                        <input type="text" class="champ" id="nomProjet" maxlength="40" placeholder="mon-nouveau-site">
+                    </div>
+
+                    <label class="champ-label" for="pageAccueil">Page d'accueil <span class="obligatoire">*</span></label>
+                    <select class="champ" id="pageAccueil">
+                        <option value="index.html">index.html</option>
+                        <option value="accueil.html">accueil.html</option>
+                        <option value="main.html">main.html</option>
+                    </select>
+
+                    <label class="champ-label" for="commitCreation">Message de commit <span class="obligatoire">*</span></label>
+                    <input type="text" class="champ" id="commitCreation" maxlength="100" placeholder="ex : première mise en ligne">
+
+                    <button type="button" class="btn-creer" id="btnCreer">
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <span>Créer le projet</span>
+                    </button>
+                </div>
+
+                <div class="liste-titre">
+                    <span>Projets</span>
+                    <span id="compteurListe">0</span>
+                </div>
+
+                <div id="listeProjets"></div>
+
+                <div class="note-slide">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Un clic sur un projet ouvre son sous-slide : arborescence, lien, sauvegarde.
+                </div>
+            </div>
+
+            <!-- VUE 2 : projet -->
+            <div class="vue cachee-droite" id="vueProjet">
+                <button type="button" class="retour" id="btnRetour">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Tous les projets</span>
+                </button>
+
+                <div id="corpsProjet"></div>
+            </div>
+
+        </div>
+    </aside>
+
+</div>
+
+<!-- Overlay suppression -->
+<div class="voile" id="voile" role="dialog" aria-modal="true" aria-labelledby="titreSuppression">
+    <div class="boite">
+        <div class="boite-icone"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3 id="titreSuppression">Supprimer ce projet ?</h3>
+        <p>Le projet, son site en ligne et ses versions publiées seront effacés. Les <strong>sauvegardes</strong> restent disponibles dans le slide « Sauvegarder mon code ».</p>
+        <div class="boite-actions">
+            <button type="button" class="btn-annuler" id="annulerSuppression">Annuler</button>
+            <button type="button" class="btn-supprimer" id="confirmerSuppression">Supprimer</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    const CLE_PROJETS = 'virttech_demo_projets_v2';
+    const CLE_ACTIF = 'virttech_demo_projet_actif_v2';
+    const CLE_SAUVEGARDES = 'virttech_demo_versions';
+    const MAX = 3;
+
+    const editeur = document.getElementById('editeur');
+    const titreProjet = document.getElementById('titreProjet');
+    const etatEditeur = document.getElementById('etatEditeur');
+    const compteur = document.getElementById('compteur');
+    const compteurListe = document.getElementById('compteurListe');
+    const listeProjets = document.getElementById('listeProjets');
+    const btnNouveau = document.getElementById('btnNouveau');
+    const zoneCreation = document.getElementById('zoneCreation');
+    const nomProjet = document.getElementById('nomProjet');
+    const pageAccueil = document.getElementById('pageAccueil');
+    const commitCreation = document.getElementById('commitCreation');
+    const noteLimite = document.getElementById('noteLimite');
+    const vueListe = document.getElementById('vueListe');
+    const vueProjet = document.getElementById('vueProjet');
+    const corpsProjet = document.getElementById('corpsProjet');
+    const voile = document.getElementById('voile');
+
+    let projets = lireProjets();
+    let actifId = localStorage.getItem(CLE_ACTIF);
+    let fichierActif = null;
+    let dossiersOuverts = {};
+    let suppressionId = null;
+    let vueCourante = 'liste';
+
+    function lireProjets() {
+        try { return JSON.parse(localStorage.getItem(CLE_PROJETS) || 'null') || []; } catch (e) { return []; }
+    }
+
+    function ecrireProjets() {
+        try { localStorage.setItem(CLE_PROJETS, JSON.stringify(projets)); } catch (e) { /* plein */ }
+    }
+
+    function echapper(t) {
+        return String(t).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function dateLisible(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) +
+            ' — ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function slugPropre(valeur) {
+        return String(valeur || '')
+            .toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 40);
+    }
+
+    function idNouveau() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function marquerInvalide(champ) {
+        champ.classList.add('invalide');
+        champ.focus();
+        setTimeout(function () { champ.classList.remove('invalide'); }, 1800);
+    }
+
+    function projetActif() {
+        return projets.find(function (p) { return p.id === actifId; }) || null;
+    }
+
+    function fichierDuProjet(chemin) {
+        const p = projetActif();
+        if (!p) return null;
+        return (p.fichiers || []).find(function (f) { return f.chemin === chemin; }) || null;
+    }
+
+    function ajouterSauvegarde(nomProjetSauvegarde, commit, contenu) {
+        let liste = [];
+        try { liste = JSON.parse(localStorage.getItem(CLE_SAUVEGARDES) || '[]'); } catch (e) { liste = []; }
+
+        liste.unshift({
+            id: idNouveau(),
+            date: new Date().toISOString(),
+            commentaire: nomProjetSauvegarde + ' — ' + commit,
+            contenu: contenu
+        });
+
+        try { localStorage.setItem(CLE_SAUVEGARDES, JSON.stringify(liste)); } catch (e) { /* plein */ }
+    }
+
+    function sauvegarderProjet(id) {
+        const p = projets.find(function (x) { return x.id === id; });
+        if (!p) return;
+
+        if (id === actifId && fichierActif) {
+            const f = fichierDuProjet(fichierActif);
+            if (f) f.contenu = editeur.value;
+        }
+
+        const entree = (p.fichiers || []).find(function (f) { return f.chemin === p.entree; });
+        const contenuPrincipal = entree ? entree.contenu : '';
+
+        p.versions = p.versions || [];
+        p.versions.unshift({
+            id: idNouveau(),
+            date: new Date().toISOString(),
+            commit: 'Sauvegarde ' + (p.versions.length + 1),
+            contenu: contenuPrincipal,
+            fichiers: JSON.parse(JSON.stringify(p.fichiers || []))
+        });
+
+        p.maj = new Date().toISOString();
+
+        ajouterSauvegarde(p.nom, 'sauvegarde du projet', contenuPrincipal);
+
+        ecrireProjets();
+        afficher();
+    }
+
+    // ---------- Arborescence ----------
+    function construireArbre(fichiers) {
+        const racine = { dossiers: {}, fichiers: [] };
+
+        (fichiers || []).forEach(function (f) {
+            const parties = String(f.chemin).split('/');
+            let noeud = racine;
+
+            for (let i = 0; i < parties.length - 1; i++) {
+                const d = parties[i];
+                if (!noeud.dossiers[d]) noeud.dossiers[d] = { dossiers: {}, fichiers: [] };
+                noeud = noeud.dossiers[d];
+            }
+
+            noeud.fichiers.push({ chemin: f.chemin, nom: parties[parties.length - 1] });
+        });
+
+        return racine;
+    }
+
+    function rendreArbre(noeud, cheminParent, p) {
+        let html = '';
+
+        Object.keys(noeud.dossiers).sort().forEach(function (nomDossier) {
+            const cheminDossier = cheminParent ? cheminParent + '/' + nomDossier : nomDossier;
+            const cle = p.id + ':' + cheminDossier;
+            const ouvert = !!dossiersOuverts[cle];
+
+            html += `
+                <button type="button" class="noeud dossier ${ouvert ? 'ouvert' : ''}" data-action="dossier" data-cle="${cle}">
+                    <i class="fa-solid ${ouvert ? 'fa-folder-open' : 'fa-folder'}"></i>
+                    <span>${echapper(nomDossier)}</span>
+                    <i class="fa-solid fa-chevron-right fleche"></i>
+                </button>
+                <div class="sous-arbre ${ouvert ? 'ouvert' : ''}" style="padding-left:14px">
+                    ${rendreArbre(noeud.dossiers[nomDossier], cheminDossier, p)}
+                </div>
+            `;
+        });
+
+        noeud.fichiers.sort(function (a, b) { return a.nom.localeCompare(b.nom); }).forEach(function (f) {
+            const actif = fichierActif === f.chemin;
+
+            html += `
+                <button type="button" class="noeud fichier ${actif ? 'actif' : ''}" data-action="fichier" data-chemin="${echapper(f.chemin)}">
+                    <i class="fa-solid fa-file-code"></i>
+                    <span>${echapper(f.nom)}</span>
+                </button>
+            `;
+        });
+
+        return html;
+    }
+
+    // ---------- Navigation entre vues ----------
+    function allerVue(vue) {
+        vueCourante = vue;
+
+        if (vue === 'projet') {
+            vueListe.classList.add('cachee-gauche');
+            vueProjet.classList.remove('cachee-droite');
+        } else {
+            vueProjet.classList.add('cachee-droite');
+            vueListe.classList.remove('cachee-gauche');
+        }
+    }
+
+    function ouvrirFichier(chemin) {
+        const p = projetActif();
+        if (!p) return;
+
+        if (fichierActif) {
+            const courant = fichierDuProjet(fichierActif);
+            if (courant) courant.contenu = editeur.value;
+        }
+
+        fichierActif = chemin;
+        const f = fichierDuProjet(chemin);
+
+        editeur.disabled = false;
+        editeur.value = f ? f.contenu : '';
+        titreProjet.innerHTML = '<i class="fa-solid fa-code"></i> ' + echapper(chemin);
+        etatEditeur.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + echapper(p.nom);
+
+        afficher();
+    }
+
+    function ouvrirProjet(id) {
+        const p = projets.find(function (x) { return x.id === id; });
+        if (!p) return;
+
+        actifId = id;
+        localStorage.setItem(CLE_ACTIF, id);
+        fichierActif = null;
+
+        editeur.value = '';
+        editeur.disabled = true;
+        titreProjet.innerHTML = '<i class="fa-solid fa-code"></i> aucun fichier';
+        etatEditeur.innerHTML = '<i class="fa-solid fa-folder-open"></i> ' + echapper(p.nom);
+
+        allerVue('projet');
+        afficher();
+    }
+
+    function retourListe() {
+        allerVue('liste');
+        afficher();
+    }
+
+    function creerProjet() {
+        const nom = slugPropre(nomProjet.value);
+        const commit = commitCreation.value.trim();
+
+        if (!nom) return marquerInvalide(nomProjet);
+        if (!commit) return marquerInvalide(commitCreation);
+        if (projets.some(function (p) { return p.nom === nom; })) return marquerInvalide(nomProjet);
+        if (projets.length >= MAX) return;
+
+        const entree = pageAccueil.value;
+
+        const projet = {
+            id: idNouveau(),
+            nom: nom,
+            entree: entree,
+            actif: true,
+            maj: new Date().toISOString(),
+            fichiers: [
+                { chemin: entree, contenu: '<!DOCTYPE html>\n<html lang="fr">\n<head>\n    <meta charset="UTF-8">\n    <title>' + nom + '</title>\n</head>\n<body>\n    <h1>' + nom + '</h1>\n</body>\n</html>' },
+                { chemin: 'css/style.css', contenu: 'body {\n    font-family: system-ui, sans-serif;\n    background: #161F27;\n    color: #fff;\n}\n' },
+                { chemin: 'js/app.js', contenu: 'console.log("' + nom + ' pret");\n' }
+            ],
+            versions: []
+        };
+
+        projets.unshift(projet);
+
+        nomProjet.value = '';
+        commitCreation.value = '';
+        zoneCreation.hidden = true;
+
+        ecrireProjets();
+        sauvegarderProjet(projet.id);
+        ouvrirProjet(projet.id);
+    }
+
+    function supprimerProjet(id) {
+        projets = projets.filter(function (p) { return p.id !== id; });
+
+        if (actifId === id) {
+            actifId = projets.length ? projets[0].id : null;
+            fichierActif = null;
+            editeur.value = '';
+            editeur.disabled = true;
+            titreProjet.innerHTML = '<i class="fa-solid fa-code"></i> aucun fichier';
+
+            if (actifId) localStorage.setItem(CLE_ACTIF, actifId);
+            else localStorage.removeItem(CLE_ACTIF);
+
+            allerVue('liste');
+        }
+
+        ecrireProjets();
+        afficher();
+    }
+
+    // ---------- Affichage ----------
+    function afficher() {
+        const total = projets.length;
+        compteur.textContent = total + ' / ' + MAX;
+        compteurListe.textContent = total;
+
+        btnNouveau.disabled = total >= MAX;
+        noteLimite.textContent = total >= MAX
+            ? 'Limite atteinte : 3 projets maximum. Supprime un projet pour en créer un autre.'
+            : 'Chaque projet a son site en ligne.';
+
+        // Liste
+        if (!total) {
+            listeProjets.innerHTML = '<div class="vide"><i class="fa-regular fa-folder-open"></i>Aucun projet.<br>Crée ton premier projet.</div>';
+        } else {
+            listeProjets.innerHTML = projets.map(function (p) {
+                const estActif = p.id === actifId;
+
+                return `
+                    <button type="button" class="carte-projet ${estActif ? 'actif' : ''}" data-action="ouvrir" data-id="${p.id}">
+                        <span class="projet-avatar"><i class="fa-solid ${estActif ? 'fa-folder-open' : 'fa-folder'}"></i></span>
+                        <span class="projet-infos">
+                            <span class="projet-nom">
+                                ${echapper(p.nom)}
+                                <span class="badge-en-ligne">En ligne</span>
+                                ${estActif ? '<span class="badge-actif">Actif</span>' : ''}
+                            </span>
+                            <span class="projet-meta">${echapper(p.entree)} · ${dateLisible(p.maj)}</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right carte-chevron"></i>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Vue projet
+        const p = projetActif();
+
+        if (!p) {
+            corpsProjet.innerHTML = '';
+            return;
+        }
+
+        const arbre = construireArbre(p.fichiers);
+
+        corpsProjet.innerHTML = `
+            <div class="entete-projet">
+                <span class="projet-avatar"><i class="fa-solid fa-folder-open"></i></span>
+                <span class="projet-infos">
+                    <span class="projet-nom">
+                        ${echapper(p.nom)}
+                        <span class="badge-en-ligne">En ligne</span>
+                        ${p.id === actifId ? '<span class="badge-actif">Actif</span>' : ''}
+                    </span>
+                    <span class="projet-meta">${echapper(p.entree)} · ${dateLisible(p.maj)}</span>
+                </span>
+            </div>
+
+            <div class="lien-officiel">
+                <a id="ouvrirLien">virttech.site/l/${echapper(p.nom)}</a>
+                <button type="button" class="btn-icone" id="copierLien" title="Copier"><i class="fa-regular fa-copy"></i></button>
+                <button type="button" class="btn-icone" id="ouvrirApercu" title="Ouvrir"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+            </div>
+
+            <div class="arbre-titre">
+                <span>Arborescence</span>
+                <span>${(p.fichiers || []).length} fichier(s)</span>
+            </div>
+
+            ${rendreArbre(arbre, '', p)}
+
+            <div class="actions-projet">
+                <button type="button" class="btn-action sauve" data-action="sauver" data-id="${p.id}">
+                    <i class="fa-solid fa-floppy-disk"></i><span>Sauvegarder</span>
+                </button>
+                <button type="button" class="btn-action danger" data-action="supprimer" data-id="${p.id}">
+                    <i class="fa-solid fa-trash-can"></i><span>Supprimer</span>
+                </button>
+            </div>
+
+            <div class="note-slide">
+                <i class="fa-solid fa-circle-info"></i>
+                Un clic sur un fichier le charge dans l'éditeur. « Sauvegarder » enregistre tout le projet.
+            </div>
+        `;
+    }
+
+    // ---------- Événements ----------
+    btnNouveau.addEventListener('click', function () {
+        if (projets.length >= MAX) return;
+        zoneCreation.hidden = !zoneCreation.hidden;
+        if (!zoneCreation.hidden) nomProjet.focus();
+    });
+
+    document.getElementById('btnCreer').addEventListener('click', creerProjet);
+    document.getElementById('btnRetour').addEventListener('click', retourListe);
+
+    listeProjets.addEventListener('click', function (e) {
+        const carte = e.target.closest('[data-action="ouvrir"]');
+        if (carte) ouvrirProjet(carte.getAttribute('data-id'));
+    });
+
+    corpsProjet.addEventListener('click', function (e) {
+        const bouton = e.target.closest('[data-action]');
+
+        if (bouton) {
+            const action = bouton.getAttribute('data-action');
+
+            if (action === 'dossier') {
+                const cle = bouton.getAttribute('data-cle');
+                dossiersOuverts[cle] = !dossiersOuverts[cle];
+                afficher();
+                return;
+            }
+
+            if (action === 'fichier') {
+                ouvrirFichier(bouton.getAttribute('data-chemin'));
+                return;
+            }
+
+            if (action === 'sauver') {
+                sauvegarderProjet(bouton.getAttribute('data-id'));
+                etatEditeur.innerHTML = '<i class="fa-solid fa-circle-check"></i> projet sauvegardé';
+                return;
+            }
+
+            if (action === 'supprimer') {
+                suppressionId = bouton.getAttribute('data-id');
+                voile.classList.add('ouvert');
+                return;
+            }
+        }
+
+        if (e.target.closest('#copierLien')) {
+            const p = projetActif();
+            if (!p) return;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText('https://virttech.site/l/' + p.nom);
+                const b = document.getElementById('copierLien');
+                b.innerHTML = '<i class="fa-solid fa-check"></i>';
+                setTimeout(function () { b.innerHTML = '<i class="fa-regular fa-copy"></i>'; }, 1500);
+            }
+            return;
+        }
+
+        if (e.target.closest('#ouvrirApercu') || e.target.closest('#ouvrirLien')) {
+            const p = projetActif();
+            if (!p) return;
+
+            const entree = (p.fichiers || []).find(function (f) { return f.chemin === p.entree; });
+            if (!entree) return;
+
+            const blob = new Blob([entree.contenu], { type: 'text/html' });
+            window.open(URL.createObjectURL(blob), '_blank', 'noopener');
+        }
+    });
+
+    editeur.addEventListener('input', function () {
+        if (!fichierActif) return;
+        const f = fichierDuProjet(fichierActif);
+        if (f) {
+            f.contenu = editeur.value;
+            ecrireProjets();
+        }
+    });
+
+    document.getElementById('annulerSuppression').addEventListener('click', function () {
+        voile.classList.remove('ouvert');
+        suppressionId = null;
+    });
+
+    document.getElementById('confirmerSuppression').addEventListener('click', function () {
+        if (suppressionId) supprimerProjet(suppressionId);
+        voile.classList.remove('ouvert');
+        suppressionId = null;
+    });
+
+    voile.addEventListener('click', function (e) {
+        if (e.target === voile) {
+            voile.classList.remove('ouvert');
+            suppressionId = null;
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && voile.classList.contains('ouvert')) {
+            voile.classList.remove('ouvert');
+            suppressionId = null;
+        }
+    });
+
+    // ---------- Démarrage : projets fictifs ----------
+    if (!projets.length) {
+        const maintenant = Date.now();
+
+        const demo = [
+            {
+                nom: 'portfolio',
+                entree: 'index.html',
+                fichiers: [
+                    { chemin: 'index.html', contenu: '<!DOCTYPE html>\n<html lang="fr">\n<head>\n    <meta charset="UTF-8">\n    <title>Mon portfolio</title>\n</head>\n<body>\n    <h1>Ivan Ipote</h1>\n    <p>Développeur web</p>\n</body>\n</html>' },
+                    { chemin: 'css/style.css', contenu: 'body {\n    font-family: system-ui, sans-serif;\n    background: #161F27;\n    color: #fff;\n    padding: 40px;\n}\n\nh1 { color: #D4AF37; }\n' },
+                    { chemin: 'js/app.js', contenu: 'console.log("Portfolio chargé");\n' },
+                    { chemin: 'pages/contact.html', contenu: '<h2>Contact</h2>\n<p>Écris-moi sur WhatsApp.</p>\n' },
+                    { chemin: 'assets/avatar.txt', contenu: 'avatar.png\n' }
+                ]
+            },
+            {
+                nom: 'boutique-en-ligne',
+                entree: 'index.html',
+                fichiers: [
+                    { chemin: 'index.html', contenu: '<!DOCTYPE html>\n<html lang="fr">\n<head>\n    <meta charset="UTF-8">\n    <title>VirtShop</title>\n</head>\n<body>\n    <h1>VirtShop</h1>\n    <div id="produits"></div>\n</body>\n</html>' },
+                    { chemin: 'css/boutique.css', contenu: '.produit {\n    border: 1px solid #D4AF37;\n    border-radius: 12px;\n    padding: 14px;\n    margin: 10px 0;\n}\n' },
+                    { chemin: 'js/panier.js', contenu: 'const panier = [];\n\nfunction ajouter(nom) {\n    panier.push(nom);\n}\n' },
+                    { chemin: 'pages/produit.html', contenu: '<h2>Détail du produit</h2>\n<button>Ajouter au panier</button>\n' },
+                    { chemin: 'assets/produits.txt', contenu: 'Casque\nClavier\nSouris\n' }
+                ]
+            },
+            {
+                nom: 'blog-perso',
+                entree: 'accueil.html',
+                fichiers: [
+                    { chemin: 'accueil.html', contenu: '<!DOCTYPE html>\n<html lang="fr">\n<head>\n    <meta charset="UTF-8">\n    <title>Mon blog</title>\n</head>\n<body>\n    <h1>Mon blog</h1>\n</body>\n</html>' },
+                    { chemin: 'css/blog.css', contenu: 'body {\n    max-width: 680px;\n    margin: 0 auto;\n}\n' },
+                    { chemin: 'js/comments.js', contenu: 'console.log("Commentaires prêts");\n' },
+                    { chemin: 'articles/article-1.html', contenu: '<h2>Comment j\'ai appris à coder</h2>\n<p>J\'ai commencé avec HTML et CSS…</p>\n' }
+                ]
+            }
+        ];
+
+        projets = demo.map(function (item, index) {
+            const dateVersion = new Date(maintenant - index * 86400000 * 2).toISOString();
+            const entree = item.fichiers.find(function (f) { return f.chemin === item.entree; });
+
+            return {
+                id: idNouveau() + index,
+                nom: item.nom,
+                entree: item.entree,
+                actif: index !== 2,
+                maj: dateVersion,
+                fichiers: item.fichiers,
+                versions: [{
+                    id: idNouveau() + 'v' + index,
+                    date: dateVersion,
+                    commit: 'première mise en ligne',
+                    contenu: entree ? entree.contenu : '',
+                    fichiers: JSON.parse(JSON.stringify(item.fichiers))
+                }]
+            };
+        });
+
+        actifId = projets[0].id;
+
+        ecrireProjets();
+        localStorage.setItem(CLE_ACTIF, actifId);
+    }
+
+    if (!actifId || !projets.some(function (p) { return p.id === actifId; })) {
+        actifId = projets.length ? projets[0].id : null;
+        if (actifId) localStorage.setItem(CLE_ACTIF, actifId);
+    }
+
+    if (projets.length) {
+        const p = projetActif();
+        etatEditeur.innerHTML = '<i class="fa-solid fa-folder-open"></i> ' + echapper(p.nom);
+    }
+
+    afficher();
+})();
+</script>
+
+</body>
+</html>

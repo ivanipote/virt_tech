@@ -228,7 +228,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <h4>3. &lt;head&gt; : l'invisible</h4>
                 <p>Rien de ce qui est ici ne s'affiche dans la page. C'est la <strong>carte d'identité</strong> du document :</p>
                 <ul>
-                    <li><code>&lt;meta charset="UTF-8"&gt;</code> : l'encodage. Sans lui, les accents deviennent des <code>Ã©</code>.</li>
+                    <li><code>&lt;meta charset="UTF-8"&gt;</code> : l'encodage. Sans lui, les accents deviennent des <code>&#195;&#169;</code>.</li>
                     <li><code>&lt;meta name="viewport" ...&gt;</code> : la page s'adapte au téléphone. Sans lui, le mobile affiche une version minuscule.</li>
                     <li><code>&lt;title&gt;</code> : le nom de l'onglet… et le titre affiché par Google.</li>
                     <li><code>&lt;link rel="stylesheet" href="style.css"&gt;</code> : branche le CSS.</li>

@@ -160,7 +160,7 @@ body, html {
 .group-symbols.active { display: flex; gap: 5px; animation: slideInLeft 0.3s cubic-bezier(.22,.8,.3,1); }
 
 /* =========================================
-   HEADER ÉDITEUR (onglets)
+   HEADER Ã‰DITEUR (onglets)
    ========================================= */
 .editor-header-wrapper { 
     display: flex; 
@@ -233,7 +233,7 @@ body, html {
 .btn-header-action:active { transform: scale(0.95); }
 
 /* =========================================
-   CORPS DE L'ÉDITEUR
+   CORPS DE L'Ã‰DITEUR
    ========================================= */
 .editor-body { flex: 1; position: relative; overflow: hidden; }
 .CodeMirror { height: 100% !important; font-size: 14px; }
@@ -265,7 +265,7 @@ body, html {
 .btn-play-footer:active { transform: scale(0.95); }
 
 /* =========================================
-   LE SLIDE DU TÉLÉPHONE
+   LE SLIDE DU TÃ‰LÃ‰PHONE
    ========================================= */
 .slide-overlay {
     position: fixed; 
@@ -569,7 +569,7 @@ body, html {
     }
 }
 
-/* Widget météo */
+/* Widget mÃ©tÃ©o */
 .weather-widget { 
     text-align: center; 
     margin-top: 16px; 
@@ -646,7 +646,7 @@ body, html {
     animation: appPopIn 0.5s cubic-bezier(.22,.8,.3,1) forwards;
 }
 
-/* Délais en cascade pour les apps user (1 par 1) */
+/* DÃ©lais en cascade pour les apps user (1 par 1) */
 .user-apps-grid .app-icon:nth-child(1) { animation-delay: 0.3s; }
 .user-apps-grid .app-icon:nth-child(2) { animation-delay: 0.4s; }
 .user-apps-grid .app-icon:nth-child(3) { animation-delay: 0.5s; }
@@ -1038,7 +1038,7 @@ body, html {
 .error-404 p { color: #666; }
 
 /* =========================================
-   PARAMÈTRES
+   PARAMÃˆTRES
    ========================================= */
 #samsung-settingsPage, #iphone-settingsPage {
     background: var(--surface); 
@@ -1334,7 +1334,7 @@ body, html {
 .btn-creer:hover { background: var(--or-clair); }
 
 /* =========================================
-   PRÉFÉRENCE : RÉDUIRE LES ANIMATIONS
+   PRÃ‰FÃ‰RENCE : RÃ‰DUIRE LES ANIMATIONS
    ========================================= */
 @media (prefers-reduced-motion: reduce) {
     * {
@@ -1349,7 +1349,7 @@ body, html {
 }
 
 /* =========================================
-   OVERLAY PC (Modèle 4 — Modal discret)
+   OVERLAY PC (ModÃ¨le 4 â€” Modal discret)
    ========================================= */
 .pc-overlay {
     position: fixed;
@@ -1450,7 +1450,7 @@ body, html {
     to { opacity: 1; }
 }
 
-/* Pulse pour l'icône (si pas déjà défini dans le CSS) */
+/* Pulse pour l'icÃ´ne (si pas dÃ©jÃ  dÃ©fini dans le CSS) */
 @keyframes pulse {
     0%, 100% {
         transform: scale(1);
@@ -1462,7 +1462,7 @@ body, html {
     }
 }
 
-/* Responsive : sur très petits écrans PC (900-1100px), ajuster la taille */
+/* Responsive : sur trÃ¨s petits Ã©crans PC (900-1100px), ajuster la taille */
 @media (min-width: 900px) and (max-width: 1100px) {
     .pc-overlay {
         padding: 20px;
@@ -1497,6 +1497,74 @@ body, html {
 
 .fld-corps{flex:1;overflow:auto;padding:12px 10px;background:#fbfcfd}
 .fld-arbre{min-height:100%}
+
+/* =========================================
+   FOLDER : deux vues (liste des projets / projet ouvert)
+   ========================================= */
+.fld-vue{min-height:100%}
+.fld-vue[hidden]{display:none}
+
+/* --- Vue liste --- */
+.fld-liste-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 10px;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8b969d}
+.fld-compteur{padding:2px 9px;border-radius:20px;background:#eef2f4;border:1px solid #e3e9ec;color:var(--metal-fonce);font-size:.68rem;letter-spacing:0}
+
+.fld-nouveau{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 16px;border-radius:12px;border:2px dashed #cfd8de;background:#fff;color:var(--metal-fonce);font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.fld-nouveau:hover:not(:disabled){border-color:var(--or);color:var(--ombre);background:rgba(212,175,55,.08)}
+.fld-nouveau:disabled{opacity:.45;cursor:not-allowed}
+.fld-nouveau i{color:var(--or)}
+
+.fld-form{margin-top:10px;padding:14px;background:#fff;border:1px solid #e3e9ec;border-radius:12px;box-shadow:0 6px 18px rgba(22,31,39,.06)}
+.fld-form[hidden]{display:none}
+.fld-form label{display:block;font-size:.78rem;font-weight:700;color:var(--metal-fonce);margin-bottom:6px}
+.fld-form input{width:100%;padding:11px 12px;border:2px solid #dbe2e6;border-radius:10px;font-family:inherit;font-size:.9rem;color:var(--ombre);background:#fbfcfd}
+.fld-form input:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 4px rgba(212,175,55,.15);background:#fff}
+.fld-form-actions{display:flex;gap:8px;margin-top:12px}
+.fld-form-actions button{flex:1;padding:11px 12px;border-radius:10px;font-family:inherit;font-weight:800;font-size:.84rem;cursor:pointer}
+
+.fld-projets{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.fld-liste-vide{margin:14px 4px;font-size:.82rem;color:#8b969d;line-height:1.6}
+
+.fld-projet{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:13px;border:1px solid #e3e9ec;background:#fff;text-align:left;cursor:pointer;font-family:inherit;transition:border-color .2s,box-shadow .2s,transform .2s}
+.fld-projet:hover{border-color:rgba(212,175,55,.55);box-shadow:0 8px 20px rgba(22,31,39,.08);transform:translateY(-1px)}
+.fld-projet.actif{border-color:rgba(212,175,55,.6);background:rgba(212,175,55,.06)}
+.fld-projet:focus-visible{outline:2px solid rgba(212,175,55,.65);outline-offset:2px}
+.fld-projet-icone{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(212,175,55,.14);color:#b08d2a;font-size:.95rem}
+.fld-projet.actif .fld-projet-icone{background:var(--or);color:#fff}
+.fld-projet-infos{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.fld-projet-nom{display:flex;align-items:center;gap:7px;font-size:.9rem;font-weight:800;color:var(--ombre);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld-projet-meta{font-size:.72rem;color:#8b969d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld-projet-fleche{flex:none;color:#b6c1c8;font-size:.7rem}
+.fld-projet:hover .fld-projet-fleche{color:var(--or)}
+.fld-badge{padding:1px 7px;border-radius:20px;background:var(--or);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+
+/* --- Vue projet --- */
+.fld-retour{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;margin:0 2px 10px;border:none;background:none;color:var(--metal-fonce);font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;border-radius:8px}
+.fld-retour:hover{background:#eef2f4;color:var(--ombre)}
+.fld-retour i{color:var(--or)}
+
+.fld-entete-projet{padding:12px;margin-bottom:10px;border:1px solid #e3e9ec;border-radius:13px;background:#fff}
+.fld-projet-titre{display:flex;align-items:center;gap:11px}
+
+/* Icône du projet : la pastille ronde dorée du haut du slide, avec le dossier */
+.fld-pastille-projet{flex:none;width:38px;height:38px;border-radius:50%;background:rgba(212,175,55,.15);border:1px solid var(--or);color:var(--or);display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.fld-projet-titre .fld-projet-infos{flex:1;min-width:0}
+.fld-projet-entree{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;border-top:1px dashed #e3e9ec;font-size:.76rem;font-weight:700;color:#8b969d}
+.fld-projet-entree select{padding:8px 10px;border:1px solid #dbe2e6;border-radius:8px;background:#fbfcfd;color:var(--metal-fonce);font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;max-width:60%}
+.fld-projet-entree select:focus{outline:none;border-color:var(--or)}
+
+.fld-fichier.actif>.fld-ligne{background:rgba(212,175,55,.16);outline:1px solid rgba(212,175,55,.55)}
+.fld-fichier.actif .fld-nom{font-weight:800;color:var(--ombre)}
+
+/* --- Transition courte entre la liste et le projet --- */
+@keyframes fldGlisseDroite{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes fldGlisseGauche{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+
+.fld-glisse-droite{animation:fldGlisseDroite .26s cubic-bezier(.22,.8,.3,1)}
+.fld-glisse-gauche{animation:fldGlisseGauche .26s cubic-bezier(.22,.8,.3,1)}
+
+@media (prefers-reduced-motion: reduce){
+    .fld-glisse-droite,.fld-glisse-gauche{animation:none}
+}
 
 .fld-noeud{position:relative}
 .fld-ligne{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 6px;border-radius:10px;transition:background .15s}
@@ -1561,7 +1629,7 @@ body, html {
 }
 
 /* =========================================
-   MENU « ⋯ » DE L'ARBORESCENCE
+   MENU Â« â‹¯ Â» DE L'ARBORESCENCE
    ========================================= */
 .fld-menu-wrap{position:relative;flex:none}
 .fld-bouton-plus{width:32px;height:32px;border:none;background:none;color:#7b8891;font-size:.95rem;cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center}
@@ -1573,7 +1641,7 @@ body, html {
 .fld-menu button.danger{color:#c0392b}
 .fld-menu button.danger:hover{background:#fdf3f2}
 
-/* Upload média dans la modale */
+/* Upload mÃ©dia dans la modale */
 .fld-aide{margin:6px 0 0;font-size:.72rem;color:#8b969d}
 .fld-boite input[type="file"]{padding:10px;border:2px dashed #dbe2e6;border-radius:10px;background:#fbfcfd;font-size:.8rem;color:var(--metal-fonce);width:100%}
 .fld-boite input[type="file"]::file-selector-button{margin-right:10px;padding:8px 12px;border:none;border-radius:8px;background:var(--metal-fonce);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer}
@@ -1645,7 +1713,7 @@ body, html {
 .va-accepter:hover{background:var(--or);border-color:var(--or);color:var(--ombre)}
 
 /* =========================================
-   SLIDE VIRTIA (moteur démo)
+   SLIDE VIRTIA (moteur dÃ©mo)
    ========================================= */
     .ia-overlay {
         position: fixed;
@@ -1682,7 +1750,7 @@ body, html {
         transition: transform .4s cubic-bezier(.22, .8, .3, 1);
     }
 
-    /* En-tête */
+    /* En-tÃªte */
     .ia-entete {
         display: flex;
         align-items: center;
@@ -1737,7 +1805,7 @@ body, html {
         background: #fbfcfd;
     }
 
-    /* État vide */
+    /* Ã‰tat vide */
     .ia-vide {
         margin: auto;
         text-align: center;
@@ -1806,7 +1874,7 @@ body, html {
         border-bottom-right-radius: 6px;
     }
 
-    /* Réponse de VirtAi : pleine largeur, sans bulle */
+    /* RÃ©ponse de VirtAi : pleine largeur, sans bulle */
     .ia-message.bot {
         align-self: stretch;
         max-width: 100%;
@@ -1816,7 +1884,7 @@ body, html {
         color: #3F4C55;
     }
 
-    /* « en train d'écrire » */
+    /* Â« en train d'Ã©crire Â» */
     .ia-message.ia-ecrit {
         display: flex;
         align-items: center;
@@ -1933,7 +2001,7 @@ body, html {
     @keyframes motIn { from { opacity: 0; } to { opacity: 1; } }
 
     /* =========================================
-       BLOC DE CODE GÉNÉRÉ
+       BLOC DE CODE GÃ‰NÃ‰RÃ‰
        ========================================= */
     .bloc-code-ia {
         margin: 12px 0;
@@ -2001,7 +2069,7 @@ body, html {
     .code-pre code { background: none; font: inherit; text-shadow: none; }
 
     /* =========================================
-       ACTIONS SOUS UNE RÉPONSE
+       ACTIONS SOUS UNE RÃ‰PONSE
        ========================================= */
     .ia-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .ia-action {
@@ -2024,7 +2092,7 @@ body, html {
     .ia-action.actif.negatif { background: #c0392b; border-color: #c0392b; color: #fff; }
 
     /* =========================================
-       ÉTAT SUSPENDU
+       Ã‰TAT SUSPENDU
        ========================================= */
     .ia-suspendu {
         margin: auto;
@@ -2204,7 +2272,7 @@ body, html {
 
 
 /* =========================================
-   PC (>= 900px) : éditeur mobile + slides à droite (40 vw)
+   PC (>= 900px) : Ã©diteur mobile + slides Ã  droite (40 vw)
    ========================================= */
 @media (min-width: 900px) {
     .slide-panel,
@@ -2214,8 +2282,8 @@ body, html {
         bottom: 5px;
         right: 5px;
         left: auto;
-        width: 40vw;
-        max-width: 40vw;
+        width: var(--pc-panneau, 40vw);
+        max-width: var(--pc-panneau, 40vw);
         height: auto;
         max-height: none;
         border-radius: 23px;
@@ -2241,12 +2309,6 @@ body, html {
     }
 
     .slide-content { height: 100%; }
-
-    body:has(.slide-panel.ouvert) .btn-play-footer,
-    body:has(.fld-panel.ouvert) .btn-play-footer,
-    body:has(.ia-panel.ouvert) .btn-play-footer {
-        display: none;
-    }
 }
 
 /* ===== VirtIA mode code : boutons Appliquer ===== */
@@ -2257,7 +2319,7 @@ body, html {
 .ia-appliquer-btn:disabled { opacity: .75; cursor: default; }
 
 /* =========================================
-   BOOST PC : console, diff, plein écran
+   BOOST PC : console, diff, plein Ã©cran
    ========================================= */
 .pc-console { position: fixed; left: 10px; bottom: 10px; width: 440px; max-width: calc(100vw - 20px); z-index: 1300; background: #161F27; color: #dbe3e8; border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .45); font-size: .72rem; overflow: hidden; }
 .pc-console-tete { display: flex; align-items: center; gap: 8px; padding: 8px 12px; cursor: pointer; background: #1d2a33; }
@@ -2290,14 +2352,14 @@ body, html {
 .slide-panel.pc-plein { width: 100vw !important; max-width: 100vw !important; top: 0 !important; bottom: 0 !important; right: 0 !important; left: 0 !important; border-radius: 0 !important; z-index: 2000 !important; }
 
 /* =========================================
-   APERÇU ANCRÉ (PC) : éditeur 60 % + téléphone 40 %
+   APERÃ‡U ANCRÃ‰ (PC) : Ã©diteur 60 % + tÃ©lÃ©phone 40 %
    ========================================= */
 @media (min-width: 900px) {
     .main-layout { transition: right .3s cubic-bezier(.22, .8, .3, 1); }
 
     body.pc-phone-ouvert header.top { display: none; }
 
-    body.pc-phone-ouvert .main-layout { top: 10px; right: calc(40vw + 20px); }
+    body.pc-phone-ouvert .main-layout { top: 10px; right: calc(var(--pc-panneau, 40vw) + 20px); }
 
     body.pc-phone-ouvert .slide-overlay {
         opacity: 0;
@@ -2309,8 +2371,8 @@ body, html {
         top: 10px;
         bottom: 10px;
         right: 10px;
-        width: 40vw;
-        max-width: 40vw;
+        width: var(--pc-panneau, 40vw);
+        max-width: var(--pc-panneau, 40vw);
         height: auto;
         border-radius: 18px;
     }
@@ -2321,8 +2383,8 @@ body, html {
         bottom: 10px;
         right: 10px;
         left: auto;
-        width: 40vw;
-        max-width: 40vw;
+        width: var(--pc-panneau, 40vw);
+        max-width: var(--pc-panneau, 40vw);
         height: auto;
     }
 
@@ -2334,7 +2396,7 @@ body, html {
     }
 }
 
-/* ===== Enregistreur d'écran ===== */
+/* ===== Enregistreur d'Ã©cran ===== */
 .btn-header-action.rec-actif {
     background: #c0392b !important;
     border-color: #c0392b !important;
@@ -2413,8 +2475,8 @@ body, html {
         top: 5px;
         bottom: 5px;
         right: 5px;
-        width: 40vw;
-        max-width: 40vw;
+        width: var(--pc-panneau, 40vw);
+        max-width: var(--pc-panneau, 40vw);
         border-radius: 23px;
         transform: translateX(calc(100% + 20px));
     }
@@ -2452,7 +2514,7 @@ body, html {
 
 .btn-retour-slide[hidden] { display: none; }
 
-    /* Écriture en direct (PC) */
+    /* Ã‰criture en direct (PC) */
     .ia-ecrire {
         flex: none;
         width: 44px;
@@ -2489,7 +2551,7 @@ body, html {
 }
 
 /* =========================================
-   RÉCAP DES ACTIONS VIRTIA (variante A)
+   RÃ‰CAP DES ACTIONS VIRTIA (variante A)
    ========================================= */
 .recap-actions { margin-top: 10px; }
 
@@ -2532,7 +2594,7 @@ body, html {
 }
 
 /* =========================================
-   RÉSUMÉ STRUCTURÉ DES ACTIONS
+   RÃ‰SUMÃ‰ STRUCTURÃ‰ DES ACTIONS
    ========================================= */
 .recap-resume { margin-bottom: 10px; }
 
@@ -2565,7 +2627,7 @@ body, html {
     font-size: .76rem;
 }
 
-/* ===== Annuler les modifications (récap) ===== */
+/* ===== Annuler les modifications (rÃ©cap) ===== */
 .recap-annuler {
     margin-top: 12px;
     padding: 6px 12px;
@@ -2633,8 +2695,8 @@ body, html {
         top: 5px;
         bottom: 5px;
         right: 5px;
-        width: 40vw;
-        max-width: 40vw;
+        width: var(--pc-panneau, 40vw);
+        max-width: var(--pc-panneau, 40vw);
         border-radius: 23px;
         transform: translateX(calc(100% + 20px));
     }
@@ -2647,7 +2709,7 @@ body, html {
     }
 }
 
-/* Sections du slide « En ligne » */
+/* Sections du slide Â« En ligne Â» */
 .site-section { margin: 22px 0 10px; font-size: .84rem; color: #161F27; letter-spacing: -.01em; }
 .site-section:first-of-type { margin-top: 4px; }
 .site-aide { font-size: .74rem; color: #7b8891; margin: 0 0 10px; line-height: 1.5; }
@@ -2660,3 +2722,677 @@ body, html {
 .site-recup-actions { display: flex; gap: 8px; margin-top: 10px; }
 .site-recup-actions button { flex: 1; padding: 10px; border-radius: 9px; border: none; background: #161F27; color: #fff; font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
 .site-recup-actions button:hover { background: var(--or); color: #161F27; }
+
+/* --- Publication par projet --- */
+.site-prefixe { display: inline-flex; align-items: center; padding: 0 2px; font-size: .72rem; font-weight: 700; color: #7b8891; white-space: nowrap; }
+.site-deux input { flex: 1 1 auto; min-width: 0; }
+
+.site-btn-principal {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #161F27;
+    color: #fff;
+    font-family: inherit;
+    font-size: .88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.site-btn-principal:hover:not(:disabled) { background: var(--or); color: #161F27; }
+.site-btn-principal:disabled { opacity: .55; cursor: default; }
+
+.site-etat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0 10px;
+    padding: 10px 12px;
+    border: 1px solid #e3e9ec;
+    border-radius: 10px;
+    background: #fbfcfd;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #2e7d32;
+}
+
+.site-etat-texte.hors { color: #c0392b; }
+
+.site-bascule { position: relative; display: inline-flex; width: 38px; height: 22px; flex: none; cursor: pointer; }
+.site-bascule input { position: absolute; opacity: 0; width: 0; height: 0; }
+.site-rail { flex: 1; border-radius: 20px; background: #cfd8de; position: relative; transition: background .2s; }
+.site-rail::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.site-bascule input:checked + .site-rail { background: var(--or); }
+.site-bascule input:checked + .site-rail::after { transform: translateX(16px); }
+
+.site-danger { margin-top: 18px; padding-top: 14px; border-top: 1px solid #eef2f4; }
+
+.site-danger .site-supprimer {
+    width: 100%;
+    padding: 10px;
+    border-radius: 9px;
+    background: #fdf3f2;
+    color: #c0392b;
+    border: 1px solid #f0c9c4;
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+}
+
+.site-danger .site-supprimer:hover { background: #c0392b; border-color: #c0392b; color: #fff; }
+
+/* =========================================================================
+   ESPACE DE CODE PC — LES 3 BARRES
+   1. Code     : switch de langage + symboles (balises, CSS, JS, mini-projets)
+   2. Outils   : actions du fichier, slides, outils à venir
+   3. Fichiers : fichiers ouverts, fichier en cours en doré
+   Chaque barre se plie (Alt+1 / 2 / 3, Alt+0 pour tout) et défile au clavier.
+   ========================================================================= */
+
+.barre {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 50px;
+    min-height: 50px;
+    padding: 0 8px;
+    background: #1b252e;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    flex: none;
+    transition: height .22s ease, min-height .22s ease, opacity .18s ease;
+}
+
+/* La barre 1 doit passer au-dessus des autres pour son menu de langues */
+.barre-code { z-index: 25; }
+
+/* Barre pliée : hauteur nulle, l'éditeur récupère la place */
+.barre.pliee {
+    height: 0;
+    min-height: 0;
+    border-bottom-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.barre-label {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: .6rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #D4AF37;
+    padding-right: 9px;
+    margin-right: 2px;
+    border-right: 1px solid rgba(255, 255, 255, .12);
+    white-space: nowrap;
+}
+
+/* ---------- Zone défilante commune ---------- */
+.defile {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, .5) rgba(255, 255, 255, .05);
+    border-radius: 6px;
+}
+
+.defile::-webkit-scrollbar { height: 5px; }
+.defile::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); border-radius: 3px; }
+.defile::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, .5); border-radius: 3px; }
+.defile::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+
+.defile:focus { outline: none; }
+
+.defile:focus-visible {
+    outline: 1px solid rgba(212, 175, 55, .65);
+    outline-offset: -2px;
+}
+
+/* ---------- Flèches de défilement ---------- */
+.barre-fleche {
+    flex: none;
+    width: 22px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .04);
+    color: #D4AF37;
+    font-size: .6rem;
+    cursor: pointer;
+    visibility: hidden;
+}
+
+.barre-fleche.visible { visibility: visible; }
+
+.barre-fleche:hover {
+    border-color: rgba(212, 175, 55, .6);
+    background: rgba(212, 175, 55, .14);
+}
+
+/* ---------- Bouton plier / déplier ---------- */
+.barre-plier {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 7px;
+    background: transparent;
+    color: #7b8891;
+    font-size: .58rem;
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+}
+
+.barre-plier:hover {
+    color: #D4AF37;
+    border-color: rgba(212, 175, 55, .55);
+}
+
+/* ---------- Pastilles pour rouvrir une barre pliée ---------- */
+.rallonge {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    z-index: 30;
+    display: flex;
+    gap: 5px;
+}
+
+.rallonge[hidden] { display: none; }
+
+.pastille {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(212, 175, 55, .45);
+    background: rgba(16, 28, 38, .92);
+    color: #fff;
+    font-family: inherit;
+    font-size: .68rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pastille:hover { background: rgba(212, 175, 55, .2); }
+.pastille i { color: #D4AF37; font-size: .58rem; }
+
+/* ---------- Poignée de redimensionnement des slides ---------- */
+.pc-poignee {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 8px;
+    cursor: col-resize;
+    z-index: 40;
+    background: transparent;
+}
+
+.pc-poignee::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 2px;
+    height: 44px;
+    margin-top: -22px;
+    border-radius: 2px;
+    background: rgba(212, 175, 55, .45);
+}
+
+.pc-poignee:hover::after { background: #D4AF37; }
+
+body.pc-redimensionnement { cursor: col-resize; user-select: none; }
+
+/* =========================================================================
+   BARRE 1 — CODE
+   ========================================================================= */
+.barre-code .lang-switcher {
+    flex: none;
+    height: 34px;
+    padding: 0 12px;
+    gap: 7px;
+    border: 1px solid rgba(212, 175, 55, .5);
+    border-radius: 9px;
+    background: rgba(212, 175, 55, .12);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 800;
+    border-right: 1px solid rgba(212, 175, 55, .5);
+}
+
+.barre-code .lang-switcher:hover { background: rgba(212, 175, 55, .2); }
+.barre-code .lang-switcher i { color: #D4AF37; }
+
+.barre-code .lang-menu {
+    top: calc(100% + 8px);
+    left: 0;
+    width: 152px;
+    padding: 5px;
+    border: 1px solid rgba(212, 175, 55, .35);
+    border-radius: 11px;
+    background: #0e1b26;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .55);
+}
+
+.barre-code .lang-menu button {
+    padding: 8px 10px;
+    border: none;
+    border-bottom: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #cfd8de;
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.barre-code .lang-menu button:hover { background: rgba(212, 175, 55, .14); color: #fff; }
+
+.barre-code .lang-menu button.active {
+    background: rgba(212, 175, 55, .16);
+    color: #D4AF37;
+    font-weight: 800;
+}
+
+.barre-code .symbols-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    height: auto;
+    flex: none;
+    min-width: 0;
+    overflow: visible;
+    white-space: nowrap;
+    scroll-behavior: auto;
+}
+
+.barre-code .symbols-container::-webkit-scrollbar { height: 0; }
+
+.barre-code .group-symbols { display: none; gap: 6px; }
+.barre-code .group-symbols.active { display: flex; gap: 6px; }
+
+.barre .btn-symbol {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .04);
+    color: #cfd8de;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: border-color .2s, color .2s, background .2s;
+}
+
+.barre .btn-symbol:hover {
+    border-color: rgba(212, 175, 55, .55);
+    background: rgba(212, 175, 55, .12);
+    color: #fff;
+}
+
+.barre .btn-symbol i {
+    color: #D4AF37;
+    font-size: .8rem;
+    width: 15px;
+    text-align: center;
+}
+
+/* Les mini-projets créent un fichier : liseré doré discret pour les distinguer */
+.barre .btn-project { border-color: rgba(212, 175, 55, .22); }
+.barre .btn-project:hover { border-color: rgba(212, 175, 55, .6); }
+
+/* =========================================================================
+   BARRE 2 — OUTILS
+   ========================================================================= */
+.barre-outils .editor-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border-left: none;
+    background: transparent;
+    z-index: auto;
+}
+
+.barre-outils .btn-header-action {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .04);
+    color: #cfd8de;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    white-space: nowrap;
+    transition: border-color .2s, color .2s, background .2s;
+}
+
+.barre-outils .btn-header-action:hover {
+    border-color: rgba(212, 175, 55, .55);
+    background: rgba(212, 175, 55, .12);
+    color: #fff;
+}
+
+.barre-outils .btn-header-action:active { transform: scale(.97); }
+
+.barre-outils .btn-header-action i {
+    color: #D4AF37;
+    font-size: .82rem;
+}
+
+.barre-outils .btn-header-action svg {
+    width: 15px;
+    height: 15px;
+    fill: #D4AF37;
+}
+
+/* Run : action principale, dorée, toujours visible à droite */
+.barre-outils .btn-play-footer {
+    position: static;
+    flex: none;
+    width: auto;
+    height: 34px;
+    padding: 0 16px;
+    margin: 0 0 0 4px;
+    border: none;
+    border-radius: 9px;
+    background: #D4AF37;
+    color: #161F27;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.barre-outils .btn-play-footer:hover {
+    background: #e6c455;
+    transform: translateY(-1px);
+    box-shadow: none;
+}
+
+.barre-outils .btn-play-footer:active { transform: translateY(0); }
+.barre-outils .btn-play-footer i { color: #161F27; font-size: .8rem; }
+
+/* =========================================================================
+   BARRE 3 — FICHIERS OUVERTS
+   ========================================================================= */
+.barre-fichiers .editor-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: auto;
+    flex: none;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.barre-fichiers .editor-tabs::-webkit-scrollbar { height: 0; }
+
+.barre-fichiers .tab {
+    height: 32px;
+    padding: 0 6px 0 12px;
+    gap: 8px;
+    flex: none;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    border-right: none;
+    border-radius: 8px 8px 0 0;
+    background: rgba(255, 255, 255, .03);
+    color: #9aa8b2;
+    font-size: .76rem;
+}
+
+.barre-fichiers .tab:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+
+.barre-fichiers .tab.active {
+    background: rgba(212, 175, 55, .1);
+    border-color: rgba(212, 175, 55, .35);
+    border-bottom-color: #D4AF37;
+    color: #fff;
+}
+
+.barre-fichiers .tab-name { font-weight: 600; }
+
+.barre-fichiers .tab-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 2px;
+    border-radius: 5px;
+    color: #7b8891;
+    font-size: .62rem;
+}
+
+.barre-fichiers .tab-close:hover { color: #ff8080; background: rgba(255, 107, 107, .18); }
+
+.barre-fichiers .tab-vide {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 4px;
+    color: #7b8891;
+    font-size: .74rem;
+    font-style: italic;
+    white-space: nowrap;
+}
+
+/* =========================================================================
+   SAUVEGARDER MON CODE (versions en ligne)
+   ========================================================================= */
+.versions-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform .35s cubic-bezier(.22, .8, .3, 1);
+    box-shadow: -8px 0 30px rgba(16, 24, 32, .12);
+}
+
+.versions-panel.ouvert { transform: none; }
+
+.versions-corps { flex: 1; overflow-y: auto; padding: 16px 18px; }
+
+.versions-label {
+    display: block;
+    font-size: .74rem;
+    font-weight: 700;
+    color: #3F4C55;
+    margin-bottom: 5px;
+}
+
+.versions-champ {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dde4e8;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: .86rem;
+    color: #161F27;
+    background: #fff;
+}
+
+.versions-champ:focus {
+    outline: none;
+    border-color: var(--or);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, .14);
+}
+
+.versions-enregistrer {
+    width: 100%;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #161F27;
+    color: #fff;
+    font-family: inherit;
+    font-size: .86rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.versions-enregistrer:hover:not(:disabled) { background: var(--or); color: #161F27; }
+.versions-enregistrer:disabled { opacity: .55; cursor: default; }
+.versions-enregistrer i { color: var(--or); }
+.versions-enregistrer:hover:not(:disabled) i { color: #161F27; }
+
+.versions-message { font-size: .74rem; margin: 8px 0 0; min-height: 1em; color: #7b8891; }
+.versions-message.ok { color: #2e7d32; }
+.versions-message.ko { color: #c0392b; }
+
+.versions-tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0 8px;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #8b969d;
+}
+
+.versions-compteur {
+    padding: 2px 9px;
+    border-radius: 20px;
+    background: #eef2f4;
+    border: 1px solid #e3e9ec;
+    color: #3F4C55;
+    font-size: .68rem;
+    letter-spacing: 0;
+}
+
+.versions-liste { display: flex; flex-direction: column; gap: 8px; }
+
+.versions-vide { font-size: .82rem; color: #8b969d; line-height: 1.6; margin: 6px 2px; }
+
+.version { border: 1px solid #e3e9ec; border-radius: 12px; background: #fff; overflow: hidden; }
+
+.version-ligne {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.version-ligne:hover { background: #f7f9fa; }
+
+.version-puce { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #cfd8de; }
+.version.ouverte .version-puce { background: var(--or); }
+
+.version-infos { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.version-date { font-size: .78rem; font-weight: 700; color: #161F27; }
+.version-note { font-size: .72rem; color: #8b969d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.version-poids { flex: none; font-size: .68rem; color: #b6c1c8; }
+
+.version-chevron { flex: none; color: #b6c1c8; font-size: .62rem; transition: transform .2s; }
+.version.ouverte .version-chevron { transform: rotate(180deg); color: var(--or); }
+
+.version-actions { display: none; gap: 8px; padding: 0 12px 12px; }
+.version.ouverte .version-actions { display: flex; }
+
+.version-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px;
+    border-radius: 9px;
+    border: 1px solid #dde4e8;
+    background: #fff;
+    font-family: inherit;
+    font-size: .76rem;
+    font-weight: 700;
+    color: #3F4C55;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s;
+}
+
+.version-btn:hover { border-color: var(--or); color: #161F27; }
+.version-btn.confirmer { background: #c0392b; border-color: #c0392b; color: #fff; }
+.version-btn i { font-size: .72rem; }
+
+@media (min-width: 900px) {
+    .versions-panel {
+        top: 5px;
+        bottom: 5px;
+        right: 5px;
+        width: var(--pc-panneau, 40vw);
+        max-width: var(--pc-panneau, 40vw);
+        border-radius: 23px;
+        transform: translateX(calc(100% + 20px));
+    }
+
+    body.pc-phone-ouvert .versions-panel {
+        top: 10px;
+        bottom: 10px;
+        right: 10px;
+        border-radius: 18px;
+    }
+}
