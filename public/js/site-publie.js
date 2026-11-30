@@ -105,6 +105,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function slugifier(texte) {
+        return String(texte || '')
+            .toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 40);
+    }
+
     function remplirEntrees() {
         if (!champEntree) return;
 
@@ -357,7 +366,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         remplirEntrees();
 
-        if (champCode && !champCode.value) champCode.value = '';
+        // Nom de site proposé à partir du nom du projet (modifiable)
+        if (!site && champCode && !champCode.value) {
+            const propose = slugifier(nomProjet());
+            if (propose.length >= 3) champCode.value = propose;
+        }
 
         panneau.classList.add('ouvert');
 

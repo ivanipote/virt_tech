@@ -259,3 +259,24 @@ ALTER TABLE sites ADD COLUMN IF NOT EXISTS actif BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE sites ALTER COLUMN code_hash DROP NOT NULL;
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_sites_projet ON sites (user_id, projet_id);
+
+-- =====================================================================
+-- PROJETS DE L'ÉDITEUR, RANGÉS SUR LE COMPTE
+-- =====================================================================
+-- Le projet suit le compte : on le retrouve sur un autre navigateur.
+-- projet_id = identifiant créé dans le navigateur ('p_...').
+-- donnees   = { files, dossiers, ouverts, actif, dossiersFermes }.
+CREATE TABLE IF NOT EXISTS projets (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    projet_id VARCHAR(60) NOT NULL,
+    nom VARCHAR(120) NOT NULL,
+    entree VARCHAR(200) NOT NULL DEFAULT 'index.html',
+    donnees JSONB NOT NULL,
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    maj_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT projets_unique UNIQUE (user_id, projet_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_projets_user ON projets (user_id, maj_le DESC);

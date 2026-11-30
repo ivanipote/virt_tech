@@ -22,6 +22,7 @@ app.disable('x-powered-by');
 // limite plus large, declaree AVANT le parseur global (sinon 50 ko max).
 app.use('/api/versions', express.json({ limit: '3mb' }));
 app.use('/api/sites', express.json({ limit: '3mb' }));
+app.use('/api/projets', express.json({ limit: '3mb' }));
 
 app.use(express.json({ limit: '50kb' })); // assez pour 10 000 caractÃ¨res de code
 app.use(express.urlencoded({ extended: true }));
@@ -144,11 +145,13 @@ const sitesRoutes = require('./routes/sites');
 const sauvegardesRoutes = require('./routes/sauvegardes');
 const authRoutes = require('./routes/auth');
 const versionsRoutes = require('./routes/versions');
+const projetsRoutes = require('./routes/projets');
 app.use('/api/astuces', chargerUtilisateur, astucesRoutes);
 app.use('/api/cours', chargerUtilisateur, coursRoutes);
 app.use('/api/sites', chargerUtilisateur, exigerConnexion, sitesRoutes.router);
 app.use('/api/sauvegardes', chargerUtilisateur, exigerConnexion, sauvegardesRoutes);
 app.use('/api/versions', chargerUtilisateur, exigerConnexion, versionsRoutes);
+app.use('/api/projets', chargerUtilisateur, exigerConnexion, projetsRoutes);
 app.use('/api/auth', authRoutes.router);
 app.use('/l/:slug', sitesRoutes.servir);
 

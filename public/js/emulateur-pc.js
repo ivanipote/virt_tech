@@ -68,17 +68,23 @@ document.addEventListener("DOMContentLoaded", function() {
     let ouverts = [];
 
     // ==========================================
-    // PROJETS (Folder) : index + données par projet
+    // PROJETS (Folder) : rangés sur le compte
     // ==========================================
+    // Les projets suivent le compte : on les retrouve sur un autre navigateur.
+    // Le navigateur garde une copie locale (clé préfixée par l'id du compte)
+    // et pousse les modifications au serveur 1,5 s après la dernière frappe.
     const MAX_PROJETS = 3;
     const CLE_PROJETS = 'virtemulator_projets';
     const CLE_PROJET_ACTIF = 'virtemulator_projet_actif';
     const PREFIXE_DONNEES = 'virtemulator_projet_';
+    const CLE_COMPTE = 'virtemulator_compte';
 
+    let uid = null;          // id du compte connecté
     let projets = [];        // [{ id, nom, entree, cree, maj }]
     let projetActif = null;  // id du projet ouvert
     let fldVue = 'liste';    // 'liste' ou 'projet'
     let fldVueAffichee = null; // pour la transition entre les deux pages
+    let minuteurEnvoi = null;
 
     const CONTENU_DEPART = {
         'index.html': '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8">\n  <title>Mon projet</title>\n  <link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n  <h1>Bonjour VirtTech</h1>\n  <script src="js/app.js"></script>\n</body>\n</html>',
@@ -215,7 +221,16 @@ document.addEventListener("DOMContentLoaded", function() {
                 dossiersFermes.add(c);
             });
 
+            // La page d'accueil de la version restaurée redevient celle du projet
+            const p = projetParId(projetActif);
+            if (p && entree && files[entree] !== undefined) {
+                p.entree = entree;
+                p.maj = new Date().toISOString();
+                ecrireIndex();
+            }
+
             sauvegarder();
+            chargerMedias();
             rafraichirEditeurProjet();
 
             return true;
@@ -323,8 +338,21 @@ document.addEventListener("DOMContentLoaded", function() {
         return projets.filter(function (p) { return p.id === id; })[0] || null;
     }
 
+    // Les clés locales sont propres à chaque compte
+    function cleProjets() {
+        return CLE_PROJETS + (uid ? '_' + uid : '');
+    }
+
+    function cleActif() {
+        return CLE_PROJET_ACTIF + (uid ? '_' + uid : '');
+    }
+
+    function cleDonnees(id) {
+        return PREFIXE_DONNEES + (uid ? uid + '_' : '') + id;
+    }
+
     function ecrireIndex() {
-        ecrireStockage(CLE_PROJETS, projets);
+        ecrireStockage(cleProjets(), projets);
     }
 
     function dateLisible(iso) {
@@ -350,13 +378,16 @@ document.addEventListener("DOMContentLoaded", function() {
     function sauvegarder() {
         if (!projetActif) return;
 
-        ecrireStockage(PREFIXE_DONNEES + projetActif, donneesActuelles());
+        ecrireStockage(cleDonnees(projetActif), donneesActuelles());
 
         const p = projetParId(projetActif);
         if (p) {
             p.maj = new Date().toISOString();
             ecrireIndex();
         }
+
+        // Envoi vers le compte, groupé (1,5 s après la dernière frappe)
+        planifierEnvoi();
     }
 
     // Installe les données d'un projet dans l'éditeur
@@ -387,34 +418,268 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    function chargerProjets() {
-        const index = lireStockage(CLE_PROJETS, null);
+    // ---------- Compte et synchronisation ----------
+    async function chargerCompte() {
+        const cache = lireStockage(CLE_COMPTE, null);
 
-        // Premier lancement : on reprend le projet unique des anciennes versions.
-        // Un index vide, lui, est un vrai état (tous les projets supprimés).
-        if (Array.isArray(index)) {
-            projets = index;
-        } else {
-            migrerProjetExistant();
+        try {
+            const reponse = await fetch('/api/auth/moi', { credentials: 'same-origin' });
+
+            if (reponse.ok) {
+                const data = await reponse.json();
+
+                if (data && data.utilisateur && data.utilisateur.id) {
+                    uid = data.utilisateur.id;
+                    ecrireStockage(CLE_COMPTE, uid);
+                    return;
+                }
+            }
+        } catch (e) {
+            // hors ligne : on garde le dernier compte connu
         }
 
-        projetActif = lireStockage(CLE_PROJET_ACTIF, null);
+        uid = cache;
+    }
+
+    async function listeProjetsServeur() {
+        if (!uid) return null;
+
+        try {
+            const reponse = await fetch('/api/projets', { credentials: 'same-origin' });
+            const data = await reponse.json().catch(function () { return {}; });
+
+            if (!reponse.ok || !data.succes) return null;
+
+            return Array.isArray(data.projets) ? data.projets : [];
+        } catch (e) {
+            return null; // hors ligne
+        }
+    }
+
+    async function lireProjetServeur(id) {
+        if (!uid) return null;
+
+        try {
+            const reponse = await fetch('/api/projets/' + encodeURIComponent(id), { credentials: 'same-origin' });
+            const data = await reponse.json().catch(function () { return {}; });
+
+            if (!reponse.ok || !data.succes || !data.projet) return null;
+
+            return data.projet;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function planifierEnvoi() {
+        if (!uid) return;
+
+        if (minuteurEnvoi) clearTimeout(minuteurEnvoi);
+
+        minuteurEnvoi = setTimeout(function () {
+            minuteurEnvoi = null;
+            if (projetActif) pousserProjet(projetActif);
+        }, 1500);
+    }
+
+    function envoyerMaintenant() {
+        if (minuteurEnvoi) {
+            clearTimeout(minuteurEnvoi);
+            minuteurEnvoi = null;
+        }
+
+        if (projetActif && uid) pousserProjet(projetActif);
+    }
+
+    async function pousserProjet(id) {
+        const p = projetParId(id);
+        if (!p || !uid) return;
+
+        const donnees = (id === projetActif) ? donneesActuelles() : lireStockage(cleDonnees(id), null);
+        if (!donnees) return;
+
+        try {
+            const reponse = await fetch('/api/projets/' + encodeURIComponent(id), {
+                method: 'PUT',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nom: p.nom, entree: p.entree, donnees: donnees })
+            });
+
+            const data = await reponse.json().catch(function () { return {}; });
+
+            if (reponse.ok && data.succes && data.projet) {
+                p.maj = data.projet.maj_le || p.maj;
+                ecrireIndex();
+                return;
+            }
+
+            if (reponse.status === 401) return; // non connecté : le local reste
+
+            console.warn('[projets]', data.message || 'envoi impossible');
+        } catch (e) {
+            // hors ligne : le local reste la référence
+        }
+    }
+
+    // Aligne le projet local sur la version du compte quand elle est plus récente
+    async function rafraichirDepuisServeur(id, appliquer) {
+        const distant = await lireProjetServeur(id);
+        if (!distant) return false;
+
+        const p = projetParId(id);
+        const local = lireStockage(cleDonnees(id), null);
+
+        const majLocale = p && p.maj ? new Date(p.maj).getTime() : 0;
+        const majDistante = distant.maj_le ? new Date(distant.maj_le).getTime() : 0;
+
+        if (!local || majDistante > majLocale) {
+            ecrireStockage(cleDonnees(id), distant.donnees);
+
+            if (p) {
+                p.maj = distant.maj_le || p.maj;
+                p.nom = distant.nom || p.nom;
+                p.entree = distant.entree || p.entree;
+                ecrireIndex();
+            }
+
+            if (appliquer && id === projetActif) appliquerDonneesProjet(distant.donnees);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    async function chargerProjets() {
+        await chargerCompte();
+
+        let index = lireStockage(cleProjets(), null);
+        let actifAncien = null;
+
+        // 1. Reprise des données d'avant le compte
+        if (!Array.isArray(index)) {
+            const ancien = lireStockage(CLE_PROJETS, null);
+
+            if (Array.isArray(ancien)) {
+                actifAncien = lireStockage(CLE_PROJET_ACTIF, null);
+                index = adopterAnciennesDonnees(ancien);
+            } else {
+                index = migrerAncienProjetUnique();
+            }
+        }
+
+        projets = Array.isArray(index) ? index : [];
+
+        // 2. Le compte fait foi pour la liste
+        const liste = await listeProjetsServeur();
+
+        if (Array.isArray(liste)) {
+            if (liste.length) {
+                // Projets créés localement mais pas encore arrivés sur le compte
+                const pasEncoreEnvoyes = projets.filter(function (l) {
+                    return !liste.some(function (s) { return s.projet_id === l.id; });
+                });
+
+                projets = liste.map(function (s) {
+                    const local = projets.filter(function (x) { return x.id === s.projet_id; })[0];
+                    const localePlusRecente = local && local.maj && new Date(local.maj) > new Date(s.maj_le);
+
+                    return {
+                        id: s.projet_id,
+                        nom: s.nom,
+                        entree: s.entree,
+                        cree: s.cree_le,
+                        maj: localePlusRecente ? local.maj : s.maj_le
+                    };
+                }).concat(pasEncoreEnvoyes);
+
+                ecrireIndex();
+                pasEncoreEnvoyes.forEach(function (p) { pousserProjet(p.id); });
+            } else if (projets.length) {
+                // Premier passage sur le serveur : on y envoie les projets locaux
+                projets.forEach(function (p) { pousserProjet(p.id); });
+            } else {
+                // Compte sans aucun projet : on lui en ouvre un
+                creerProjetInitial();
+            }
+        }
+
+        // 3. Projet ouvert
+        projetActif = lireStockage(cleActif(), null) || actifAncien;
 
         if (!projetActif || !projetParId(projetActif)) {
             projetActif = projets.length ? projets[0].id : null;
         }
 
-        appliquerDonneesProjet(projetActif ? lireStockage(PREFIXE_DONNEES + projetActif, null) : null);
+        appliquerDonneesProjet(projetActif ? lireStockage(cleDonnees(projetActif), null) : null);
 
-        if (projetActif) ecrireStockage(CLE_PROJET_ACTIF, projetActif);
+        if (projetActif) {
+            ecrireStockage(cleActif(), projetActif);
+            await rafraichirDepuisServeur(projetActif, true);
+        }
     }
 
-    // Reprise du projet unique des versions précédentes : rien n'est perdu
-    function migrerProjetExistant() {
+    // Projet de départ d'un compte tout neuf (aucune fenêtre, aucun message)
+    function creerProjetInitial() {
         const id = nouvelId();
         const maintenant = new Date().toISOString();
 
+        const contenu = {};
+        Object.keys(CONTENU_DEPART).forEach(function (c) { contenu[c] = CONTENU_DEPART[c]; });
+
+        projets = [{ id: id, nom: 'Mon projet', entree: 'index.html', cree: maintenant, maj: maintenant }];
+
+        ecrireStockage(cleDonnees(id), {
+            files: contenu,
+            dossiers: ['css', 'js'],
+            ouverts: ['index.html'],
+            actif: 'index.html',
+            dossiersFermes: []
+        });
+
+        ecrireIndex();
+        ecrireStockage(cleActif(), id);
+        projetActif = id;
+
+        pousserProjet(id);
+    }
+
+    // Les anciennes clés (sans compte) reviennent au compte qui se connecte
+    function adopterAnciennesDonnees(ancien) {
+        ancien.forEach(function (p) {
+            if (!p || !p.id) return;
+
+            const donnees = lireStockage(PREFIXE_DONNEES + p.id, null);
+
+            if (donnees && !lireStockage(cleDonnees(p.id), null)) {
+                ecrireStockage(cleDonnees(p.id), donnees);
+            }
+        });
+
+        ecrireStockage(cleProjets(), ancien);
+
+        // L'index sans compte est retiré pour qu'un autre compte n'hérite pas.
+        // Les clés « virtemulator_files » restent : le mobile s'en sert encore.
+        try {
+            localStorage.removeItem(CLE_PROJETS);
+            localStorage.removeItem(CLE_PROJET_ACTIF);
+            localStorage.setItem('virtemulator_projet_initial', '1');
+        } catch (e) { /* rien */ }
+
+        return ancien;
+    }
+
+    // Reprise du projet unique des toutes premières versions (une seule fois)
+    function migrerAncienProjetUnique() {
+        if (lireStockage('virtemulator_projet_initial', null)) return [];
+
         const anciensFichiers = lireStockage('virtemulator_files', null);
+        if (!anciensFichiers) return [];
+
+        const id = nouvelId();
+        const maintenant = new Date().toISOString();
+
         const anciensDossiers = lireStockage('virtemulator_dossiers', null);
         const anciensOuverts = lireStockage('virtemulator_ouverts', null);
 
@@ -430,11 +695,15 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (!Object.keys(donnees.files).length) donnees.files['index.html'] = '';
 
-        projets = [{ id: id, nom: 'Projet 1', entree: 'index.html', cree: maintenant, maj: maintenant }];
+        const index = [{ id: id, nom: 'Projet 1', entree: 'index.html', cree: maintenant, maj: maintenant }];
 
-        ecrireStockage(PREFIXE_DONNEES + id, donnees);
-        ecrireStockage(CLE_PROJETS, projets);
-        ecrireStockage(CLE_PROJET_ACTIF, id);
+        ecrireStockage(cleDonnees(id), donnees);
+        ecrireStockage(cleProjets(), index);
+        ecrireStockage(cleActif(), id);
+        ecrireStockage('virtemulator_projet_initial', '1');
+
+        // On ne supprime pas « virtemulator_files » : le mobile s'en sert encore.
+        return index;
     }
 
     // Recharge l'éditeur, les onglets et l'arbre après un changement de projet
@@ -443,6 +712,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         editor.setOption('mode', activeFile ? modeDe(activeFile) : 'htmlmixed');
         editor.setValue(activeFile && files[activeFile] !== undefined ? files[activeFile] : '');
+        editor.setOption('readOnly', !projetActif || !activeFile);
         editor.clearHistory();
 
         mettreAJourOnglets();
@@ -456,12 +726,25 @@ document.addEventListener("DOMContentLoaded", function() {
         const p = projetParId(id);
         if (!p) return false;
 
-        if (id !== projetActif) sauvegarder();
+        if (id !== projetActif) {
+            sauvegarder();
+            envoyerMaintenant(); // on ne perd pas la dernière frappe de l'ancien projet
+        }
 
         projetActif = id;
-        ecrireStockage(CLE_PROJET_ACTIF, id);
-        appliquerDonneesProjet(lireStockage(PREFIXE_DONNEES + id, null));
+        ecrireStockage(cleActif(), id);
+        appliquerDonneesProjet(lireStockage(cleDonnees(id), null));
+
+        historique = [activeFile];
+        indexHistorique = 0;
+
+        chargerMedias();
         rafraichirEditeurProjet();
+
+        // Si le compte a une version plus récente de ce projet, on la prend
+        rafraichirDepuisServeur(id, true).then(function (change) {
+            if (change) rafraichirEditeurProjet();
+        });
 
         return true;
     }
@@ -508,7 +791,7 @@ document.addEventListener("DOMContentLoaded", function() {
         Object.keys(CONTENU_DEPART).forEach(function (c) { contenu[c] = CONTENU_DEPART[c]; });
 
         projets.unshift({ id: id, nom: verif.nom, entree: 'index.html', cree: maintenant, maj: maintenant });
-        ecrireStockage(PREFIXE_DONNEES + id, {
+        ecrireStockage(cleDonnees(id), {
             files: contenu,
             dossiers: ['css', 'js'],
             ouverts: ['index.html'],
@@ -518,9 +801,17 @@ document.addEventListener("DOMContentLoaded", function() {
         ecrireIndex();
 
         projetActif = id;
-        ecrireStockage(CLE_PROJET_ACTIF, id);
-        appliquerDonneesProjet(lireStockage(PREFIXE_DONNEES + id, null));
+        ecrireStockage(cleActif(), id);
+        appliquerDonneesProjet(lireStockage(cleDonnees(id), null));
+
+        historique = [activeFile];
+        indexHistorique = 0;
+
+        chargerMedias();
         rafraichirEditeurProjet();
+
+        // Le projet existe aussi sur le compte
+        pousserProjet(id);
 
         // On reste dans le slide, sur l'arborescence du projet créé
         fldVue = 'projet';
@@ -540,6 +831,7 @@ document.addEventListener("DOMContentLoaded", function() {
         p.nom = verif.nom;
         p.maj = new Date().toISOString();
         ecrireIndex();
+        pousserProjet(id);
         rendreDossier();
         toast('Projet renommé : ' + p.nom);
 
@@ -552,15 +844,39 @@ document.addEventListener("DOMContentLoaded", function() {
 
         VirtDialogue.confirmer({
             titre: 'Supprimer le projet',
-            message: 'Supprimer « ' + p.nom + ' » et tous ses fichiers ? Cette action est définitive.',
+            message: 'Supprimer « ' + p.nom + ' », ses fichiers et son site en ligne ? Les versions sauvegardées restent disponibles.',
             confirmer: 'Supprimer',
             danger: true
         }).then(function (ok) {
             if (!ok) return;
 
+            // Le lien public du projet disparaît aussi (les versions, elles, restent)
+            if (window.fetch) {
+                fetch('/api/sites/projet/' + encodeURIComponent(id), {
+                    method: 'DELETE',
+                    credentials: 'same-origin'
+                }).catch(function () { /* hors ligne */ });
+
+                // Le projet disparaît aussi du compte
+                fetch('/api/projets/' + encodeURIComponent(id), {
+                    method: 'DELETE',
+                    credentials: 'same-origin'
+                }).catch(function () { /* hors ligne */ });
+            }
+
             projets = projets.filter(function (x) { return x.id !== id; });
 
-            try { localStorage.removeItem(PREFIXE_DONNEES + id); } catch (e) { /* rien */ }
+            try { localStorage.removeItem(cleDonnees(id)); } catch (e) { /* rien */ }
+
+            // Médias du projet supprimé (IndexedDB)
+            if (window.MediaStore && typeof window.MediaStore.vider === 'function') {
+                window.MediaStore.definirProjet(id);
+                window.MediaStore.vider().then(function () {
+                    window.MediaStore.definirProjet(projetActif || '');
+                }).catch(function () {
+                    window.MediaStore.definirProjet(projetActif || '');
+                });
+            }
 
             ecrireIndex();
 
@@ -568,10 +884,10 @@ document.addEventListener("DOMContentLoaded", function() {
                 projetActif = projets.length ? projets[0].id : null;
 
                 if (projetActif) {
-                    ecrireStockage(CLE_PROJET_ACTIF, projetActif);
-                    appliquerDonneesProjet(lireStockage(PREFIXE_DONNEES + projetActif, null));
+                    ecrireStockage(cleActif(), projetActif);
+                    appliquerDonneesProjet(lireStockage(cleDonnees(projetActif), null));
                 } else {
-                    try { localStorage.removeItem(CLE_PROJET_ACTIF); } catch (e) { /* rien */ }
+                    try { localStorage.removeItem(cleActif()); } catch (e) { /* rien */ }
                     files = {};
                     dossiers = [];
                     ouverts = [];
@@ -580,6 +896,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
 
                 fldVue = 'liste';
+                chargerMedias();
                 rafraichirEditeurProjet();
             }
 
@@ -619,11 +936,16 @@ document.addEventListener("DOMContentLoaded", function() {
     // ==========================================
     // INITIALISATION
     // ==========================================
-    function init() {
+    async function init() {
         // PC : on initialise normalement (plus de blocage)
 
-        // 1. Charger les projets et le projet ouvert
-        chargerProjets();
+        // 1. Compte, projets et projet ouvert (le serveur fait foi)
+        await chargerProjets();
+
+        // Les médias sont rangés par projet : le préfixe doit être posé tout de suite
+        if (window.MediaStore && typeof window.MediaStore.definirProjet === 'function') {
+            window.MediaStore.definirProjet(projetActif || '');
+        }
 
         // 2. Restaurer le modèle choisi
         const savedModele = localStorage.getItem('virtemulator_modele');
@@ -679,6 +1001,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
         editor.setOption('mode', modeDe(activeFile));
         editor.setValue(files[activeFile] !== undefined ? files[activeFile] : "");
+        // Sans projet, on n'écrit pas dans le vide
+        editor.setOption('readOnly', !projetActif);
 
         // 7. Mise à jour UI
         mettreAJourOnglets();
@@ -746,22 +1070,51 @@ document.addEventListener("DOMContentLoaded", function() {
         if (savedZoom) zoomLevel = parseFloat(savedZoom);
         appliquerZoom();
 
-        // 13. Charger les médias importés (IndexedDB)
-        if (window.MediaStore) {
-            MediaStore.toutLire().then(function (liste) {
-                liste.forEach(function (m) {
-                    if (!m || !m.blob) return;
-                    if (!mediasUrls.has(m.chemin)) {
-                        mediasUrls.set(m.chemin, URL.createObjectURL(m.blob));
-                    }
-                    if (files[m.chemin] === undefined) files[m.chemin] = "";
-                });
-                sauvegarder();
-                rafraichirNavigateurSiOuvert();
-            }).catch(function () {
-                // IndexedDB indisponible : les médias ne seront pas rechargés
-            });
+        // 13. Médias du projet (IndexedDB), rangés par projet
+        migrerMediasAnciens().then(chargerMedias);
+    }
+
+    // Médias : une seule fois, les anciennes clés (sans préfixe) rejoignent le projet migré
+    function migrerMediasAnciens() {
+        if (!window.MediaStore || typeof window.MediaStore.adopterAnciens !== 'function') return Promise.resolve();
+        if (!projetActif) return Promise.resolve();
+
+        try {
+            if (localStorage.getItem('virtemulator_media_projet') === '1') return Promise.resolve();
+        } catch (e) {
+            return Promise.resolve();
         }
+
+        return window.MediaStore.adopterAnciens(projetActif).then(function (n) {
+            try { localStorage.setItem('virtemulator_media_projet', '1'); } catch (e) { /* plein */ }
+            if (n > 0) console.log('[médias] ' + n + ' ancien(s) média(s) rattaché(s) au projet.');
+        }).catch(function () {
+            // IndexedDB indisponible
+        });
+    }
+
+    // Charge les médias du projet courant, et seulement les siens
+    function chargerMedias() {
+        if (!window.MediaStore || typeof window.MediaStore.definirProjet !== 'function') return;
+
+        window.MediaStore.definirProjet(projetActif || '');
+
+        mediasUrls.forEach(function (url) {
+            try { URL.revokeObjectURL(url); } catch (e) { /* rien */ }
+        });
+        mediasUrls.clear();
+
+        window.MediaStore.toutLire().then(function (liste) {
+            liste.forEach(function (m) {
+                if (!m || !m.blob) return;
+                if (files[m.chemin] === undefined) return; // pas de fichier fantôme
+                if (!mediasUrls.has(m.chemin)) mediasUrls.set(m.chemin, URL.createObjectURL(m.blob));
+            });
+
+            rafraichirNavigateurSiOuvert();
+        }).catch(function () {
+            // IndexedDB indisponible : les médias ne seront pas affichés
+        });
     }
 
     // ==========================================
@@ -1391,6 +1744,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         editor.setOption('mode', modeDe(chemin));
         editor.setValue(files[chemin] !== undefined ? files[chemin] : "");
+        editor.setOption('readOnly', false);
         mettreAJourOnglets();
 
         // Aperçu en direct : si le téléphone est ouvert, il suit la page active
@@ -2538,5 +2892,13 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    init();
+    // Rien ne doit rester en attente d'envoi quand on quitte la page
+    window.addEventListener('beforeunload', envoyerMaintenant);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') envoyerMaintenant();
+    });
+
+    init().catch(function (e) {
+        console.error('Initialisation de l\'éditeur :', e);
+    });
 });
