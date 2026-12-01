@@ -1,3 +1,8 @@
+// ==========================================================
+//  SERVEUR VIRTTECH
+//  ⚠️ Ce fichier doit être enregistré en UTF-8 (sans BOM).
+//  Dans VS Code : barre du bas → « UTF-8 » → bien vérifier.
+// ==========================================================
 require('dotenv').config();
 
 const express = require('express');
@@ -12,67 +17,101 @@ const PORT = process.env.PORT || 3000;
 
 let compteurVisitesAccueil = 0;
 
-// DerriÃ¨re un proxy (Render, Heroku...) : req.ip = vraie IP du visiteur
-// (nÃ©cessaire pour les limiteurs anti-abus des astuces)
+// Derrière un proxy (Render, Heroku...) : req.ip = vraie IP du visiteur
+// (nécessaire pour les limiteurs anti-abus des astuces)
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
-// Middleware
+// Petit utilitaire pour envoyer une page du dossier "public"
+const page = (nom) => (req, res) => res.sendFile(path.join(__dirname, 'public', nom));
+
+// ==========================================
+// LECTURE DU CORPS DES REQUÊTES
+// ==========================================
 // Les versions "Sauvegarder mon code" et la mise en ligne envoient tout le projet :
-// limite plus large, declaree AVANT le parseur global (sinon 50 ko max).
+// limite plus large, déclarée AVANT le parseur global (sinon 50 ko max).
 app.use('/api/versions', express.json({ limit: '3mb' }));
 app.use('/api/sites', express.json({ limit: '3mb' }));
 app.use('/api/projets', express.json({ limit: '3mb' }));
 
-app.use(express.json({ limit: '50kb' })); // assez pour 10 000 caractÃ¨res de code
+app.use(express.json({ limit: '50kb' })); // assez pour 10 000 caractères de code
 app.use(express.urlencoded({ extended: true }));
 
 // ==========================================
-// LOGS INTELLIGENTS
+// LOGS LISIBLES EN FRANÇAIS
 // ==========================================
+// Couleurs uniquement si la console les supporte (évite les "\x1b[32m" illisibles dans les logs Render)
+const COULEURS_ACTIVES = process.stdout.isTTY || process.env.LOG_COULEURS === 'oui';
+const couleur = (code, texte) => (COULEURS_ACTIVES ? `\x1b[${code}m${texte}\x1b[0m` : texte);
+
+// Noms lisibles des routes. L'ordre compte : on teste du plus précis au plus général.
+const NOMS_ROUTES = [
+    ['/api/contact', 'API · Contact'],
+    ['/api/shorten', 'API · Liens courts'],
+    ['/api/astuces', 'API · Astuces'],
+    ['/api/activites', 'API · Activités'],
+    ['/api/ia', 'API · Assistant IA'],
+    ['/api/auth', 'API · Connexion/Inscription'],
+    ['/api/cours', 'API · Cours'],
+    ['/api/sites', 'API · Sites publiés'],
+    ['/api/sauvegardes', 'API · Sauvegardes'],
+    ['/api/versions', 'API · Versions du code'],
+    ['/api/projets', 'API · Projets'],
+    ['/l/', 'Site publié'],
+    ['/virt-dev', 'Résultats'],
+    ['/historique', 'Page Historique'],
+    ['/virtemulator', 'VirtEmulator'],
+    ['/transformlink', 'TransformLink'],
+    ['/astuces', 'Page Astuces'],
+    ['/actualites', 'Page Actualités'],
+    ['/apropos', 'Page À propos'],
+    ['/admin-cours', 'Admin des cours'],
+    ['/cours', 'Page Cours'],
+    ['/contact', 'Page Contact'],
+    ['/connexion', 'Page Connexion'],
+    ['/inscription', 'Page Inscription'],
+    ['/verification', 'Page Vérification'],
+    ['/hommage', 'Page Hommage'],
+    ['/demo-login', 'Démo Login'],
+    ['/accueil', 'Accueil (redirection)']
+];
+
+function nommerRoute(urlComplete) {
+    const chemin = urlComplete.split('?')[0];
+    if (chemin === '/') return 'Accueil';
+    for (const [debut, nom] of NOMS_ROUTES) {
+        if (chemin === debut || chemin.startsWith(debut.endsWith('/') ? debut : debut + '/')) return nom;
+    }
+    return 'Lien court ' + chemin; // tout le reste = redirection d'un lien raccourci
+}
+
+function decrireStatut(code) {
+    if (code >= 500) return couleur(31, `${code} Erreur serveur`);
+    if (code >= 400) return couleur(33, `${code} Refusé/Introuvable`);
+    if (code >= 300) return couleur(36, `${code} Redirection`);
+    return couleur(32, `${code} OK`);
+}
+
 morgan.format('virttech', (tokens, req, res) => {
-    const now = new Date();
-    const heure = now.getHours().toString().padStart(2, '0') + 'h' + now.getMinutes().toString().padStart(2, '0');
+    const heure = new Date().toLocaleTimeString('fr-FR', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Africa/Abidjan'
+    });
     const ua = req.headers['user-agent'] || '';
-    const appareil = /mobile|android|iphone|ipad|tablet/i.test(ua) ? 'ðŸ“± Mobile' : 'ðŸ’» PC';
-    const status = res.statusCode;
-    let statusStr = status.toString();
-    if (status >= 200 && status < 300) statusStr = `\x1b[32m${status}\x1b[0m`;
-    else if (status >= 300 && status < 400) statusStr = `\x1b[36m${status}\x1b[0m`;
-    else if (status >= 400 && status < 500) statusStr = `\x1b[33m${status}\x1b[0m`;
-    else if (status >= 500) statusStr = `\x1b[31m${status}\x1b[0m`;
+    const appareil = /mobile|android|iphone|ipad|tablet/i.test(ua) ? '📱 Mobile' : '💻 PC';
+    const duree = Math.round(parseFloat(tokens['response-time'](req, res)) || 0);
 
-    let url = req.originalUrl;
-    if (url === '/') url = 'ACCUEIL';
-    // Les routes API sont testÃ©es AVANT les pages (sinon '/api/contact' Ã©tait vu comme 'CONTACT')
-    else if (url.includes('/api/contact')) url = 'API_CONTACT';
-    else if (url.includes('/api/shorten')) url = 'API_SHORTEN';
-    else if (url.includes('/api/astuces')) url = 'API_ASTUCES';
-    else if (url.includes('/api/activites')) url = 'API_ACTIVITES';
-    else if (url.includes('/api/ia')) url = 'API_IA';
-    else if (url.includes('/virt-dev')) url = 'RESULTATS';
-    else if (url.includes('/historique')) url = 'HISTORIQUE';
-    else if (url.includes('/virtemulator')) url = 'VIRTEMULATOR';
-    else if (url.includes('/contact')) url = 'CONTACT';
-    else if (url.includes('/astuces')) url = 'PAGE_ASTUCES';
-    else if (url.includes('/transformlink')) url = 'TRANSFORMLINK';
-    else url = 'SHORTLINK : ' + url; // Si c'est une redirection
-
-    const temps = tokens['response-time'](req, res) + 'ms';
-    return `[${heure}] ${appareil} | ${statusStr} | ${url} (${temps})`;
+    return `[${heure}] ${appareil} | ${decrireStatut(res.statusCode)} | ${nommerRoute(req.originalUrl)} → ${req.method} ${req.originalUrl.split('?')[0]} (${duree} ms)`;
 });
 
 app.use(morgan('virttech', {
-    skip: function (req, res) {
-        return req.originalUrl.includes('/css/') || 
-               req.originalUrl.includes('/js/') || 
-               req.originalUrl.includes('/logo.png') ||
-               req.originalUrl.includes('/favicon.ico') ||
-               req.originalUrl.includes('/participants/');
-    }
+    // On n'affiche pas les fichiers de décor (CSS, JS, images...)
+    skip: (req) => /^\/(css|js|participants)\//.test(req.path)
+        || /\/(logo\.png|favicon\.ico)$/.test(req.path)
 }));
 
-// Fichiers statiques
+// ==========================================
+// FICHIERS STATIQUES
+// ==========================================
 // Fichiers HTML sensibles : jamais en accès direct
 const FICHIERS_PROTEGES = [
     '/virtemulator.html', '/virtemulator-pc.html',
@@ -80,10 +119,10 @@ const FICHIERS_PROTEGES = [
     '/astuces.html', '/historique.html'
 ];
 
-app.use(function (req, res, next) {
-    if (FICHIERS_PROTEGES.indexOf(req.path) === -1) return next();
+app.use((req, res, next) => {
+    if (!FICHIERS_PROTEGES.includes(req.path)) return next();
 
-    chargerUtilisateur(req, res, function () {
+    chargerUtilisateur(req, res, () => {
         if (req.utilisateur) return next();
         return res.redirect('/connexion?suite=' + encodeURIComponent(req.path));
     });
@@ -98,7 +137,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Accueil avec compteur
 app.get('/', (req, res) => {
     compteurVisitesAccueil++;
-    console.log(`ðŸ‘€ Visite nÂ°${compteurVisitesAccueil} sur l'accueil`);
+    console.log(`👀 Visite n°${compteurVisitesAccueil} sur l'accueil (alerte à 5)`);
     if (compteurVisitesAccueil >= 5) {
         envoyerAlerteVisites(compteurVisitesAccueil);
         compteurVisitesAccueil = 0;
@@ -107,29 +146,25 @@ app.get('/', (req, res) => {
 });
 
 app.get('/accueil', (req, res) => res.redirect('/'));
-app.get('/virt-dev', (req, res) => res.sendFile(path.join(__dirname, 'public', 'resultats.html')));
-app.get('/virt-dev/resultat', (req, res) => res.sendFile(path.join(__dirname, 'public', 'resultats.html')));
-app.get('/historique', (req, res) => res.sendFile(path.join(__dirname, 'public', 'historique.html')));
-app.get('/cours', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'cours.html')));
-app.get('/admin-cours', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin-cours.html')));
+app.get('/virt-dev', page('resultats.html'));
+app.get('/virt-dev/resultat', page('resultats.html'));
+app.get('/historique', page('historique.html'));
+app.get('/cours', chargerUtilisateur, exigerConnexion, page('cours.html'));
+app.get('/admin-cours', page('admin-cours.html'));
 app.get('/demo-login', (req, res) => res.redirect('/demo-login/register.html'));
 app.get('/inscription', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'inscription.html')));
 app.get('/connexion', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'connexion.html')));
 app.get('/verification', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'verification.html')));
-app.get('/contact', (req, res) => res.sendFile(path.join(__dirname, 'public', 'contact.html')));
-app.get('/virtemulator', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtemulator.html')));
-app.get('/virtemulator-pc', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtemulator-pc.html')));
-app.get('/transformlink', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'transformlink.html')));
+app.get('/contact', page('contact.html'));
+app.get('/virtemulator', chargerUtilisateur, exigerConnexion, page('virtemulator.html'));
+app.get('/virtemulator-pc', chargerUtilisateur, exigerConnexion, page('virtemulator-pc.html'));
+app.get('/transformlink', chargerUtilisateur, exigerConnexion, page('transformlink.html'));
+app.get('/hommage/mrAttoubre', page('hommage.html'));
+app.get('/astuces', chargerUtilisateur, exigerConnexion, page('astuces.html'));
 
-app.get('/hommage/mrAttoubre', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'hommage.html'));
-});
-// Page Astuces
-app.get('/astuces', chargerUtilisateur, exigerConnexion, (req, res) => res.sendFile(path.join(__dirname, 'public', 'astuces.html')));
-
-// Pages Ã©ditoriales
-app.get('/actualites', (req, res) => res.sendFile(path.join(__dirname, 'public', 'actualites.html')));
-app.get('/apropos', (req, res) => res.sendFile(path.join(__dirname, 'public', 'apropos.html')));
+// Pages éditoriales
+app.get('/actualites', page('actualites.html'));
+app.get('/apropos', page('apropos.html'));
 
 // ==========================================
 // ROUTES API
@@ -137,8 +172,8 @@ app.get('/apropos', (req, res) => res.sendFile(path.join(__dirname, 'public', 'a
 const contactRoutes = require('./routes/contact');
 app.use('/api/contact', contactRoutes);
 
-// Astuces AVANT le routeur de liens raccourcis montÃ© sur '/'
-// (ainsi aucune route gÃ©nÃ©rique ne peut intercepter /api/astuces/...)
+// Astuces AVANT le routeur de liens raccourcis monté sur '/'
+// (ainsi aucune route générique ne peut intercepter /api/astuces/...)
 const astucesRoutes = require('./routes/astuces');
 const coursRoutes = require('./routes/cours');
 const sitesRoutes = require('./routes/sites');
@@ -155,7 +190,7 @@ app.use('/api/projets', chargerUtilisateur, exigerConnexion, projetsRoutes);
 app.use('/api/auth', authRoutes.router);
 app.use('/l/:slug', sitesRoutes.servir);
 
-// Compteur de clics Â« Run Â» de la page Historique
+// Compteur de clics « Run » de la page Historique
 const activitesRoutes = require('./routes/activites');
 app.use('/api/activites', activitesRoutes);
 
@@ -168,47 +203,65 @@ app.use('/api/shorten', chargerUtilisateur, exigerConnexion, shortenRoutes);
 app.use('/', shortenRoutes);
 
 // ==========================================
-// GESTION DES ERREURS 404
+// ERREUR 404 (page introuvable)
 // ==========================================
 app.use((req, res) => {
+    // Pour l'API on répond en JSON, pour le reste on affiche la page 404
+    if (req.originalUrl.startsWith('/api/')) {
+        return res.status(404).json({ succes: false, message: "Route introuvable." });
+    }
     res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
 });
 
-
-
 // ==========================================
-// GESTION DES ERREURS (JSON invalide, corps trop gros, imprÃ©vus)
+// GESTION DES ERREURS (JSON invalide, corps trop gros, imprévus)
 // ==========================================
 app.use((err, req, res, next) => {
     if (err.type === 'entity.too.large') {
+        console.warn(`⚠️  Contenu trop volumineux refusé : ${req.method} ${req.originalUrl}`);
         return res.status(413).json({ succes: false, message: "Contenu trop volumineux." });
     }
     if (err.type === 'entity.parse.failed') {
-        return res.status(400).json({ succes: false, message: "RequÃªte invalide." });
+        console.warn(`⚠️  JSON invalide reçu : ${req.method} ${req.originalUrl}`);
+        return res.status(400).json({ succes: false, message: "Requête invalide." });
     }
-    console.error('âŒ Erreur non gÃ©rÃ©e :', err);
+    console.error(`❌ Erreur inattendue sur ${req.method} ${req.originalUrl} :`, err);
     res.status(500).json({ succes: false, message: "Erreur serveur." });
 });
 
+// Erreurs qui ne passent par aucune route : on les écrit clairement au lieu de planter en silence
+process.on('unhandledRejection', (raison) => {
+    console.error('❌ Promesse rejetée non gérée :', raison);
+});
+process.on('uncaughtException', (erreur) => {
+    console.error('❌ Exception non interceptée :', erreur);
+});
+
 // ==========================================
-// DÃ‰MARRAGE
+// DÉMARRAGE
 // ==========================================
 initDB().then(() => {
-    // Purge des Ã©changes IA de plus de 90 jours (au dÃ©marrage, puis 1 fois par jour)
+    console.log('🗄️  Base de données prête.');
+
+    // Purge des échanges IA de plus de 90 jours (au démarrage, puis 1 fois par jour)
     const { purger } = require('./services/iaEchangeService');
     const purgerEchanges = () => {
         purger(90)
-            .then((n) => { if (n > 0) console.log(`ðŸ§¹ ${n} Ã©change(s) IA de plus de 90 jours supprimÃ©(s).`); })
-            .catch((e) => console.error("Purge IA impossible :", e.message));
+            .then((n) => { if (n > 0) console.log(`🧹 ${n} échange(s) IA de plus de 90 jours supprimé(s).`); })
+            .catch((e) => console.error('❌ Purge des échanges IA impossible :', e.message));
     };
     purgerEchanges();
     setInterval(purgerEchanges, 24 * 60 * 60 * 1000).unref();
 
     app.listen(PORT, () => {
-        console.log(`Le serveur VirtTech tourne sur http://localhost:${PORT}`);
+        console.log(`✅ Le serveur VirtTech tourne sur http://localhost:${PORT}`);
     });
 
-    // Astuces de dÃ©marrage signÃ©es VirtTech (ajoutÃ©es une seule fois)
+    // Astuces de démarrage signées VirtTech (ajoutées une seule fois)
     require('./services/astucesSeed').semer()
-        .catch((e) => console.error("[astuces] semis impossible :", e.message));
+        .then(() => console.log('💡 Astuces de démarrage vérifiées.'))
+        .catch((e) => console.error('❌ Astuces de démarrage impossibles :', e.message));
+}).catch((e) => {
+    console.error('❌ Impossible de démarrer : la base de données ne répond pas :', e.message);
+    process.exit(1);
 });
