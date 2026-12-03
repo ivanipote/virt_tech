@@ -28,13 +28,58 @@ document.addEventListener("DOMContentLoaded", function () {
     // ===============================================================
     // 2. CONSTANTES & ÉTAT
     // ===============================================================
-    const CLE_CONV = "virttech_ia_conversation";
-    const CLE_ID = "virttech_ia_conversation_id";
-    const CLE_CONSENT = "virttech_ia_consentement";
-    const CLE_ENVOIS = "virttech_ia_envois";
+    const CLE_CONV_BASE = "virttech_ia_conversation";
+    const CLE_ID_BASE = "virttech_ia_conversation_id";
+    const CLE_CONSENT_BASE = "virttech_ia_consentement";
+    const CLE_ENVOIS_BASE = "virttech_ia_envois";
+    const CLE_MAJ_BASE = "virttech_ia_maj";
+    const CLE_COMPTE = "virtemulator_compte";   // posée par l'éditeur au chargement
+
     const VERSION_POLITIQUE = 1;
     const MAX_MESSAGES = 50;
     const LIMITE_DOUCE = 8;
+
+    // Chaque compte a sa conversation sur ce navigateur
+    let uidCompte = lireUidCompte();
+
+    function lireUidCompte() {
+        try {
+            return String(localStorage.getItem(CLE_COMPTE) || "").replace(/^"|"$/g, "").trim();
+        } catch (e) {
+            return "";
+        }
+    }
+
+    // L'éditeur charge le compte après nous : on se recale dès qu'il arrive
+    function rafraichirCompte() {
+        const nouveau = lireUidCompte();
+
+        if (!nouveau || nouveau === uidCompte) return false;
+
+        uidCompte = nouveau;
+        adopterAncienneConversation();
+
+        conversation = lireConversation();
+        conversationId = lireConversationId();
+        consentement = lireConsentement();
+
+        majSuspendu();
+        remplacerConversation(conversation);
+
+        return true;
+    }
+
+    function suffixe() {
+        return uidCompte ? "_" + uidCompte : "";
+    }
+
+    function cleConv() { return CLE_CONV_BASE + suffixe(); }
+    function cleId() { return CLE_ID_BASE + suffixe(); }
+    function cleConsent() { return CLE_CONSENT_BASE + suffixe(); }
+    function cleEnvois() { return CLE_ENVOIS_BASE + suffixe(); }
+    function cleMaj() { return CLE_MAJ_BASE + suffixe(); }
+
+    adopterAncienneConversation();
 
     let conversation = lireConversation();
     let conversationId = lireConversationId();
@@ -49,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ===============================================================
     function lireConversation() {
         try {
-            const v = JSON.parse(localStorage.getItem(CLE_CONV) || "[]");
+            const v = JSON.parse(localStorage.getItem(cleConv()) || "[]");
             return Array.isArray(v) ? v.slice(-MAX_MESSAGES) : [];
         } catch (e) {
             return [];
@@ -58,16 +103,156 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function sauver() {
         try {
-            localStorage.setItem(CLE_CONV, JSON.stringify(conversation.slice(-MAX_MESSAGES)));
+            localStorage.setItem(cleConv(), JSON.stringify(conversation.slice(-MAX_MESSAGES)));
+            localStorage.setItem(cleMaj(), String(Date.now()));
         } catch (e) { /* stockage plein */ }
+
+        planifierSync();
+    }
+
+    // ---------------------------------------------------------------
+    // SYNCHRONISATION DE LA CONVERSATION (compte)
+    // ---------------------------------------------------------------
+    let minuteurSync = null;
+
+    function titreConversation() {
+        const premier = conversation.filter(function (m) { return m.role === "user"; })[0];
+        return premier ? String(premier.texte).slice(0, 80) : "Conversation";
+    }
+
+    function planifierSync() {
+        if (!uidCompte || !conversationId) return;
+
+        if (minuteurSync) clearTimeout(minuteurSync);
+        minuteurSync = setTimeout(pousserConversation, 1500);
+    }
+
+    async function pousserConversation() {
+        if (!uidCompte || !conversationId || !conversation.length) return;
+
+        try {
+            await fetch("/api/conversations/" + encodeURIComponent(conversationId), {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    messages: conversation.slice(-MAX_MESSAGES),
+                    titre: titreConversation()
+                })
+            });
+        } catch (e) {
+            // hors ligne : le local reste la référence
+        }
+    }
+
+    // Au chargement et à l'ouverture : le compte peut avoir une version plus récente
+    async function synchroniserConversation() {
+        if (!uidCompte) return;
+
+        // Rien en local : on reprend la dernière conversation du compte (autre appareil)
+        if (!conversation.length) {
+            try {
+                const liste = await fetch("/api/conversations", { credentials: "same-origin" });
+
+                if (liste.ok) {
+                    const data = await liste.json().catch(function () { return {}; });
+                    const derniere = data && data.conversation ? data.conversation : null;
+
+                    if (derniere && Array.isArray(derniere.messages) && derniere.messages.length) {
+                        if (derniere.conversation_id) {
+                            conversationId = derniere.conversation_id;
+                            try { localStorage.setItem(cleId(), conversationId); } catch (e) { /* plein */ }
+                        }
+
+                        remplacerConversation(derniere.messages);
+                        return;
+                    }
+                }
+            } catch (e) {
+                // hors ligne
+            }
+        }
+
+        if (!conversationId) return;
+
+        try {
+            const reponse = await fetch("/api/conversations/" + encodeURIComponent(conversationId), {
+                credentials: "same-origin"
+            });
+
+            if (reponse.ok) {
+                const data = await reponse.json().catch(function () { return {}; });
+                const distante = data && data.conversation ? data.conversation : null;
+
+                if (distante && Array.isArray(distante.messages) && distante.messages.length) {
+                    const majLocale = Number(localStorage.getItem(cleMaj()) || 0);
+                    const majDistante = distante.maj_le ? new Date(distante.maj_le).getTime() : 0;
+
+                    if (majDistante > majLocale || !conversation.length) {
+                        remplacerConversation(distante.messages);
+                        return;
+                    }
+                }
+            }
+        } catch (e) {
+            // hors ligne
+        }
+
+        if (conversation.length) pousserConversation();
+    }
+
+    function remplacerConversation(nouvelle) {
+        conversation = nouvelle.slice(-MAX_MESSAGES);
+
+        messages.querySelectorAll(".ia-message").forEach(function (b) { b.remove(); });
+
+        if (!conversation.length) {
+            if (!estSuspendu()) vide.hidden = false;
+            return;
+        }
+
+        vide.hidden = true;
+
+        conversation.forEach(function (m) {
+            if (m.role === "user") ajouterMessage("moi", m.texte);
+            else ajouterReponse(m.texte, false, m);
+        });
+
+        try { localStorage.setItem(cleMaj(), String(Date.now())); } catch (e) { /* plein */ }
+
+        defilerEnBas();
+    }
+
+    // Ancienne conversation (sans compte) : elle revient au compte qui se connecte
+    function adopterAncienneConversation() {
+        if (!uidCompte) return;
+
+        try {
+            if (localStorage.getItem(cleConv())) return;
+
+            const ancienne = localStorage.getItem(CLE_CONV_BASE);
+            if (!ancienne) return;
+
+            localStorage.setItem(cleConv(), ancienne);
+
+            const ancienId = localStorage.getItem(CLE_ID_BASE);
+            if (ancienId) localStorage.setItem(cleId(), ancienId);
+
+            const ancienConsentement = localStorage.getItem(CLE_CONSENT_BASE);
+            if (ancienConsentement) localStorage.setItem(cleConsent(), ancienConsentement);
+
+            localStorage.removeItem(CLE_CONV_BASE);
+            localStorage.removeItem(CLE_ID_BASE);
+            localStorage.removeItem(CLE_CONSENT_BASE);
+        } catch (e) { /* stockage bloqué */ }
     }
 
     function lireConversationId() {
         try {
-            let id = localStorage.getItem(CLE_ID);
+            let id = localStorage.getItem(cleId());
             if (!id) {
                 id = uidConversation();
-                localStorage.setItem(CLE_ID, id);
+                localStorage.setItem(cleId(), id);
             }
             return id;
         } catch (e) {
@@ -89,7 +274,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function lireConsentement() {
         try {
-            const v = JSON.parse(localStorage.getItem(CLE_CONSENT) || "null");
+            const v = JSON.parse(localStorage.getItem(cleConsent()) || "null");
             return (v && v.version === VERSION_POLITIQUE) ? v : null;
         } catch (e) {
             return null;
@@ -103,7 +288,7 @@ document.addEventListener("DOMContentLoaded", function () {
             date: new Date().toISOString()
         };
         try {
-            localStorage.setItem(CLE_CONSENT, JSON.stringify(consentement));
+            localStorage.setItem(cleConsent(), JSON.stringify(consentement));
         } catch (e) { /* stockage bloqué */ }
     }
 
@@ -126,6 +311,10 @@ document.addEventListener("DOMContentLoaded", function () {
         panel.classList.add("ouvert");
         if (typeof window.MajClassePanneau === "function") window.MajClassePanneau();
         document.body.style.overflow = "hidden";
+
+        // Le compte a pu être chargé après le démarrage : on recale puis on synchronise
+        rafraichirCompte();
+        synchroniserConversation();
     }
 
     function fermerAssistant() {
@@ -1004,11 +1193,11 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
             const maintenant = Date.now();
             const fenetre = 10 * 60 * 1000;
-            const envois = JSON.parse(localStorage.getItem(CLE_ENVOIS) || "[]")
+            const envois = JSON.parse(localStorage.getItem(cleEnvois()) || "[]")
                 .filter(function (t) { return maintenant - t < fenetre; });
 
             envois.push(maintenant);
-            localStorage.setItem(CLE_ENVOIS, JSON.stringify(envois));
+            localStorage.setItem(cleEnvois(), JSON.stringify(envois));
 
             if (envois.length >= LIMITE_DOUCE) {
                 const restants = Math.max(0, 10 - envois.length);
@@ -2119,8 +2308,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         conversation = [];
         try {
-            localStorage.removeItem(CLE_CONV);
-            localStorage.removeItem(CLE_ID);
+            localStorage.removeItem(cleConv());
+            localStorage.removeItem(cleId());
         } catch (e) { /* stockage bloqué */ }
         conversationId = lireConversationId();
 
@@ -2157,6 +2346,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     majSuspendu();
     restaurerConversation();
+    synchroniserConversation();
+
+    // Si le compte arrive après le démarrage, on recharge sa conversation
+    [800, 2500].forEach(function (delai) {
+        setTimeout(function () {
+            if (!uidCompte && rafraichirCompte()) synchroniserConversation();
+        }, delai);
+    });
 
     // Animations d'apparition de la page
     var els = document.querySelectorAll(".reveal");

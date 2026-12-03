@@ -280,3 +280,20 @@ CREATE TABLE IF NOT EXISTS projets (
 );
 
 CREATE INDEX IF NOT EXISTS idx_projets_user ON projets (user_id, maj_le DESC);
+
+-- =====================================================================
+-- CONVERSATIONS VIRTIA, RANGÉES SUR LE COMPTE
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS conversations (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    conversation_id VARCHAR(80) NOT NULL,
+    titre VARCHAR(160),
+    messages JSONB NOT NULL,
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    maj_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT conversations_unique UNIQUE (user_id, conversation_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversations_user ON conversations (user_id, maj_le DESC);

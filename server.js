@@ -33,6 +33,7 @@ const page = (nom) => (req, res) => res.sendFile(path.join(__dirname, 'public', 
 app.use('/api/versions', express.json({ limit: '3mb' }));
 app.use('/api/sites', express.json({ limit: '3mb' }));
 app.use('/api/projets', express.json({ limit: '3mb' }));
+app.use('/api/conversations', express.json({ limit: '2mb' }));
 
 app.use(express.json({ limit: '50kb' })); // assez pour 10 000 caractères de code
 app.use(express.urlencoded({ extended: true }));
@@ -181,12 +182,14 @@ const sauvegardesRoutes = require('./routes/sauvegardes');
 const authRoutes = require('./routes/auth');
 const versionsRoutes = require('./routes/versions');
 const projetsRoutes = require('./routes/projets');
+const conversationsRoutes = require('./routes/conversations');
 app.use('/api/astuces', chargerUtilisateur, astucesRoutes);
 app.use('/api/cours', chargerUtilisateur, coursRoutes);
 app.use('/api/sites', chargerUtilisateur, exigerConnexion, sitesRoutes.router);
 app.use('/api/sauvegardes', chargerUtilisateur, exigerConnexion, sauvegardesRoutes);
 app.use('/api/versions', chargerUtilisateur, exigerConnexion, versionsRoutes);
 app.use('/api/projets', chargerUtilisateur, exigerConnexion, projetsRoutes);
+app.use('/api/conversations', chargerUtilisateur, exigerConnexion, conversationsRoutes);
 app.use('/api/auth', authRoutes.router);
 app.use('/l/:slug', sitesRoutes.servir);
 
