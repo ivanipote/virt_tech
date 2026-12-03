@@ -1,0 +1,110 @@
+<!--
+slug: premiers-pas-dsh
+titre: Premiers pas avec DSH : demander, vérifier, corriger
+ordre: 110
+visible: true
+-->
+
+<h4>Où tu en es</h4>
+
+<p>Tu as suivi le premier cours : l'interface de <strong>DSH</strong> est ouverte dans ton navigateur, la clé est enregistrée et ton dossier de travail est choisi. À partir d'ici, tout se passe dans l'interface, pas dans le terminal.</p>
+
+<p>Ce cours t'apprend le geste principal : <strong>demander quelque chose, vérifier ce qui a été fait, corriger si besoin</strong>. C'est la boucle de tout le reste.</p>
+
+<h4>Comment DSH travaille</h4>
+
+<p>Trois choses à comprendre, et tout devient prévisible :</p>
+
+<ul>
+    <li>il travaille <strong>uniquement dans le dossier choisi</strong> ; il ne touche pas au reste de l'ordinateur ;</li>
+    <li>il <strong>lit avant d'écrire</strong> : pour modifier un fichier, il commence par l'ouvrir et le comprendre ;</li>
+    <li>il <strong>montre ce qu'il fait</strong> : chaque action apparaît dans la zone de travail, et les écritures importantes demandent ton accord.</li>
+</ul>
+
+<p>Rien n'est donc censé arriver « dans ton dos ». Si une action te paraît étrange, tu peux la refuser au moment où elle est proposée.</p>
+
+<h4>Ta première demande</h4>
+
+<p>Une bonne demande contient trois choses : <strong>un verbe</strong> (créer, modifier, corriger), <strong>un fichier</strong> et <strong>un contenu</strong>. Compare :</p>
+
+<ul>
+    <li>« fais-moi un site » : trop vague, l'agent devine à ta place ;</li>
+    <li>« crée un fichier index.html avec un titre Bonjour VirtTech » : précis, il n'a rien à inventer.</li>
+</ul>
+
+<p>Écris ceci dans la zone de saisie, puis valide :</p>
+
+<pre class="bloc-code"><code class="language-txt">Crée un fichier bonjour.txt contenant une seule ligne : Bonjour VirtTech</code></pre>
+
+<p>Tu vois l'agent répondre, puis le fichier apparaître dans le panneau de droite. Ouvre-le : la ligne demandée doit y être, exactement.</p>
+
+<h4>Lire ce qu'il propose</h4>
+
+<p>Quand DSH veut modifier un fichier existant, il ne le réécrit pas en entier : il vise les lignes concernées. Sa réponse contient donc trois informations utiles :</p>
+
+<ul>
+    <li>le <strong>fichier</strong> concerné ;</li>
+    <li>les <strong>lignes</strong> visées ;</li>
+    <li>le <strong>nouveau contenu</strong> de ces lignes.</li>
+</ul>
+
+<p>Prends l'habitude de lire ces trois points avant d'accepter. C'est là que tu repères une erreur avant qu'elle n'entre dans ton projet.</p>
+
+<h4>Vérifier, toujours</h4>
+
+<p>DSH peut se tromper, comme tout outil. La vérification tient en deux gestes :</p>
+
+<ol>
+    <li>ouvre le fichier modifié dans le panneau et regarde la zone touchée ;</li>
+    <li>si le fichier est du HTML ou du CSS, ouvre-le dans ton navigateur pour voir le résultat.</li>
+</ol>
+
+<p>Un fichier affiché dans le panneau n'est pas un fichier vérifié. La vérification, c'est toi qui la fais.</p>
+
+<h4>Quand c'est raté</h4>
+
+<p>Pas besoin de recommencer depuis zéro. Trois réponses suffisent presque toujours :</p>
+
+<ul>
+    <li><strong>« Ce n'est pas ce que je voulais »</strong> puis tu décris la différence : il corrige en repartant de l'état actuel ;</li>
+    <li><strong>« Remets la ligne précédente »</strong> : il revient en arrière sur la modification ;</li>
+    <li><strong>« Ne touche plus à ce fichier »</strong> : il arrête d'y écrire, et tu travaille le reste.</li>
+</ul>
+
+<p>Plus tu es précis sur ce qui ne va pas, plus la correction est courte.</p>
+
+<h4>Les mots qui aident</h4>
+
+<p>DSH comprend les mots de ton projet, pas seulement le français courant. Ces cinq termes changent tout :</p>
+
+<ul>
+    <li><strong>fichier</strong> et <strong>chemin</strong> : « <code>css/style.css</code> », pas « le fichier du style » ;</li>
+    <li><strong>ligne</strong> : « la ligne 12 », quand tu sais où se trouve le problème ;</li>
+    <li><strong>garde</strong> : « garde le reste du fichier » ;</li>
+    <li><strong>seulement</strong> : « change seulement le titre » ;</li>
+    <li><strong>explique</strong> : « explique-moi ce que tu as changé ».</li>
+</ul>
+
+<h4>Un vrai premier projet</h4>
+
+<p>Enchaîne deux demandes simples, sans copier de code :</p>
+
+<pre class="bloc-code"><code class="language-txt">Crée un fichier index.html avec un titre "Mon premier site" et un paragraphe de présentation
+Crée un fichier css/style.css qui centre le titre et donne un fond sombre à la page</code></pre>
+
+<p>Puis lie les deux : « ajoute dans index.html la ligne qui charge css/style.css ». Ouvre <code>index.html</code> dans ton navigateur : tu dois voir ton titre sur fond sombre. Tu viens de faire travailler un agent sur un vrai projet, en trois demandes.</p>
+
+<h4>Quatre habitudes qui évitent les ennuis</h4>
+
+<ul>
+    <li><strong>une demande à la fois</strong> : deux sujets dans une phrase, et l'agent en oublie un ;</li>
+    <li><strong>vérifier après chaque étape</strong> : plus tôt tu vois l'erreur, plus elle coûte peu ;</li>
+    <li><strong>garder une copie</strong> : avant un gros changement, duplique ton dossier ;</li>
+    <li><strong>ne jamais coller une clé ou un mot de passe</strong> dans une demande.</li>
+</ul>
+
+<h4>Et après</h4>
+
+<p>Tu sais demander, lire, vérifier et corriger. C'est l'essentiel du travail avec un agent. Le reste s'apprend en pratiquant : un petit projet, une demande à la fois, et la vérification dans le navigateur.</p>
+
+<p>Tu peux maintenant ramener ce projet dans <strong>VirtEmulator</strong> pour continuer à la main, ou enchaîner sur le cours suivant de la section.</p>

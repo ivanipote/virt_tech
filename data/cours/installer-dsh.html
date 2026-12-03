@@ -1,0 +1,125 @@
+<!--
+slug: installer-dsh
+titre: Installer DeepSeek Harness (DSH) et ouvrir l'interface web
+ordre: 100
+visible: true
+-->
+
+<h4>Ce que tu vas obtenir</h4>
+
+<p>DeepSeek Harness, appelé <strong>DSH</strong>, est un agent de programmation qui travaille sur les fichiers de ton ordinateur. Tu lui écris une demande en français, il lit ton projet, il crée ou modifie des fichiers.</p>
+
+<p>Il se lance depuis le terminal, mais tout le reste se passe ensuite dans une <strong>interface web</strong>, dans ton navigateur. Ce cours va droit au but : les commandes pour ouvrir cette interface. La clé d'accès et le dossier de travail se règlent dedans, pas avant.</p>
+
+<p><strong>Trois commandes, une adresse à ouvrir.</strong> C'est tout.</p>
+
+<h4>Les mots que je vais employer</h4>
+
+<ul>
+    <li><strong>Terminal</strong> : une fenêtre où tu tapes des commandes au lieu de cliquer. Sous Windows, c'est <em>Windows PowerShell</em>.</li>
+    <li><strong>Commande</strong> : une ligne de texte que tu valides avec Entrée. Exemple : <code>node -v</code>.</li>
+    <li><strong>npm</strong> : le magasin de programmes de Node.js, c'est lui qui installe DSH.</li>
+</ul>
+
+<p>Tu copies seulement ce qui suit le texte, sans les signes <code>$</code> ou <code>&gt;</code> qui apparaissent parfois devant dans les exemples.</p>
+
+<h4>Étape 1 — Vérifier Node.js</h4>
+
+<p>DSH a besoin de Node.js, en version <strong>24.9 ou plus récente</strong>. Ouvre le terminal (<em>Démarrer</em>, tape <code>powershell</code>, Entrée) et tape :</p>
+
+<pre class="bloc-code"><code class="language-powershell">node -v
+npm -v</code></pre>
+
+<p>Deux numéros doivent s'afficher, par exemple <code>v24.11.0</code> et <code>10.9.0</code>.</p>
+
+<ul>
+    <li>Le premier commence par <strong>24</strong> ou plus : tu peux continuer.</li>
+    <li>Message du type <em>n'est pas reconnu</em> : Node.js n'est pas installé. Prends la version <em>LTS</em> sur <code>nodejs.org</code>, installe-la, puis rouvre le terminal.</li>
+    <li>Le numéro commence par 18, 20 ou 22 : réinstalle Node.js avec la dernière version LTS.</li>
+</ul>
+
+<h4>Étape 2 — Installer DSH</h4>
+
+<p>Une seule commande installe DSH sur l'ordinateur :</p>
+
+<pre class="bloc-code"><code class="language-powershell">npm install -g @deepseek-ai/dsh</code></pre>
+
+<p>Le <code>-g</code> veut dire « pour tout l'ordinateur ». L'installation dure une à deux minutes, avec plusieurs lignes qui défilent : c'est normal.</p>
+
+<p>Vérifie ensuite que la commande répond :</p>
+
+<pre class="bloc-code"><code class="language-powershell">dsh --version</code></pre>
+
+<p>Un numéro de version s'affiche, par exemple <code>0.2.2</code>. Si le terminal répond <em>dsh n'est pas reconnu</em>, c'est presque toujours parce que le terminal n'a pas été rouvert après l'installation. Ferme-le, rouvre-le, réessaie.</p>
+
+<h4>Étape 3 — Ouvrir l'interface</h4>
+
+<p>Va dans le dossier où tu veux travailler, puis lance DSH :</p>
+
+<pre class="bloc-code"><code class="language-powershell">dsh web</code></pre>
+
+<p>Au premier lancement, DSH prépare son profil et affiche une adresse, du type <code>http://127.0.0.1:3080</code>.</p>
+
+<p><strong>Garde cette fenêtre ouverte.</strong> Tant que le terminal tourne, l'interface fonctionne ; si tu le fermes, tout s'arrête.</p>
+
+<p>Ouvre ton navigateur à l'adresse affichée :</p>
+
+<pre class="bloc-code"><code class="language-txt">http://127.0.0.1:3080</code></pre>
+
+<p><code>127.0.0.1</code> signifie « cet ordinateur-ci ». Cette adresse n'est pas un site sur internet : elle ne fonctionne que chez toi, tant que DSH tourne, et personne d'autre ne peut l'ouvrir.</p>
+
+<p>Si le port est déjà pris, change-le :</p>
+
+<pre class="bloc-code"><code class="language-powershell">dsh web --port 8080</code></pre>
+
+<p>puis ouvre <code>http://127.0.0.1:8080</code>.</p>
+
+<h4>Étape 4 — Dans l'interface : la clé et le dossier</h4>
+
+<p>C'est ici que tout se règle, une seule fois. Pas de commande, pas de fichier de configuration à écrire à la main.</p>
+
+<p><strong>La clé d'accès.</strong> Ouvre les réglages de l'interface, dans la section du compte et des modèles. C'est là que tu colles ta clé DeepSeek. Elle est mémorisée sur ta machine et ne sera plus redemandée. Si tu n'as pas encore de clé, crée-en une sur la plateforme DeepSeek : elle s'affiche une seule fois, à la création, alors copie-la tout de suite. Une clé ne se colle jamais dans un fichier du site, un message public ou une capture d'écran.</p>
+
+<p><strong>Le dossier de travail.</strong> L'interface propose de choisir le dossier où l'agent va travailler. Il ne sortira pas de ce dossier pour modifier tes fichiers. Évite un dossier synchronisé (OneDrive, Google Drive) ou un dossier système : les droits d'écriture y posent problème. Prends un dossier simple, dans tes Documents.</p>
+
+<h4>Étape 5 — Un premier tour</h4>
+
+<p>Tu n'as encore rien à coder. Repère les quatre zones :</p>
+
+<ul>
+    <li>la <strong>zone de saisie</strong>, où tu écris tes demandes en français ;</li>
+    <li>le <strong>panneau de fichiers</strong>, qui montre le dossier de travail ;</li>
+    <li>la <strong>liste des sessions</strong>, qui garde l'historique ;</li>
+    <li>la <strong>zone de travail</strong>, où défilent les actions de l'agent.</li>
+</ul>
+
+<p>Une règle simple pour commencer : une demande à la fois, en une phrase claire. « Crée un fichier bonjour.txt avec le mot Bonjour » est un bon premier essai : tu verras le fichier apparaître dans le panneau de droite.</p>
+
+<h4>Étape 6 — Arrêter, puis relancer</h4>
+
+<p>Pour arrêter, reviens dans le terminal et appuie sur <code>Ctrl</code> et <code>C</code> ensemble. L'interface cesse de répondre : le serveur est arrêté.</p>
+
+<p>Ce qui est conservé : la clé, le dossier choisi, tes fichiers et tes sessions. Ce qui disparaît : seulement la fenêtre du terminal.</p>
+
+<p>Pour reprendre, deux commandes :</p>
+
+<pre class="bloc-code"><code class="language-powershell">cd le-dossier-de-ton-projet
+dsh web</code></pre>
+
+<p>puis la même adresse dans le navigateur.</p>
+
+<h4>Les cinq erreurs qui reviennent</h4>
+
+<ul>
+    <li><strong>« dsh n'est pas reconnu »</strong> : le terminal n'a pas été rouvert après l'installation.</li>
+    <li><strong>L'installation échoue au sujet de Node</strong> : la version est trop ancienne, il faut 24.9 ou plus.</li>
+    <li><strong>Le port est déjà utilisé</strong> : un autre DSH tourne peut-être encore. Ferme-le, ou lance <code>dsh web --port 8080</code>.</li>
+    <li><strong>L'interface tourne mais l'agent ne répond pas</strong> : la clé n'est pas enregistrée, ou elle a été refusée. Retourne dans les réglages et colle-la de nouveau.</li>
+    <li><strong>Le dossier refuse l'écriture</strong> : il est protégé ou synchronisé. Choisis-en un autre dans tes Documents.</li>
+</ul>
+
+<h4>Et après</h4>
+
+<p>Tu as l'interface ouverte, la clé enregistrée et ton dossier de travail choisi. C'est tout ce qu'il faut pour la suite : apprendre à demander, lire ce que l'agent propose, vérifier le résultat dans les fichiers.</p>
+
+<p>C'est le sujet du cours suivant, <strong>Premiers pas avec DSH</strong>.</p>
