@@ -13,6 +13,32 @@ try {
     console.error("[ia] base de connaissances indisponible :", e.message);
 }
 
+// Actualités : fichier texte tenu à jour à la main, lu seulement si on le demande
+const CHEMIN_ACTUALITES = path.join(__dirname, "..", "actualite.txt");
+const MAX_ACTUALITES = 6000;
+
+const MOTIF_ACTUALITE = /actualit|nouveaut|nouve(au|aux|lle|lles)|r[ée]cent|derni(er|ère|ers|ères)|mise[s]? à jour|mis à jour|quoi de neuf|news|sortie|chang(e|é|er|ement)|[ée]volu/i;
+
+function actualitesSiDemande(question) {
+    const texte = String(question || "").trim();
+
+    if (!texte || !MOTIF_ACTUALITE.test(texte)) return "";
+
+    try {
+        const brut = fs.readFileSync(CHEMIN_ACTUALITES, "utf8").trim();
+
+        if (!brut) return "";
+        if (brut.length <= MAX_ACTUALITES) return brut;
+
+        const coupe = brut.slice(0, MAX_ACTUALITES);
+        const fin = coupe.lastIndexOf("\n");
+
+        return coupe.slice(0, fin > 0 ? fin : MAX_ACTUALITES).trim() + "\n[…]";
+    } catch (e) {
+        return "";
+    }
+}
+
 // Le prompt système donne à l'IA son rôle et ses connaissances sur VirtTech.
 const PROMPT_SYSTEME = `Tu es « VirtIA », l'assistant du site VirtTech by Ipote (https://virttech.site), intégré à l'éditeur VirtEmulator.
 
@@ -92,6 +118,16 @@ async function demander(message, historique = [], contexte = "", mode = "lecture
         messages.push({
             role: "system",
             content: "Base de connaissances VirtTech (source de vérité pour répondre aux questions sur le site) :\n\n" + CONNAISSANCE
+        });
+    }
+
+    const actualites = actualitesSiDemande(message);
+
+    if (actualites) {
+        messages.push({
+            role: "system",
+            content: "Actualités VirtTech (fichier actualite.txt, tenu à jour par Ipote ; les entrées les plus récentes sont en premier). " +
+                "Sers-t'en pour répondre et cite la date quand c'est utile. N'invente jamais une actualité qui n'y figure pas : si l'information manque, dis-le.\n\n" + actualites
         });
     }
 
@@ -202,6 +238,16 @@ async function demanderFlux(message, historique = [], contexte = "", onDelta) {
         });
     }
 
+    const actualites = actualitesSiDemande(message);
+
+    if (actualites) {
+        messages.push({
+            role: "system",
+            content: "Actualités VirtTech (fichier actualite.txt, tenu à jour par Ipote ; les plus récentes en premier). " +
+                "Cite la date quand c'est utile et n'invente rien : si l'information manque, dis-le.\n\n" + actualites
+        });
+    }
+
     messages.push({ role: "system", content: INSTRUCTION_ECRITURE });
 
     if (contexte) {
@@ -278,4 +324,4 @@ async function demanderFlux(message, historique = [], contexte = "", onDelta) {
     }
 }
 
-module.exports = { demander, demanderFlux };
+module.exports = { demander, demanderFlux, actualitesSiDemande };

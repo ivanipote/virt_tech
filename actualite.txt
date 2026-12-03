@@ -1,0 +1,53 @@
+================================================================
+ACTUALITES VIRTTECH — texte brut
+================================================================
+Fichier lu par VirtIA pour répondre sur l'actualité de VirtTech.
+Règles d'écriture :
+  - une info par ligne, en texte simple, sans mise en forme ;
+  - les entrées les plus récentes en haut ;
+  - une entrée commence par une date au format  == AAAA-MM-JJ ==
+  - une ligne d'info commence par un tiret : "- "
+
+Dernière mise à jour : 2026-12-03
+
+
+== 2026-12-03 ==
+- VirtIA corrige maintenant par petits morceaux : elle cible les lignes exactes du fichier au lieu de réécrire tout le fichier, ce qui économise les tokens.
+- VirtIA voit la sélection de l'éditeur : quand on surligne du code et qu'on pose une question, elle répond sur ces lignes précises.
+- Chaque code proposé par VirtIA s'affiche coloré, avec un bouton « Appliquer » et un bouton « Annuler » sous le bloc.
+- VirtIA peut créer des dossiers et des fichiers, les renommer, les supprimer et les modifier ; rien n'est appliqué avant que l'utilisateur clique sur « Appliquer ».
+- Boutons « Copier » et « Modifier » sous chaque message envoyé à VirtIA : on peut réutiliser ou corriger sa demande.
+- Nouvelle animation de réflexion dans VirtIA : temps de réflexion affiché, étapes qui s'enchaînent, puis la réponse.
+- On peut arrêter une réponse de VirtIA en cours : le bouton d'envoi devient un bouton d'arrêt.
+- VirtIA sait produire des réponses en checklist, en tableau, en arborescence et en encadré d'avertissement, en plus du texte et des blocs de code.
+- Nouveau fichier d'actualités : VirtIA le lit uniquement quand la question porte sur l'actualité de VirtTech.
+
+
+== 2026-11-30 ==
+- Les projets de l'éditeur sont maintenant rangés sur le compte : on retrouve ses projets en se connectant depuis un autre navigateur.
+- Chaque compte a ses propres projets : un autre compte ne voit plus les projets du précédent.
+- Nouvelle publication par projet : un seul lien en ligne par projet, avec un bouton pour activer ou désactiver le site (désactivé, le lien répond 404).
+- Chaque mise en ligne enregistre la version publiée, pour retrouver ce qui était en ligne.
+- Gestionnaire de projets dans le Folder : création, ouverture en un clic, renommage, suppression, page d'accueil par projet.
+- VirtEmulator PC gère jusqu'à 3 projets, chacun avec ses fichiers, ses dossiers et ses onglets ouverts.
+- Nouveau système de sauvegarde en ligne : 10 versions maximum par projet, avec restauration et téléchargement ZIP.
+
+
+== 2026-11-29 ==
+- Refonte de l'éditeur VirtEmulator PC en trois barres : une barre de code, une barre d'outils, une barre des fichiers ouverts.
+- Les trois barres se plient et se déplient pour libérer de l'espace, et défilent au clavier avec les flèches.
+- Nouveau bouton « Sauvegarder mon code » avec historique des versions.
+- Les pages importantes du site (éditeur, cours, astuces, historique) demandent maintenant un compte.
+
+
+================================================================
+INFORMATIONS STABLES
+================================================================
+- Nom : VirtTech by Ipote — https://virttech.site
+- Fondateur : Ipote Ivan Gaël, étudiant entrepreneur ivoirien.
+- Lieu : La Palmeraie, Abidjan, Côte d'Ivoire.
+- Téléphone : +225 05 03 58 83 36 — e-mail : ipoteivan23@gmail.com
+- Public : débutants en développement web, en Côte d'Ivoire et en Afrique francophone.
+- Mission : rendre l'apprentissage du développement web gratuit et pratique, sans installation.
+- Outils : VirtEmulator (éditeur HTML/CSS/JS dans le navigateur, mobile et PC), TransformLink (raccourcisseur de liens), Astuces (bibliothèque partagée), Historique (concours, formations, cours), Virt_Dev (concours de développement).
+- VirtIA est l'assistant IA intégré à l'éditeur : il lit le projet, explique, diagnostique et propose des corrections.
