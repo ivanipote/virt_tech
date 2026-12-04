@@ -484,3 +484,75 @@
     html.side-dock .burger,
     html.side-dock #fermer { display: none; }
 }
+/* =========================================
+   SLOGAN TAPÉ DANS LE HEADER (accueil)
+   ========================================= */
+.entete-typo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.typo-texte {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    min-height: 2.7em;
+}
+
+.typo-cible {
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: .005em;
+    color: #fff;
+}
+
+.typo-curseur {
+    flex: none;
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 3px;
+    margin-top: .12em;
+    background: #fff;
+    animation: typoClignote 1s steps(1) infinite;
+}
+
+.typo-curseur.fige { animation: none; }
+
+@keyframes typoClignote { 50% { opacity: 0; } }
+
+.typo-stop {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .07);
+    color: #fff;
+    font-size: .7rem;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.typo-stop:hover { background: rgba(212, 175, 55, .2); border-color: var(--or); color: var(--or); }
+.typo-stop[aria-pressed="true"] { background: var(--or); border-color: var(--or); color: var(--ombre); }
+
+/* En dessous de 720 px : le nom de page remplace le défilement */
+.typo-mobile { display: none; }
+
+@media (max-width: 719px) {
+    .entete-typo { display: none; }
+    .page-courante.typo-mobile { display: inline-flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .typo-curseur { animation: none; }
+}

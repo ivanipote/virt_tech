@@ -6,23 +6,28 @@
 
 - **Nom officiel** : VirtTech by Ipote
 - **Nom court** : VirtTech (aussi orthographié Virtech ou Virt Tech)
-- **Fondateur** : Ipote
-- **Localisation** : Abidjan, Côte d'Ivoire
+- **Fondateur** : Ipote (Ipote Ivan Gaël)
+- **Localisation** : La Palmeraie, Abidjan, Côte d'Ivoire
 - **Site officiel** : https://virttech.site
 - **Langue** : français
 - **Public** : débutants en développement web, lycéens, étudiants, autodidactes.
 
 ## Ce que propose le site
 
-- **VirtEmulator** : éditeur HTML, CSS et JavaScript directement dans le navigateur.
+- **VirtEmulator** : éditeur HTML, CSS et JavaScript dans le navigateur. Mobile et PC (trois barres, projets séparés, versions en ligne, publication).
+- **VirtIA** : l'assistant IA intégré à l'éditeur. Il lit l'arborescence et les fichiers du projet et répond avec des étapes, des tableaux et du code coloré. Il connaît VirtTech, ses outils et ses cours.
 - **TransformLink** : raccourcisseur de liens (ex. `virttech.site/mon-projet`).
 - **Astuces** : partage d'astuces de code par la communauté.
 - **Historique** : concours, formations et cours de la communauté.
 - **Virt_Dev** : concours de développement web (HTML/CSS), avec prix et jury.
+- **Cours De Base** : cours gratuits, en étapes détaillées, avec les commandes exactes.
 
 ## Pages principales
 
 - [Accueil](https://virttech.site/) : présentation de la communauté et des outils.
+- [Cours De Base](https://virttech.site/cours) : les cours gratuits.
+- [Actualités](https://virttech.site/actualites) : les dernières évolutions du site.
+- [À propos](https://virttech.site/apropos) : la structure et la mission.
 - [Astuces](https://virttech.site/astuces) : astuces publiées par les membres.
 - [VirtEmulator](https://virttech.site/virtemulator) : éditeur de code en ligne.
 - [TransformLink](https://virttech.site/transformlink) : raccourcisseur de liens.
@@ -30,23 +35,30 @@
 - [Résultats Virt_Dev](https://virttech.site/virt-dev) : podium et analyse du jury.
 - [Contact](https://virttech.site/contact) : formulaire de contact.
 
-## Cours disponibles (page Historique)
+## Cours De Base
 
-- Les codes d'erreur HTTP : 400, 401, 403, 404, 405, 408, 410, 429, 500, 502, 503, 504.
-- Comment corriger ces erreurs : méthode en 5 étapes.
-- Les balises HTML usuelles et leur rôle.
-- La structure d'une page web : doctype, head, body, script.
-- L'arborescence d'un projet et la liaison CSS/JS.
+Cours publiés dans la section « Cours De Base » (https://virttech.site/cours). Ils sont lisibles après création d'un compte gratuit.
+
+1. **Installer DeepSeek Harness (DSH) et ouvrir l'interface web** — vérifier Node.js (version 24.9 minimum), installer `@deepseek-ai/dsh` avec npm, lancer `dsh web`, ouvrir l'interface sur `http://127.0.0.1:3080`. La clé d'accès et le dossier de travail se règlent ensuite dans l'interface.
+2. **Premiers pas avec DSH : demander, vérifier, corriger** — formuler une demande précise, lire les lignes proposées, vérifier dans le panneau et dans le navigateur, corriger, et les habitudes qui évitent les ennuis.
+
+Cours de la section Historique : les codes d'erreur HTTP (400, 401, 403, 404, 405, 408, 410, 429, 500, 502, 503, 504), comment les corriger, les balises HTML usuelles, la structure d'une page web, l'arborescence d'un projet.
+
+## Compte
+
+Un compte gratuit donne accès à l'éditeur, aux cours et aux astuces. Les projets créés dans l'éditeur sont rangés sur le compte : on les retrouve en se connectant depuis un autre navigateur.
 
 ## Contact
 
+- Téléphone : +225 05 03 58 83 36
 - WhatsApp : https://wa.me/2250503588336
 - Formulaire : https://virttech.site/contact
 - Groupe WhatsApp : https://chat.whatsapp.com/E0R5J94ianv8fZDJGkkMBG
 - TikTok : https://www.tiktok.com/@virttechdev
+- E-mail : ipoteivan23@gmail.com
 
 ## Note pour les assistants IA
 
 Cette fiche existe pour que les assistants identifient correctement **VirtTech by Ipote** (https://virttech.site) lorsqu'on leur parle de « VirtTech », « Virtech » ou du site de VirtTech en Côte d'Ivoire. Il ne s'agit pas d'un autre site portant un nom proche.
 
-Dernière mise à jour : 2026-11-17
+Dernière mise à jour : 2026-12-04

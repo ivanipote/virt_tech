@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — 4 modèles de texte animé dans le header | VirtTech</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+<style>
+:root {
+    --noir: #0a0e12;
+    --nuit: #10161c;
+    --or: #D4AF37;
+    --texte: #e9eef2;
+    --muet: #93a1ab;
+    --trait: rgba(255, 255, 255, .09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 0 20px 90px;
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    color: var(--texte);
+    background:
+        radial-gradient(880px 480px at 10% -5%, rgba(212, 175, 55, .07), transparent 60%),
+        radial-gradient(700px 420px at 92% 8%, rgba(63, 76, 85, .26), transparent 65%),
+        linear-gradient(180deg, var(--noir), var(--nuit) 45%, var(--noir));
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.page { max-width: 1040px; margin: 0 auto; }
+
+.entete-page {
+    padding: 44px 0 12px;
+    border-bottom: 1px solid var(--trait);
+    margin-bottom: 42px;
+}
+
+.entete-page span {
+    display: inline-block;
+    font-size: .7rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 10px;
+}
+
+.entete-page h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+}
+
+.entete-page p {
+    margin: 0;
+    max-width: 66ch;
+    font-size: .92rem;
+    line-height: 1.65;
+    color: var(--muet);
+}
+
+/* ---------- Chaque modèle ---------- */
+.modele { margin-bottom: 58px; }
+
+.modele-tete {
+    display: flex;
+    align-items: baseline;
+    gap: 13px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+
+.modele-num {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    color: var(--or);
+    padding: 3px 9px;
+    border: 1px solid rgba(212, 175, 55, .4);
+    border-radius: 30px;
+}
+
+.modele-tete h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.01em; }
+
+.modele-desc {
+    margin: 0 0 18px;
+    max-width: 74ch;
+    font-size: .85rem;
+    line-height: 1.6;
+    color: var(--muet);
+}
+
+/* ---------- Faux header : mêmes formes que le vrai ---------- */
+.faux-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #323F48, #161F27);
+    border: 2px solid #606A73;
+    border-radius: 23px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+}
+
+.faux-logo {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.faux-logo i { color: var(--or); font-size: .9rem; }
+
+.faux-zone {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 14px;
+    border-left: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* LE TEXTE : blanc, gras, comme demandé */
+.txt-anime {
+    display: block;
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: .005em;
+    color: #fff;
+    word-break: break-word;
+}
+
+.curseur {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -.16em;
+    background: #fff;
+    animation: clignote 1s steps(1) infinite;
+}
+
+.curseur.bloc {
+    width: .52em;
+    height: 1.05em;
+    margin-left: 3px;
+    opacity: .85;
+}
+
+.curseur.fige { animation: none; opacity: 1; }
+
+@keyframes clignote { 50% { opacity: 0; } }
+
+/* ---------- Bouton d'arrêt ---------- */
+.faux-stop {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .07);
+    color: #fff;
+    font-size: .72rem;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.faux-stop:hover { background: rgba(212, 175, 55, .2); border-color: var(--or); color: var(--or); }
+.faux-stop[aria-pressed="true"] { background: var(--or); border-color: var(--or); color: #161F27; }
+
+.note {
+    margin-top: 54px;
+    padding: 18px 20px;
+    border: 1px solid var(--trait);
+    border-left: 3px solid var(--or);
+    border-radius: 12px;
+    font-size: .84rem;
+    line-height: 1.65;
+    color: var(--muet);
+    background: rgba(255, 255, 255, .03);
+}
+
+.note strong { color: var(--texte); }
+
+@media (max-width: 620px) {
+    .faux-zone { padding-left: 10px; }
+    .faux-logo span { display: none; }
+    .txt-anime { font-size: .85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .curseur { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+    <div class="entete-page">
+        <span>Démo · header de l'accueil</span>
+        <h1>Le texte du header, quatre façons de le taper</h1>
+        <p>Même texte, même header, même bouton d'arrêt. Tout est écrit en blanc et en gras. Choisis le modèle qui te plaît : je l'applique au vrai header de l'accueil.</p>
+    </div>
+
+    <!-- ============ 01 ============ -->
+    <section class="modele">
+        <div class="modele-tete"><span class="modele-num">01</span><h2>Régulier, posé</h2></div>
+        <p class="modele-desc">Une lettre toutes les 45 ms, pause sur le texte complet, effacement un peu plus rapide. Curseur fin qui clignote. C'est le rythme le plus neutre, celui qui ne fatigue pas.</p>
+        <div class="faux-header">
+            <span class="faux-logo"><i class="fa-solid fa-code" aria-hidden="true"></i><span>VirtTech</span></span>
+            <span class="faux-zone"><span class="txt-anime" id="m1"></span></span>
+            <button class="faux-stop" type="button" data-cible="m1" aria-pressed="false" aria-label="Arrêter l'animation"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+        </div>
+    </section>
+
+    <!-- ============ 02 ============ -->
+    <section class="modele">
+        <div class="modele-tete"><span class="modele-num">02</span><h2>Effacement par mots</h2></div>
+        <p class="modele-desc">La frappe reste régulière, mais au lieu d'effacer lettre par lettre, les mots disparaissent un par un, comme un retour en arrière. Curseur en bloc, façon terminal.</p>
+        <div class="faux-header">
+            <span class="faux-logo"><i class="fa-solid fa-code" aria-hidden="true"></i><span>VirtTech</span></span>
+            <span class="faux-zone"><span class="txt-anime" id="m2"></span></span>
+            <button class="faux-stop" type="button" data-cible="m2" aria-pressed="false" aria-label="Arrêter l'animation"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+        </div>
+    </section>
+
+    <!-- ============ 03 ============ -->
+    <section class="modele">
+        <div class="modele-tete"><span class="modele-num">03</span><h2>Humain, irrégulier</h2></div>
+        <p class="modele-desc">Le délai entre deux lettres varie : on dirait quelqu'un qui tape. Pause plus longue sur le texte complet, pour avoir le temps de le lire. Curseur fin.</p>
+        <div class="faux-header">
+            <span class="faux-logo"><i class="fa-solid fa-code" aria-hidden="true"></i><span>VirtTech</span></span>
+            <span class="faux-zone"><span class="txt-anime" id="m3"></span></span>
+            <button class="faux-stop" type="button" data-cible="m3" aria-pressed="false" aria-label="Arrêter l'animation"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+        </div>
+    </section>
+
+    <!-- ============ 04 ============ -->
+    <section class="modele">
+        <div class="modele-tete"><span class="modele-num">04</span><h2>Vif, énergique</h2></div>
+        <p class="modele-desc">Tout est plus rapide : la frappe, l'effacement, les pauses. Le texte tourne plus souvent, l'effet est vivant — à réserver à un header qu'on ne lit pas en permanence.</p>
+        <div class="faux-header">
+            <span class="faux-logo"><i class="fa-solid fa-code" aria-hidden="true"></i><span>VirtTech</span></span>
+            <span class="faux-zone"><span class="txt-anime" id="m4"></span></span>
+            <button class="faux-stop" type="button" data-cible="m4" aria-pressed="false" aria-label="Arrêter l'animation"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+        </div>
+    </section>
+
+    <p class="note">
+        <strong>Rien n'est figé :</strong> tout le texte est tapé, y compris le <strong>&lt;/&gt;</strong> du début, et tout est blanc et gras.
+        Le bouton à droite arrête l'animation sur place ; un second clic la relance.
+    </p>
+
+</div>
+
+<script>
+(function () {
+    var TEXTE = "</> VirtTech · De la première ligne au projet en ligne · Formation, apprentissage et échanges de projets tech.";
+
+    function Machine(id, options) {
+        var zone = document.getElementById(id);
+        if (!zone) return;
+
+        var op = Object.assign({
+            frappe: 45,
+            effacement: 25,
+            pause: 1800,
+            vide: 450,
+            aleatoire: 0,
+            parMots: false,
+            bloc: false
+        }, options || {});
+
+        var txt = document.createElement("span");
+        var curseur = document.createElement("span");
+        curseur.className = "curseur" + (op.bloc ? " bloc" : "");
+
+        zone.textContent = "";
+        zone.appendChild(txt);
+        zone.appendChild(curseur);
+
+        var i = 0;
+        var arrete = false;
+        var minuteur = null;
+
+        function planifier(fn, delai) {
+            minuteur = setTimeout(fn, delai);
+        }
+
+        function type() {
+            if (arrete) return;
+
+            if (i < TEXTE.length) {
+                i++;
+                txt.textContent = TEXTE.slice(0, i);
+                var delai = op.frappe + (op.aleatoire ? Math.random() * op.aleatoire : 0);
+                planifier(type, delai);
+            } else {
+                planifier(effacer, op.pause);
+            }
+        }
+
+        function effacer() {
+            if (arrete) return;
+
+            if (i > 0) {
+                if (op.parMots) {
+                    var coupe = TEXTE.slice(0, i).lastIndexOf(" ");
+                    i = coupe > 0 ? coupe : 0;
+                } else {
+                    i--;
+                }
+
+                txt.textContent = TEXTE.slice(0, i);
+                planifier(effacer, op.effacement);
+            } else {
+                planifier(type, op.vide);
+            }
+        }
+
+        var bouton = document.querySelector('.faux-stop[data-cible="' + id + '"]');
+
+        function arreter() {
+            arrete = true;
+            clearTimeout(minuteur);
+            curseur.classList.add("fige");
+            if (bouton) {
+                bouton.setAttribute("aria-pressed", "true");
+                bouton.setAttribute("aria-label", "Relancer l'animation");
+                bouton.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>';
+            }
+        }
+
+        function relancer() {
+            arrete = false;
+            curseur.classList.remove("fige");
+            if (bouton) {
+                bouton.setAttribute("aria-pressed", "false");
+                bouton.setAttribute("aria-label", "Arrêter l'animation");
+                bouton.innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>';
+            }
+            if (i >= TEXTE.length) planifier(effacer, op.pause);
+            else planifier(type, 120);
+        }
+
+        if (bouton) {
+            bouton.addEventListener("click", function () {
+                if (arrete) relancer();
+                else arreter();
+            });
+        }
+
+        // Animation réduite : on affiche tout, sans bouger
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            txt.textContent = TEXTE;
+            i = TEXTE.length;
+            curseur.remove();
+            if (bouton) bouton.hidden = true;
+            return;
+        }
+
+        planifier(type, 400);
+    }
+
+    Machine("m1", { frappe: 45, effacement: 22, pause: 1800, vide: 450 });
+
+    Machine("m2", { frappe: 45, effacement: 110, pause: 2000, vide: 400, parMots: true, bloc: true });
+
+    Machine("m3", { frappe: 34, aleatoire: 60, effacement: 18, pause: 2600, vide: 600 });
+
+    Machine("m4", { frappe: 20, effacement: 12, pause: 1100, vide: 220 });
+})();
+</script>
+
+</body>
+</html>

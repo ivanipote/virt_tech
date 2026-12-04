@@ -21,6 +21,18 @@ document.addEventListener("DOMContentLoaded", function() {
     const page = PAGES[path] || { nom: 'VirtTech', icone: 'fa-code' };
     const entetePage = `<span class="page-courante"><i class="fa-solid ${page.icone}" aria-hidden="true"></i><span>${page.nom}</span></span>`;
 
+    // Accueil : le header tape le slogan, lettre par lettre
+    const TEXTE_ACCUEIL = "</> VirtTech · De la première ligne au projet en ligne · Formation, apprentissage et échanges de projets tech.";
+    const estAccueil = path === "/" || path === "/index.html" || path === "/accueil";
+
+    const enteteBarre = estAccueil
+        ? `<div class="entete-typo">
+             <span class="typo-texte"><span class="typo-cible" id="typoCible"></span><span class="typo-curseur" aria-hidden="true"></span></span>
+             <button class="typo-stop" id="typoStop" type="button" aria-pressed="false" aria-label="Arrêter l'animation"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+           </div>
+           <span class="page-courante typo-mobile"><i class="fa-solid ${page.icone}" aria-hidden="true"></i><span>${page.nom}</span></span>`
+        : entetePage;
+
     // 2. Détermination de l'onglet actif
     let actifAccueil = "";
     let actifCours = "";
@@ -49,7 +61,7 @@ document.addEventListener("DOMContentLoaded", function() {
     
     <header class="top">
       <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side"><i></i>Menu</button>
-      ${entetePage}
+      ${enteteBarre}
     </header>
 
     <div class="voile" id="voile"></div>
@@ -138,6 +150,77 @@ document.addEventListener("DOMContentLoaded", function() {
     `;
 
     document.body.insertAdjacentHTML('afterbegin', headerHTML);
+
+    // ---------- Slogan tapé dans le header de l'accueil ----------
+    if (estAccueil) {
+        const cible = document.getElementById('typoCible');
+        const bouton = document.getElementById('typoStop');
+        const curseur = document.querySelector('.entete-typo .typo-curseur');
+
+        if (cible) {
+            const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (reduit) {
+                cible.textContent = TEXTE_ACCUEIL;
+                if (curseur) curseur.remove();
+                if (bouton) bouton.hidden = true;
+            } else {
+                let i = 0;
+                let arrete = false;
+                let minuteur = null;
+
+                const planifier = (fn, delai) => { minuteur = setTimeout(fn, delai); };
+
+                function frapper() {
+                    if (arrete) return;
+
+                    if (i < TEXTE_ACCUEIL.length) {
+                        i++;
+                        cible.textContent = TEXTE_ACCUEIL.slice(0, i);
+                        planifier(frapper, 45);
+                    } else {
+                        planifier(effacer, 1800);
+                    }
+                }
+
+                function effacer() {
+                    if (arrete) return;
+
+                    if (i > 0) {
+                        i--;
+                        cible.textContent = TEXTE_ACCUEIL.slice(0, i);
+                        planifier(effacer, 22);
+                    } else {
+                        planifier(frapper, 450);
+                    }
+                }
+
+                if (bouton) {
+                    bouton.addEventListener('click', () => {
+                        arrete = !arrete;
+
+                        bouton.setAttribute('aria-pressed', String(arrete));
+                        bouton.setAttribute('aria-label', arrete ? "Relancer l'animation" : "Arrêter l'animation");
+                        bouton.innerHTML = arrete
+                            ? '<i class="fa-solid fa-play" aria-hidden="true"></i>'
+                            : '<i class="fa-solid fa-pause" aria-hidden="true"></i>';
+
+                        if (curseur) curseur.classList.toggle('fige', arrete);
+
+                        if (arrete) {
+                            clearTimeout(minuteur);
+                        } else if (i >= TEXTE_ACCUEIL.length) {
+                            planifier(effacer, 1800);
+                        } else {
+                            planifier(frapper, 120);
+                        }
+                    });
+                }
+
+                planifier(frapper, 400);
+            }
+        }
+    }
 
     // 4. Gestion de l'ouverture / fermeture du menu
     const b = document.getElementById('burger');

@@ -1,7 +1,20 @@
 # robots.txt — VirtTech by Ipote (https://virttech.site)
 # Moteurs de recherche : tout est autorisé.
+
 User-agent: *
 Allow: /
+
+# Zones techniques : jamais d'indexation
+Disallow: /api/
+Disallow: /admin-cours
+
+# Prototypes et démos internes (pas du contenu public)
+Disallow: /demo
+Disallow: /ia
+Disallow: /overlay.html
+Disallow: /paix.html
+Disallow: /barredemo.html
+Disallow: /virtloader.html
 
 # --- Robots des IA : autorisation explicite ---
 User-agent: GPTBot
@@ -28,6 +41,9 @@ Allow: /
 User-agent: GoogleOther
 Allow: /
 
+User-agent: Applebot
+Allow: /
+
 User-agent: Applebot-Extended
 Allow: /
 
@@ -47,6 +63,12 @@ User-agent: meta-externalagent
 Allow: /
 
 User-agent: cohere-ai
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: DuckAssistBot
 Allow: /
 
 # Sitemap pour les moteurs de recherche
