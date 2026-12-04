@@ -3884,3 +3884,65 @@ Les animations du lanceur (cascade des icônes) restent intactes.
 .phone-samsung .lbascule-btn.actif { color: #fff; }
 .phone-samsung .lbascule-curseur { background: #1b242c; }
 .phone-samsung .vt-app .vt-nom { color: #1b242c; text-shadow: none; }
+
+/* =========================================================
+   PARAMÈTRES DU TÉLÉPHONE : réinitialiser l'appareil
+   ========================================================= */
+.setting-icon.reset { background: linear-gradient(135deg, #c0392b, #8e2a20); }
+
+.rea-init {
+    width: 100%;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 12px;
+    border: 1px solid #e6c3be;
+    border-radius: 10px;
+    background: #fdf3f2;
+    color: #a33a2c;
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s, transform .15s;
+}
+
+.rea-init:hover { background: #fbe7e4; border-color: #c0392b; }
+.rea-init:active { transform: scale(.98); }
+
+.rea-init.confirmer {
+    background: #c0392b;
+    border-color: #c0392b;
+    color: #fff;
+    animation: reaPulse 1s ease-in-out infinite;
+}
+
+@keyframes reaPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(192, 57, 43, .35); }
+    50% { box-shadow: 0 0 0 6px rgba(192, 57, 43, 0); }
+}
+
+.rea-aide {
+    margin: 8px 0 0;
+    font-size: .64rem;
+    line-height: 1.5;
+    color: #8b98a2;
+}
+
+.phone-samsung.dark-mode .rea-init,
+.phone-iphone.dark-mode .rea-init {
+    background: rgba(192, 57, 43, .16);
+    border-color: rgba(192, 57, 43, .5);
+    color: #e79b90;
+}
+
+.phone-samsung.dark-mode .rea-init.confirmer,
+.phone-iphone.dark-mode .rea-init.confirmer {
+    background: #c0392b;
+    color: #fff;
+}
+
+.phone-samsung.dark-mode .rea-aide,
+.phone-iphone.dark-mode .rea-aide { color: #8e8e93; }

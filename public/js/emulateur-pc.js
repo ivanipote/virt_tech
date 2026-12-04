@@ -2902,3 +2902,64 @@ document.addEventListener("DOMContentLoaded", function() {
         console.error('Initialisation de l\'éditeur :', e);
     });
 });
+
+/* ==========================================
+   RÉINITIALISER L'APPAREIL (paramètres du téléphone)
+   Efface les préférences du téléphone et recharge l'émulateur
+   sans cache. Les projets, fichiers, versions et médias ne
+   sont jamais touchés.
+   ========================================== */
+window.reinitialiserAppareil = function (bouton) {
+    if (!bouton) return;
+
+    if (bouton.dataset.confirme !== "1") {
+        bouton.dataset.confirme = "1";
+        bouton.classList.add("confirmer");
+        bouton.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Clique encore pour confirmer';
+
+        clearTimeout(bouton._minuteur);
+        bouton._minuteur = setTimeout(function () {
+            window.annulerReinit(bouton);
+        }, 5000);
+
+        return;
+    }
+
+    clearTimeout(bouton._minuteur);
+    bouton.disabled = true;
+    bouton.classList.remove("confirmer");
+    bouton.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Réinitialisation…';
+
+    try {
+        [
+            "virttech_device_name",
+            "virttech_dark_mode",
+            "virtemulator_modele",
+            "virtemulator_zoom"
+        ].forEach(function (cle) { localStorage.removeItem(cle); });
+
+        sessionStorage.clear();
+    } catch (e) { /* stockage bloqué */ }
+
+    // purge des caches navigateur éventuels
+    try {
+        if (window.caches && caches.keys) {
+            caches.keys().then(function (noms) {
+                noms.forEach(function (nom) { caches.delete(nom); });
+            }).catch(function () { /* rien */ });
+        }
+    } catch (e) { /* pas de Cache API */ }
+
+    // rechargement sans cache : l'URL change, le navigateur redemande tout
+    setTimeout(function () {
+        location.href = location.pathname + "?appareil=neuf&t=" + Date.now();
+    }, 350);
+};
+
+window.annulerReinit = function (bouton) {
+    if (!bouton) return;
+
+    delete bouton.dataset.confirme;
+    bouton.classList.remove("confirmer");
+    bouton.innerHTML = '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Réinitialiser l\'appareil';
+};
