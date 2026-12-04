@@ -2898,6 +2898,57 @@ document.addEventListener("DOMContentLoaded", function() {
         if (document.visibilityState === 'hidden') envoyerMaintenant();
     });
 
+    /* ==========================================
+       OUVRIR LA PAGE EN COURS SUR LE PC
+       Ouvre un vrai onglet, à la largeur du PC, en local.
+       ========================================== */
+    window.VirtOuvrirPc = function (bouton) {
+        const libelle = bouton ? bouton.innerHTML : "";
+
+        function retour(texte, duree) {
+            if (!bouton) return;
+            bouton.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ' + texte;
+            setTimeout(function () { bouton.innerHTML = libelle; }, duree || 2600);
+        }
+
+        try {
+            const projet = (typeof projetParId === "function") ? projetParId(projetActif) : null;
+
+            const page = /\.html?$/i.test(activeFile)
+                ? activeFile
+                : (projet && files[projet.entree] !== undefined ? projet.entree : "index.html");
+
+            let contenu = "";
+
+            if (typeof construirePage === "function") contenu = construirePage(page);
+            if (!contenu && files[page] !== undefined) contenu = files[page];
+
+            if (!contenu) {
+                retour("Aucune page à ouvrir");
+                return;
+            }
+
+            const fenetre = window.open("", "_blank");
+
+            if (!fenetre) {
+                retour("Pop-up bloqué");
+                return;
+            }
+
+            fenetre.document.open();
+            fenetre.document.write(contenu);
+            fenetre.document.close();
+
+            if (bouton) {
+                bouton.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Ouverte';
+                setTimeout(function () { bouton.innerHTML = libelle; }, 2000);
+            }
+        } catch (e) {
+            console.error("[ouvrir sur PC]", e);
+            retour("Oups : " + (e.message || "erreur"));
+        }
+    };
+
     init().catch(function (e) {
         console.error('Initialisation de l\'éditeur :', e);
     });
@@ -2963,3 +3014,5 @@ window.annulerReinit = function (bouton) {
     bouton.classList.remove("confirmer");
     bouton.innerHTML = '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Réinitialiser l\'appareil';
 };
+
+
