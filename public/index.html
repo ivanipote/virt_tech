@@ -74,6 +74,7 @@ if (window.innerWidth >= 1024) document.documentElement.classList.add('side-dock
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/header.css?v=3">
 <link rel="stylesheet" href="/css/index.css?v=2">
+<link rel="stylesheet" href="/css/accueil-sombre.css?v=1">
 </head>
 <body>
 
@@ -97,241 +98,205 @@ if (window.innerWidth >= 1024) document.documentElement.classList.add('side-dock
     </div>
   </div>
 
-  <!-- ===== NOS COMPÉTENCES ===== -->
-  <div class="z-pattern-container reveal" id="apropos">
-
-    <!-- 1 -->
-    <div class="z-row">
-        <div class="z-icon"><i class="fa-solid fa-rocket"></i></div>
-        <div class="z-content">
-            <h3>Structure d'accompagnement</h3>
-            <p>VirtTech est une entité indépendante. Nous formons les débutants en informatique et les accompagnons dans leurs projets de développement d'applications web et mobiles.</p>
-        </div>
+  <!-- ===== COMPÉTENCES (liste éditoriale) ===== -->
+  <section class="comp reveal" id="apropos" aria-labelledby="comp-titre">
+    <div class="sec-tete">
+      <span class="sec-kicker">Ce que nous faisons</span>
+      <h2 id="comp-titre">Sept façons de te faire progresser</h2>
+      <p class="sec-desc">VirtTech forme les débutants et les accompagne jusqu'au projet en ligne : pas de cours théoriques, des outils et des corrections concrètes.</p>
     </div>
 
-    <!-- 2 -->
-    <div class="z-row reverse">
-        <div class="z-icon"><i class="fa-solid fa-credit-card"></i></div>
-        <div class="z-content">
-            <h3>API de Paiement & Cartes</h3>
-            <p>Nous vous apprenons à utiliser les outils professionnels : intégration des API de paiement (Wave, Jeko, Stripe) et utilisation des API de cartographie (Maps).</p>
-        </div>
+    <div class="comp-liste">
+
+      <article class="comp-ligne">
+        <span class="comp-num" aria-hidden="true">01</span>
+        <h3 class="comp-titre"><i class="fa-solid fa-rocket" aria-hidden="true"></i> Structure d'accompagnement</h3>
+        <p class="comp-texte">VirtTech est une entité indépendante. Nous formons les débutants en informatique et les accompagnons dans leurs projets d'application <strong>web</strong> et <strong>mobile</strong>.</p>
+      </article>
+
+      <article class="comp-ligne">
+        <span class="comp-num" aria-hidden="true">02</span>
+        <h3 class="comp-titre"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> API de paiement &amp; cartes</h3>
+        <p class="comp-texte">Les outils professionnels : intégration des API de paiement (<strong>Wave</strong>, <strong>Jeko</strong>, <strong>Stripe</strong>) et des API de cartographie (<strong>Maps</strong>).</p>
+      </article>
+
+      <article class="comp-ligne">
+        <span class="comp-num" aria-hidden="true">03</span>
+        <h3 class="comp-titre"><i class="fa-solid fa-server" aria-hidden="true"></i> Hébergement &amp; backend</h3>
+        <p class="comp-texte">Devenir autonome en déployant sur des serveurs (<strong>Render</strong>, <strong>OVH</strong>) et en gérant une base de données avec <strong>Node.js</strong> et <strong>Python</strong>.</p>
+      </article>
+
+      <article class="comp-ligne">
+        <span class="comp-num" aria-hidden="true">04</span>
+        <h3 class="comp-titre"><i class="fa-solid fa-brain" aria-hidden="true"></i> Bonnes pratiques de l'IA</h3>
+        <p class="comp-texte">Utiliser l'intelligence artificielle de manière éthique, maîtriser le <strong>prompt engineering</strong> et s'en servir pour apprendre plus vite.</p>
+      </article>
+
+      <article class="comp-ligne">
+        <span class="comp-num" aria-hidden="true">05</span>
+        <h3 class="comp-titre"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Assistance en développement</h3>
+        <p class="comp-texte">Bloqué sur un code ? Nous corrigeons avec toi (<strong>debugging</strong>) et nous guidons pas à pas jusqu'à ce que ça fonctionne.</p>
+      </article>
+
+      <article class="comp-ligne">
+        <span class="comp-num" aria-hidden="true">06</span>
+        <h3 class="comp-titre"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> IA appliquée &amp; API</h3>
+        <p class="comp-texte">Utiliser <strong>VirtIA</strong> dans l'éditeur, créer sa clé API DeepSeek, comprendre les modèles et les coûts : l'IA devient un outil maîtrisé, pas une boîte noire.</p>
+      </article>
+
+      <article class="comp-ligne">
+        <span class="comp-num" aria-hidden="true">07</span>
+        <h3 class="comp-titre"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Formations gratuites</h3>
+        <p class="comp-texte">Des cours complets dans l'<strong>Historique</strong> : DeepSeek Harness, clés API, tarifs, arborescence, erreurs HTTP, avec les commandes exactes et les solutions.</p>
+      </article>
+
     </div>
-
-    <!-- 3 -->
-    <div class="z-row">
-        <div class="z-icon"><i class="fa-solid fa-server"></i></div>
-        <div class="z-content">
-            <h3>Hébergement & Backend</h3>
-            <p>Devenez autonome en apprenant à déployer vos projets sur des serveurs (Render, OVH) et à gérer des bases de données avec Node.js et Python.</p>
-        </div>
-    </div>
-
-    <!-- 4 -->
-    <div class="z-row reverse">
-        <div class="z-icon"><i class="fa-solid fa-brain"></i></div>
-        <div class="z-content">
-            <h3>Bonnes pratiques de l'IA</h3>
-            <p>Apprenez à utiliser l'Intelligence Artificielle de manière éthique. Maîtrisez le "Prompt Engineering" et utilisez l'IA pour apprendre plus vite.</p>
-        </div>
-    </div>
-
-    <!-- 5 -->
-    <div class="z-row">
-        <div class="z-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
-        <div class="z-content">
-            <h3>Assistance en Développement</h3>
-            <p>Bloqué sur un code ? Nous vous aidons à corriger vos erreurs (Debugging) et nous vous guidons pas à pas quand vous êtes bloqués.</p>
-        </div>
-    </div>
-
-    <!-- 6 -->
-    <div class="z-row reverse">
-        <div class="z-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-        <div class="z-content">
-            <h3>IA appliquée & API</h3>
-            <p>Utilise VirtIA dans l'éditeur, crée ta clé API DeepSeek, comprends les modèles et les coûts : l'IA devient un outil que tu maîtrises, pas une boîte noire.</p>
-        </div>
-    </div>
-
-    <!-- 7 -->
-    <div class="z-row">
-        <div class="z-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-        <div class="z-content">
-            <h3>Formations gratuites</h3>
-            <p>Des cours complets dans l'Historique : DeepSeek Harness, clés API, tarifs, arborescence, erreurs HTTP… avec les commandes exactes, les solutions et des prompts prêts à copier.</p>
-        </div>
-    </div>
-
-  </div>
-
-  <!-- ===== NOS OUTILS ===== -->
-  <h2 id="outils" class="reveal">Quels outils possède VirtTech ?</h2>
-  <p class="intro-outils reveal">VirtTech, ce n'est pas seulement des formations. Voici les outils gratuits que tu peux utiliser dès maintenant, sans rien installer — dont <strong>VirtIA</strong>, notre IA intégrée, qui connaît VirtTech.</p>
-
-  <div class="outils-liste reveal">
-
-    <!-- Outil 1 : VirtEmulator -->
-    <article class="outil">
-      <h3><i class="fa-solid fa-code" aria-hidden="true"></i> VirtEmulator</h3>
-      <p class="outil-accroche">Ton éditeur de code, directement dans le navigateur.</p>
-      <p class="outil-desc">Écris du <strong>HTML</strong>, du <strong>CSS</strong> et du <strong>JavaScript</strong>, clique sur Exécuter et vois le résultat immédiatement. Pas d'installation, pas de configuration.</p>
-
-      <a class="apercu" href="/virtemulator">
-        <span class="apercu-barre" aria-hidden="true"><i></i><i></i><i></i><em>virttech.site/virtemulator</em></span>
-        <span class="apercu-ecran" aria-hidden="true">
-          <span class="mock-onglets"><span class="on">HTML</span><span>CSS</span><span>JS</span></span>
-          <span class="mock-code"><i></i><i></i><i></i><i></i></span>
-          <span class="mock-pied">
-            <span class="mock-run"><i class="fa-solid fa-play"></i> Exécuter</span>
-            <span class="mock-rendu">Bonjour !</span>
-          </span>
-        </span>
-        <span class="apercu-cta">Ouvrir l'éditeur <b>→</b></span>
-      </a>
-    </article>
-
-    <!-- Outil 2 : TransformLink -->
-    <article class="outil">
-      <h3><i class="fa-solid fa-link" aria-hidden="true"></i> TransformLink</h3>
-      <p class="outil-accroche">Rends tes liens longs courts et propres.</p>
-      <p class="outil-desc">Colle l'adresse de ton projet <strong>GitHub</strong> ou de ton site, et récupère un <strong>lien court</strong> à partager sur <strong>WhatsApp</strong>, <strong>TikTok</strong> ou en classe. Tu peux même <strong>choisir le nom</strong> du lien.</p>
-
-      <a class="apercu" href="/transformlink">
-        <span class="apercu-barre" aria-hidden="true"><i></i><i></i><i></i><em>virttech.site/transformlink</em></span>
-        <span class="apercu-ecran" aria-hidden="true">
-          <span class="mock-champ">github.com/ivanipote/virt_tech</span>
-          <span class="mock-bouton"><i class="fa-solid fa-scissors"></i> Raccourcir le lien</span>
-          <span class="mock-resultat"><i class="fa-solid fa-check"></i> virttech.site/mon-projet <b>Copier</b></span>
-        </span>
-        <span class="apercu-cta">Créer un lien <b>→</b></span>
-      </a>
-    </article>
-
-    <!-- Outil 3 : Astuces -->
-    <article class="outil">
-      <h3><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Astuces VirtTech</h3>
-      <p class="outil-accroche">La bibliothèque de la communauté.</p>
-      <p class="outil-desc">Publie une astuce avec un <strong>bout de code</strong>, découvre celles des autres et garde les meilleures sous la main. Tu peux <strong>aimer</strong> chaque astuce une seule fois, filtrer par <strong>langage</strong> et <strong>niveau</strong>, et gérer tes propres publications.</p>
-
-      <a class="apercu" href="/astuces">
-        <span class="apercu-barre" aria-hidden="true"><i></i><i></i><i></i><em>virttech.site/astuces</em></span>
-        <span class="apercu-ecran" aria-hidden="true">
-          <span class="mock-entete"><b>Dydy</b><span>HTML</span></span>
-          <span class="mock-titre-astuce">Mettre un label sans for</span>
-          <span class="mock-code"><i></i><i></i></span>
-          <span class="mock-stats"><i class="fa-solid fa-heart"></i> 1 <i class="fa-solid fa-eye"></i> 1</span>
-        </span>
-        <span class="apercu-cta">Voir les astuces <b>→</b></span>
-      </a>
-    </article>
-
-    <!-- Outil 4 : VirtIA -->
-    <article class="outil">
-      <h3><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> VirtIA</h3>
-      <p class="outil-accroche">L'assistant IA qui lit ton projet.</p>
-      <p class="outil-desc">Pose ta question dans l'éditeur : VirtIA analyse l'arborescence et les <strong>fichiers utiles</strong> de ton projet, puis répond avec des <strong>étapes</strong>, des <strong>tableaux</strong> et des <strong>blocs de code</strong> colorés. Il connaît aussi <strong>VirtTech</strong>, ses outils et ses cours. Sur mobile, il reste en lecture seule ; sur PC, il propose des fichiers et tu appliques après avoir vu le <strong>diff</strong>.</p>
-
-      <a class="apercu" href="/virtemulator">
-        <span class="apercu-barre" aria-hidden="true"><i></i><i></i><i></i><em>virttech.site/virtemulator</em></span>
-        <span class="apercu-ecran" aria-hidden="true">
-          <span class="mock-champ">Pourquoi mon CSS ne s'applique pas ?</span>
-          <span class="mock-resultat"><i class="fa-solid fa-wand-magic-sparkles"></i> Le lien vers <b>style.css</b> manque.</span>
-          <span class="mock-code"><i></i><i></i><i></i></span>
-        </span>
-        <span class="apercu-cta">Essayer VirtIA <b>→</b></span>
-      </a>
-    </article>
-
-  </div>
-
-  <p class="outils-plus reveal"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Et aussi : <a href="/historique">l'Historique</a> — retrouve les concours, les formations et les événements passés.</p>
-
-  <!-- ===== QUOI DE NEUF ===== -->
-  <section class="nouveautes reveal" aria-labelledby="nouveautes-titre">
-    <h2 id="nouveautes-titre">Quoi de neuf ?</h2>
-    <p class="intro-nouveautes">Les dernières évolutions de VirtTech, en clair.</p>
-
-    <ul class="liste-nouveautes">
-      <li>
-        <i class="fa-solid fa-desktop" aria-hidden="true"></i>
-        <div>
-          <strong>VirtEmulator sur PC</strong>
-          <p>Le même éditeur que sur mobile, avec les panneaux à droite (40 % de l'écran) et <strong>VirtIA qui écrit le code</strong> après validation : tu vois le diff avant/après.</p>
-        </div>
-      </li>
-      <li>
-        <i class="fa-solid fa-brain" aria-hidden="true"></i>
-        <div>
-          <strong>VirtIA connaît VirtTech</strong>
-          <p>Une base de connaissances réelle : outils, cours, contacts. Il répond sur le site à partir de ce document, pas au hasard.</p>
-        </div>
-      </li>
-      <li>
-        <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-        <div>
-          <strong>Trois nouvelles formations</strong>
-          <p><strong>DeepSeek Harness</strong>, les <strong>clés API</strong> et les <strong>tarifs</strong> : commandes exactes, erreurs fréquentes, prix en dollars et en FCFA.</p>
-        </div>
-      </li>
-      <li>
-        <i class="fa-solid fa-certificate" aria-hidden="true"></i>
-        <div>
-          <strong>Badge « NEW »</strong>
-          <p>Chaque formation jamais ouverte porte un badge : il disparaît dès la première lecture.</p>
-        </div>
-      </li>
-    </ul>
-
-    <p class="liens-nouveautes">
-      <a href="/actualites">Toutes les actualités</a>
-      <span aria-hidden="true">·</span>
-      <a href="/historique">Voir les formations</a>
-    </p>
   </section>
 
-  <!-- ===== COMMUNAUTÉ ===== -->
-  <section class="communaute reveal" aria-labelledby="communaute-titre">
-    <h2 id="communaute-titre">Rejoins la communauté</h2>
-    <p class="intro-communaute">Tout est gratuit. Le plus simple pour progresser : suivre les nouveautés et poser tes questions.</p>
-
-    <div class="reseaux">
-      <a class="reseau" href="https://www.tiktok.com/@virttechdev" target="_blank" rel="noopener">
-        <span class="reseau-icone"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></span>
-        <span class="reseau-texte">
-          <strong>Suis-nous sur TikTok</strong>
-          <small>Des astuces courtes, des démos et les nouveautés en vidéo.</small>
-        </span>
-        <i class="fa-solid fa-arrow-right reseau-fleche" aria-hidden="true"></i>
-      </a>
-
-      <a class="reseau" href="https://chat.whatsapp.com/E0R5J94ianv8fZDJGkkMBG" target="_blank" rel="noopener">
-        <span class="reseau-icone"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span>
-        <span class="reseau-texte">
-          <strong>Rejoins le groupe WhatsApp</strong>
-          <small>Pose tes questions, partage tes projets, entraide entre débutants.</small>
-        </span>
-        <i class="fa-solid fa-arrow-right reseau-fleche" aria-hidden="true"></i>
-      </a>
-
-      <a class="reseau" href="mailto:ipoteivan23@gmail.com">
-        <span class="reseau-icone"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
-        <span class="reseau-texte">
-          <strong>Écris-nous</strong>
-          <small>Une idée, un bug, une demande de formation ? On répond.</small>
-        </span>
-        <i class="fa-solid fa-arrow-right reseau-fleche" aria-hidden="true"></i>
-      </a>
+  <!-- ===== OUTILS (bento) ===== -->
+  <section class="bento reveal" id="outils" aria-labelledby="outils-titre">
+    <div class="sec-tete">
+      <span class="sec-kicker">Gratuit, sans installation</span>
+      <h2 id="outils-titre">Quatre outils à utiliser dès maintenant</h2>
+      <p class="sec-desc">Tout se passe dans le navigateur. Aucun compte à créer pour essayer, aucun logiciel à installer.</p>
     </div>
 
-    <p class="communaute-note">
+    <div class="bento-grille">
+
+      <article class="bento-carte bento-vedette">
+        <div>
+          <span class="bento-ico"><i class="fa-solid fa-code" aria-hidden="true"></i></span>
+          <h3>VirtEmulator</h3>
+          <p>Ton éditeur <strong>HTML</strong>, <strong>CSS</strong> et <strong>JavaScript</strong> dans le navigateur. Tu écris, tu exécutes, tu vois le résultat immédiatement.</p>
+        </div>
+
+        <div class="mini-mock" aria-hidden="true">
+          <div class="mini-barre"><i></i><i></i><i></i><em>virttech.site/virtemulator</em></div>
+          <div class="mini-corps">
+            <div class="mini-onglets"><span>HTML</span><span>CSS</span><span>JS</span></div>
+            <div class="mini-ligne"></div>
+            <div class="mini-ligne"></div>
+            <div class="mini-ligne"></div>
+          </div>
+        </div>
+
+        <a class="bento-lien" href="/virtemulator">Ouvrir l'éditeur <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+
+      <article class="bento-carte">
+        <div>
+          <span class="bento-ico"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+          <h3>TransformLink</h3>
+          <p>Un lien long devient court et propre, à partager sur <strong>WhatsApp</strong> ou <strong>TikTok</strong>. Tu choisis même son nom.</p>
+        </div>
+        <a class="bento-lien" href="/transformlink">Créer un lien <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+
+      <article class="bento-carte">
+        <div>
+          <span class="bento-ico"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span>
+          <h3>Astuces</h3>
+          <p>La bibliothèque de la communauté : bouts de code, filtres par <strong>langage</strong> et par <strong>niveau</strong>.</p>
+        </div>
+        <a class="bento-lien" href="/astuces">Voir les astuces <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+
+      <article class="bento-carte bento-large">
+        <div>
+          <span class="bento-ico"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+          <h3>VirtIA</h3>
+          <p>L'assistant IA qui lit ton projet : arborescence, fichiers, erreurs. Il répond avec des étapes, des tableaux et du code coloré — et il connaît VirtTech, ses outils et ses cours.</p>
+        </div>
+        <a class="bento-lien" href="/virtemulator">Essayer VirtIA <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+
+    </div>
+
+    <p class="outils-plus"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Et aussi : <a href="/historique">l'Historique</a> — les concours, les formations et les événements passés.</p>
+  </section>
+
+  <!-- ===== NOUVEAUTÉS (verre) ===== -->
+  <section class="actus reveal" aria-labelledby="actus-titre">
+    <div class="sec-tete">
+      <span class="sec-kicker">Quoi de neuf</span>
+      <h2 id="actus-titre">Les dernières évolutions</h2>
+      <p class="sec-desc">Ce qui vient de changer sur VirtTech, en clair.</p>
+    </div>
+
+    <div class="actus-grille">
+
+      <article class="verre">
+        <span class="verre-kicker">VirtEmulator · PC</span>
+        <h3>L'éditeur passe à l'échelle</h3>
+        <p>Trois barres, projets séparés, versions en ligne, publication par projet, et <strong>VirtIA</strong> qui corrige par lignes.</p>
+      </article>
+
+      <article class="verre">
+        <span class="verre-kicker">VirtIA</span>
+        <h3>Il connaît VirtTech</h3>
+        <p>Une base de connaissances réelle — outils, cours, contacts — et un fichier d'actualités qu'il lit quand on le lui demande.</p>
+      </article>
+
+      <article class="verre">
+        <span class="verre-kicker">Formations</span>
+        <h3>Deux cours sur DSH</h3>
+        <p><strong>Installer DeepSeek Harness</strong> jusqu'à l'interface web, puis <strong>Premiers pas</strong> : demander, vérifier, corriger.</p>
+      </article>
+
+      <article class="verre">
+        <span class="verre-kicker">Compte</span>
+        <h3>Tes projets te suivent</h3>
+        <p>Les projets sont rangés sur le compte : tu les retrouves d'un navigateur à l'autre, et chaque compte reste isolé.</p>
+      </article>
+
+    </div>
+
+    <p class="actus-liens"><a href="/actualites">Toutes les actualités</a> · <a href="/cours">Les cours de base</a> · <a href="/historique">Les formations</a></p>
+  </section>
+
+  <!-- ===== COMMUNAUTÉ (accent latéral) ===== -->
+  <section class="commu reveal" aria-labelledby="commu-titre">
+    <div class="sec-tete">
+      <span class="sec-kicker">Rejoins la communauté</span>
+      <h2 id="commu-titre">Tout est gratuit, et ça se partage</h2>
+      <p class="sec-desc">Le plus simple pour progresser : suivre les nouveautés et poser tes questions.</p>
+    </div>
+
+    <div class="commu-grille">
+
+      <a class="accent" href="https://www.tiktok.com/@virttechdev" target="_blank" rel="noopener">
+        <span class="accent-fantome" aria-hidden="true"><i class="fa-brands fa-tiktok"></i></span>
+        <span class="accent-ico"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></span>
+        <h3>Suis-nous sur TikTok</h3>
+        <p>Des astuces courtes, des démos et les nouveautés en vidéo.</p>
+        <span class="accent-cta">Ouvrir TikTok <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+      </a>
+
+      <a class="accent" href="https://chat.whatsapp.com/E0R5J94ianv8fZDJGkkMBG" target="_blank" rel="noopener">
+        <span class="accent-fantome" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
+        <span class="accent-ico"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span>
+        <h3>Rejoins le groupe WhatsApp</h3>
+        <p>Pose tes questions, partage tes projets, entraide entre débutants.</p>
+        <span class="accent-cta">Rejoindre le groupe <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+      </a>
+
+      <a class="accent" href="mailto:ipoteivan23@gmail.com">
+        <span class="accent-fantome" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span>
+        <span class="accent-ico"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+        <h3>Écris-nous</h3>
+        <p>Une idée, un bug, une demande de formation ? On répond.</p>
+        <span class="accent-cta">Envoyer un e-mail <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+      </a>
+
+    </div>
+
+    <p class="commu-note">
       <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
       La Palmeraie, Abidjan ·
       <a href="tel:+2250503588336">+225 05 03 58 83 36</a> ·
       <strong>100 % gratuit, sans installation</strong>
     </p>
   </section>
-
   <!-- ===== ENCOURAGEMENT ===== -->
   <div class="encouragement reveal">
     <h2>À toi de jouer.</h2>

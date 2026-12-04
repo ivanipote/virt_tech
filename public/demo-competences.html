@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — 5 variantes de cartes de compétences | VirtTech</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+<style>
+:root {
+    --noir: #0a0e12;
+    --nuit: #10161c;
+    --carte: #161e26;
+    --carte-haut: #1c252e;
+    --or: #D4AF37;
+    --or-clair: #e6c455;
+    --texte: #e9eef2;
+    --muet: #93a1ab;
+    --trait: rgba(255, 255, 255, .09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 0 20px 90px;
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    color: var(--texte);
+    background:
+        radial-gradient(900px 500px at 15% -5%, rgba(212, 175, 55, .07), transparent 60%),
+        radial-gradient(700px 420px at 90% 10%, rgba(63, 76, 85, .22), transparent 65%),
+        linear-gradient(180deg, var(--noir) 0%, var(--nuit) 40%, var(--noir) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.page { max-width: 1180px; margin: 0 auto; }
+
+/* ---------- En-tête de la démo ---------- */
+.demo-tete {
+    padding: 42px 0 10px;
+    border-bottom: 1px solid var(--trait);
+    margin-bottom: 46px;
+}
+
+.demo-tete span {
+    display: inline-block;
+    font-size: .72rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 10px;
+}
+
+.demo-tete h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+.demo-tete p {
+    margin: 0 0 22px;
+    max-width: 62ch;
+    color: var(--muet);
+    font-size: .95rem;
+    line-height: 1.65;
+}
+
+/* ---------- Bloc de chaque variante ---------- */
+.v {
+    margin-bottom: 76px;
+    scroll-margin-top: 24px;
+}
+
+.v-tete {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.v-num {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    color: var(--or);
+    padding: 3px 9px;
+    border: 1px solid rgba(212, 175, 55, .4);
+    border-radius: 30px;
+}
+
+.v-tete h2 {
+    margin: 0;
+    font-size: 1.22rem;
+    letter-spacing: -.01em;
+}
+
+.v-desc {
+    margin: 0 0 26px;
+    color: var(--muet);
+    font-size: .87rem;
+    line-height: 1.6;
+    max-width: 70ch;
+}
+
+/* ---------- Données communes aux cartes ---------- */
+.ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--or);
+}
+
+/* ===== VARIANTE 1 — cartes sombres, liseré doré ===== */
+.v1-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.v1-carte {
+    position: relative;
+    padding: 26px 24px;
+    background: linear-gradient(160deg, var(--carte-haut), var(--carte));
+    border: 1px solid rgba(212, 175, 55, .22);
+    border-radius: 18px;
+    transition: transform .3s cubic-bezier(.22, .8, .3, 1), border-color .3s, box-shadow .3s;
+}
+
+.v1-carte:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212, 175, 55, .75);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .45);
+}
+
+.v1-ico {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: rgba(212, 175, 55, .12);
+    border: 1px solid rgba(212, 175, 55, .3);
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+}
+
+.v1-carte h3 { margin: 0 0 8px; font-size: 1.02rem; }
+
+.v1-carte p {
+    margin: 0;
+    font-size: .87rem;
+    line-height: 1.6;
+    color: var(--muet);
+}
+
+/* ===== VARIANTE 2 — verre, halo au survol ===== */
+.v2-grille {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.v2-carte {
+    position: relative;
+    padding: 24px 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid var(--trait);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+    transition: background .3s, border-color .3s, transform .3s;
+}
+
+.v2-carte::after {
+    content: "";
+    position: absolute;
+    inset: -40% -40% auto auto;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(212, 175, 55, .32), transparent 68%);
+    opacity: 0;
+    transition: opacity .35s;
+    pointer-events: none;
+}
+
+.v2-carte:hover {
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(212, 175, 55, .45);
+    transform: translateY(-3px);
+}
+
+.v2-carte:hover::after { opacity: 1; }
+
+.v2-kicker {
+    font-size: .66rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 12px;
+    display: block;
+}
+
+.v2-carte h3 { margin: 0 0 7px; font-size: .97rem; }
+
+.v2-carte p {
+    margin: 0;
+    font-size: .83rem;
+    line-height: 1.58;
+    color: var(--muet);
+}
+
+/* ===== VARIANTE 3 — bento asymétrique ===== */
+.v3-bento {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.v3-carte {
+    padding: 24px 22px;
+    border-radius: 18px;
+    background: var(--carte);
+    border: 1px solid var(--trait);
+    transition: border-color .3s, background .3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.v3-carte:hover { border-color: rgba(212, 175, 55, .5); background: var(--carte-haut); }
+
+.v3-carte h3 { margin: 0 0 8px; font-size: .98rem; }
+
+.v3-carte p {
+    margin: 0;
+    font-size: .83rem;
+    line-height: 1.58;
+    color: var(--muet);
+}
+
+.v3-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(212, 175, 55, .1);
+    font-size: .95rem;
+}
+
+.v3-vedette {
+    grid-column: span 2;
+    grid-row: span 2;
+    background:
+        radial-gradient(420px 220px at 100% 0%, rgba(212, 175, 55, .16), transparent 70%),
+        linear-gradient(150deg, var(--carte-haut), var(--carte));
+    border-color: rgba(212, 175, 55, .38);
+    padding: 34px 30px;
+    justify-content: flex-start;
+}
+
+.v3-vedette h3 { font-size: 1.42rem; letter-spacing: -.02em; }
+.v3-vedette p { font-size: .93rem; line-height: 1.65; max-width: 34ch; }
+.v3-vedette .v3-ico { width: 52px; height: 52px; border-radius: 15px; font-size: 1.2rem; margin-bottom: 20px; }
+
+.v3-large { grid-column: span 2; }
+
+/* ===== VARIANTE 4 — liste éditoriale numérotée ===== */
+.v4-liste { display: flex; flex-direction: column; }
+
+.v4-ligne {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: 26px;
+    padding: 26px 6px;
+    border-top: 1px solid var(--trait);
+    transition: background .3s, padding-left .3s;
+}
+
+.v4-ligne:last-child { border-bottom: 1px solid var(--trait); }
+
+.v4-ligne:hover { background: rgba(255, 255, 255, .025); padding-left: 16px; }
+
+.v4-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: rgba(212, 175, 55, .45);
+    letter-spacing: -.02em;
+    line-height: 1;
+    padding-top: 3px;
+}
+
+.v4-ligne:hover .v4-num { color: var(--or); }
+
+.v4-titre { display: flex; align-items: center; gap: 11px; font-size: 1.02rem; }
+.v4-titre .ico { font-size: .82rem; }
+
+.v4-texte {
+    margin: 0;
+    color: var(--muet);
+    font-size: .87rem;
+    line-height: 1.65;
+}
+
+/* ===== VARIANTE 5 — accent latéral + numéro fantôme ===== */
+.v5-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.v5-carte {
+    position: relative;
+    padding: 26px 24px 26px 32px;
+    background: linear-gradient(120deg, rgba(28, 37, 46, .9), rgba(18, 24, 31, .9));
+    border: 1px solid var(--trait);
+    border-radius: 4px 18px 18px 4px;
+    overflow: hidden;
+    transition: border-color .3s, transform .3s;
+}
+
+.v5-carte::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--or), rgba(212, 175, 55, .15));
+    opacity: .45;
+    transition: opacity .3s, width .3s;
+}
+
+.v5-carte:hover { transform: translateX(3px); border-color: rgba(212, 175, 55, .35); }
+.v5-carte:hover::before { opacity: 1; width: 6px; }
+
+.v5-fantome {
+    position: absolute;
+    right: 14px;
+    bottom: -14px;
+    font-size: 4.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(255, 255, 255, .035);
+    letter-spacing: -.05em;
+    pointer-events: none;
+}
+
+.v5-carte h3 { margin: 0 0 9px; font-size: 1rem; }
+
+.v5-carte p {
+    margin: 0;
+    font-size: .85rem;
+    line-height: 1.6;
+    color: var(--muet);
+    max-width: 46ch;
+}
+
+.v5-ico { margin-bottom: 14px; font-size: .95rem; }
+
+/* ---------- Adaptations ---------- */
+@media (max-width: 980px) {
+    .v2-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .v3-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .v3-vedette { grid-column: span 2; grid-row: auto; }
+    .v3-large { grid-column: span 2; }
+}
+
+@media (max-width: 720px) {
+    .v1-grille, .v2-grille, .v5-grille { grid-template-columns: 1fr; }
+    .v4-ligne { grid-template-columns: 46px minmax(0, 1fr); gap: 14px; }
+    .v4-texte { grid-column: 2; }
+    .v4-num { font-size: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+    <div class="demo-tete">
+        <span>Démo · page d'accueil</span>
+        <h1>Les cartes de compétences, cinq façons</h1>
+        <p>Même contenu, même fond gris-noir, cinq traitements. Repère celui qui te parle et donne-moi son numéro : je l'applique à la section de l'accueil, avec le fond sombre.</p>
+    </div>
+
+    <!-- ================= 1 ================= -->
+    <section class="v">
+        <div class="v-tete"><span class="v-num">01</span><h2>Cartes sombres, liseré doré</h2></div>
+        <p class="v-desc">Deux colonnes, cartes pleines, bordure dorée discrète qui s'allume au survol. Le plus proche de l'esprit actuel du site, mais posé sur du noir.</p>
+        <div class="v1-grille" id="v1"></div>
+    </section>
+
+    <!-- ================= 2 ================= -->
+    <section class="v">
+        <div class="v-tete"><span class="v-num">02</span><h2>Verre, halo doré</h2></div>
+        <p class="v-desc">Trois colonnes, cartes translucides, halo doré qui s'allume dans le coin au survol. Plus aérien, plus moderne, un peu plus cher au regard.</p>
+        <div class="v2-grille" id="v2"></div>
+    </section>
+
+    <!-- ================= 3 ================= -->
+    <section class="v">
+        <div class="v-tete"><span class="v-num">03</span><h2>Bento asymétrique</h2></div>
+        <p class="v-desc">Une carte vedette qui prend la moitié de la grille, les autres se rangent autour. Crée un point d'entrée visuel, mais casse la lecture linéaire.</p>
+        <div class="v3-bento" id="v3"></div>
+    </section>
+
+    <!-- ================= 4 ================= -->
+    <section class="v">
+        <div class="v-tete"><span class="v-num">04</span><h2>Liste éditoriale numérotée</h2></div>
+        <p class="v-desc">Pas de carte : sept lignes, un numéro doré, un titre, une explication. Très sobre, très lisible, plus rapide à balayer. Le survol décale la ligne.</p>
+        <div class="v4-liste" id="v4"></div>
+    </section>
+
+    <!-- ================= 5 ================= -->
+    <section class="v">
+        <div class="v-tete"><span class="v-num">05</span><h2>Accent latéral, numéro fantôme</h2></div>
+        <p class="v-desc">Deux colonnes, un trait doré à gauche qui s'épaissit, un grand numéro en filigrane. Beaucoup de caractère, un peu plus affirmé que la 01.</p>
+        <div class="v5-grille" id="v5"></div>
+    </section>
+
+</div>
+
+<script>
+const COMPETENCES = [
+    {
+        ico: "fa-rocket",
+        kicker: "Parcours",
+        titre: "Structure d'accompagnement",
+        texte: "VirtTech est une entité indépendante. Nous formons les débutants en informatique et les accompagnons dans leurs projets d'application web et mobile."
+    },
+    {
+        ico: "fa-credit-card",
+        kicker: "Paiement & cartes",
+        titre: "API de Paiement & Cartes",
+        texte: "Les outils professionnels : intégration des API de paiement (Wave, Jeko, Stripe) et des API de cartographie (Maps)."
+    },
+    {
+        ico: "fa-server",
+        kicker: "Déploiement",
+        titre: "Hébergement & Backend",
+        texte: "Déployer sur des serveurs (Render, OVH) et gérer une base de données avec Node.js et Python, en autonomie."
+    },
+    {
+        ico: "fa-brain",
+        kicker: "IA éthique",
+        titre: "Bonnes pratiques de l'IA",
+        texte: "Utiliser l'intelligence artificielle de manière éthique, maîtriser le prompt engineering et apprendre plus vite."
+    },
+    {
+        ico: "fa-screwdriver-wrench",
+        kicker: "Debugging",
+        titre: "Assistance en développement",
+        texte: "Bloqué sur un code ? Nous aidons à corriger les erreurs et guidons pas à pas quand ça coince."
+    },
+    {
+        ico: "fa-wand-magic-sparkles",
+        kicker: "IA & API",
+        titre: "IA appliquée & API",
+        texte: "Utiliser VirtIA dans l'éditeur, créer sa clé API DeepSeek, comprendre les modèles et les coûts : l'IA devient un outil maîtrisé."
+    },
+    {
+        ico: "fa-graduation-cap",
+        kicker: "Cours gratuits",
+        titre: "Formations gratuites",
+        texte: "Des cours complets dans l'Historique : DeepSeek Harness, clés API, tarifs, arborescence, erreurs HTTP, avec les commandes exactes."
+    }
+];
+
+function echapper(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+}
+
+/* 1 — cartes sombres */
+document.getElementById("v1").innerHTML = COMPETENCES.map(function (c) {
+    return '<article class="v1-carte">' +
+        '<span class="ico v1-ico"><i class="fa-solid ' + c.ico + '" aria-hidden="true"></i></span>' +
+        '<h3>' + echapper(c.titre) + '</h3>' +
+        '<p>' + echapper(c.texte) + '</p>' +
+    '</article>';
+}).join("");
+
+/* 2 — verre */
+document.getElementById("v2").innerHTML = COMPETENCES.map(function (c) {
+    return '<article class="v2-carte">' +
+        '<span class="v2-kicker">' + echapper(c.kicker) + '</span>' +
+        '<h3>' + echapper(c.titre) + '</h3>' +
+        '<p>' + echapper(c.texte) + '</p>' +
+    '</article>';
+}).join("");
+
+/* 3 — bento */
+document.getElementById("v3").innerHTML = COMPETENCES.map(function (c, i) {
+    var classe = "v3-carte";
+
+    if (i === 0) classe += " v3-vedette";
+    else if (i === 3 || i === 4) classe += " v3-large";
+
+    return '<article class="' + classe + '">' +
+        '<span class="ico v3-ico"><i class="fa-solid ' + c.ico + '" aria-hidden="true"></i></span>' +
+        '<div><h3>' + echapper(c.titre) + '</h3><p>' + echapper(c.texte) + '</p></div>' +
+    '</article>';
+}).join("");
+
+/* 4 — liste */
+document.getElementById("v4").innerHTML = COMPETENCES.map(function (c, i) {
+    return '<article class="v4-ligne">' +
+        '<span class="v4-num">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<h3 class="v4-titre"><span class="ico"><i class="fa-solid ' + c.ico + '" aria-hidden="true"></i></span>' + echapper(c.titre) + '</h3>' +
+        '<p class="v4-texte">' + echapper(c.texte) + '</p>' +
+    '</article>';
+}).join("");
+
+/* 5 — accent latéral */
+document.getElementById("v5").innerHTML = COMPETENCES.map(function (c, i) {
+    return '<article class="v5-carte">' +
+        '<span class="v5-fantome" aria-hidden="true">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<span class="ico v5-ico"><i class="fa-solid ' + c.ico + '" aria-hidden="true"></i></span>' +
+        '<h3>' + echapper(c.titre) + '</h3>' +
+        '<p>' + echapper(c.texte) + '</p>' +
+    '</article>';
+}).join("");
+</script>
+
+</body>
+</html>
