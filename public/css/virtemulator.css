@@ -2201,3 +2201,88 @@ body, html {
         .ia-pied { padding: 14px 24px; }
         .ia-message.moi { max-width: 70%; font-size: .95rem; }
     }
+
+/* =========================================================
+   FONDS D'ÉCRAN DES APPAREILS DE PREVIEW
+   iOS     → « Acier doré »  (photo fond-1) + respiration lente
+   Android → « Clair pointillé » (CSS pur) + dérive lente
+   Les animations du lanceur (cascade des icônes) restent intactes.
+   ========================================================= */
+
+/* ---------- iOS : fond 01, acier doré ---------- */
+#iphone-launcherPage {
+    background-image:
+        radial-gradient(320px 300px at 82% 4%, rgba(212, 175, 55, .46), transparent 66%),
+        url("/img/fonds/fond-1.jpg"),
+        linear-gradient(160deg, #3b4854 0%, #1a222a 55%, #0d1217 100%);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover, cover, cover;
+    animation: fondRespire 46s ease-in-out infinite alternate;
+}
+
+@keyframes fondRespire {
+    from { background-size: cover, 100% 100%, cover; }
+    to   { background-size: cover, 112% 112%, cover; }
+}
+
+/* ---------- Android : fond 05, clair pointillé ---------- */
+#samsung-launcherPage {
+    background-image:
+        radial-gradient(rgba(22, 31, 39, .17) 1px, transparent 1px),
+        radial-gradient(260px 260px at 50% 0%, rgba(255, 255, 255, .55), transparent 70%),
+        linear-gradient(170deg, #e3e8ec 0%, #c2cad1 100%);
+    background-size: 16px 16px, cover, cover;
+    background-position: 0 0, center, center;
+    color: #1b242c;
+    animation: fondDerive 48s linear infinite;
+}
+
+@keyframes fondDerive {
+    from { background-position: 0 0, center, center; }
+    to   { background-position: 32px 32px, center, center; }
+}
+
+/* Textes lisibles sur ce fond clair */
+#samsung-launcherPage .status-bar,
+#samsung-launcherPage .weather-date,
+#samsung-launcherPage .app-label { color: #1b242c; }
+
+#samsung-launcherPage .weather-time,
+#samsung-launcherPage .weather-info { color: #16212a; }
+
+#samsung-launcherPage .user-apps-title { color: #3d4c58; }
+#samsung-launcherPage .app-label { text-shadow: none; }
+#samsung-launcherPage .dock { background: rgba(22, 31, 39, .10); }
+
+/* ---------- Mode sombre ---------- */
+.phone-iphone.dark-mode #iphone-launcherPage {
+    background-image:
+        linear-gradient(rgba(3, 7, 12, .6), rgba(3, 7, 12, .78)),
+        url("/img/fonds/fond-1.jpg"),
+        linear-gradient(160deg, #0a1219 0%, #05080b 100%);
+}
+
+.phone-samsung.dark-mode #samsung-launcherPage {
+    background-image:
+        radial-gradient(rgba(255, 255, 255, .09) 1px, transparent 1px),
+        radial-gradient(260px 260px at 50% 0%, rgba(212, 175, 55, .12), transparent 70%),
+        linear-gradient(170deg, #111a22 0%, #080d12 100%);
+    color: #e9eef2;
+}
+
+.phone-samsung.dark-mode #samsung-launcherPage .status-bar,
+.phone-samsung.dark-mode #samsung-launcherPage .weather-date,
+.phone-samsung.dark-mode #samsung-launcherPage .weather-time,
+.phone-samsung.dark-mode #samsung-launcherPage .weather-info,
+.phone-samsung.dark-mode #samsung-launcherPage .app-label { color: #e9eef2; }
+
+.phone-samsung.dark-mode #samsung-launcherPage .user-apps-title { color: #9aa7b0; }
+.phone-samsung.dark-mode #samsung-launcherPage .dock { background: rgba(255, 255, 255, .1); }
+.phone-samsung.dark-mode #samsung-launcherPage .app-label { text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+
+/* ---------- Animations réduites : plus aucun mouvement de fond ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #iphone-launcherPage,
+    #samsung-launcherPage { animation: none; }
+}

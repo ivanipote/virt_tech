@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — 5 fonds d'écran pour les appareils de preview | VirtTech</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+<style>
+:root {
+    --noir: #0a0e12;
+    --nuit: #10161c;
+    --or: #D4AF37;
+    --texte: #e9eef2;
+    --muet: #93a1ab;
+    --trait: rgba(255, 255, 255, .09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 0 20px 90px;
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    color: var(--texte);
+    background:
+        radial-gradient(880px 480px at 10% -5%, rgba(212, 175, 55, .07), transparent 60%),
+        linear-gradient(180deg, var(--noir), var(--nuit) 45%, var(--noir));
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.page { max-width: 1240px; margin: 0 auto; }
+
+.entete-page {
+    padding: 44px 0 12px;
+    border-bottom: 1px solid var(--trait);
+    margin-bottom: 40px;
+}
+
+.entete-page span {
+    display: inline-block;
+    font-size: .7rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 10px;
+}
+
+.entete-page h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+}
+
+.entete-page p {
+    margin: 0;
+    max-width: 70ch;
+    font-size: .92rem;
+    line-height: 1.65;
+    color: var(--muet);
+}
+
+/* ---------- Grille des appareils ---------- */
+.grille {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 26px;
+    align-items: start;
+}
+
+.modele { display: flex; flex-direction: column; gap: 12px; }
+
+.modele-tete { display: flex; align-items: baseline; gap: 8px; }
+
+.modele-num {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--or);
+    padding: 2px 7px;
+    border: 1px solid rgba(212, 175, 55, .4);
+    border-radius: 20px;
+}
+
+.modele-tete h2 { margin: 0; font-size: .9rem; font-weight: 600; }
+
+.modele-desc { margin: 0; font-size: .74rem; line-height: 1.5; color: var(--muet); }
+
+.modele-fichier {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .66rem;
+    color: rgba(212, 175, 55, .8);
+    word-break: break-all;
+}
+
+/* ---------- La coque, comme dans l'éditeur ---------- */
+.phone {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 300 / 620;
+    max-width: 240px;
+    margin: 0 auto;
+    border-radius: 34px;
+    border: 4px solid #222;
+    background: #000;
+    overflow: hidden;
+    box-shadow: 0 22px 46px rgba(0, 0, 0, .55);
+}
+
+.punch-hole {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #000;
+    z-index: 5;
+    box-shadow: 0 0 0 1px #1b1b1b;
+}
+
+/* L'écran : c'est lui qui porte le fond */
+.ecran {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 14px 16px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Un voile sombre pour que les icônes restent lisibles sur une photo */
+.ecran::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, .42));
+    pointer-events: none;
+}
+
+.ecran > * { position: relative; z-index: 2; }
+
+/* ===== Les cinq fonds ===== */
+
+/* 1. Acier doré */
+.fond-1 {
+    background-image:
+        url("/img/fonds/fond-1.jpg"),
+        radial-gradient(320px 320px at 80% 8%, rgba(212, 175, 55, .45), transparent 68%),
+        linear-gradient(160deg, #3b4854 0%, #1a222a 55%, #0d1217 100%);
+}
+
+/* 2. Nuit bleue */
+.fond-2 {
+    background-image:
+        url("/img/fonds/fond-2.jpg"),
+        radial-gradient(280px 280px at 18% 12%, rgba(90, 140, 255, .38), transparent 66%),
+        radial-gradient(260px 260px at 88% 78%, rgba(212, 175, 55, .18), transparent 70%),
+        linear-gradient(170deg, #0d1524 0%, #070b12 100%);
+}
+
+/* 3. Grille technique (aucune image nécessaire) */
+.fond-3 {
+    background-image:
+        linear-gradient(rgba(212, 175, 55, .10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, .10) 1px, transparent 1px),
+        radial-gradient(300px 300px at 50% 0%, rgba(212, 175, 55, .12), transparent 70%),
+        linear-gradient(165deg, #1a232c 0%, #0c1116 100%);
+    background-size: 26px 26px, 26px 26px, auto, auto;
+}
+
+/* 4. Photo floutée */
+.fond-4 {
+    background-image:
+        url("/img/fonds/fond-4.jpg"),
+        linear-gradient(160deg, #24303a 0%, #0e141a 100%);
+}
+
+.fond-4 .photo-flou {
+    position: absolute;
+    inset: 0;
+    background-image: url("/img/fonds/fond-4.jpg");
+    background-size: cover;
+    background-position: center;
+    filter: blur(0px);
+    z-index: 1;
+}
+
+/* 5. Clair, motif de points (aucune image nécessaire) */
+.fond-5 {
+    background-image:
+        radial-gradient(rgba(22, 31, 39, .16) 1px, transparent 1px),
+        linear-gradient(170deg, #dfe4e8 0%, #c3cbd2 100%);
+    background-size: 16px 16px, auto;
+}
+
+.fond-5 .ecran-texte, .fond-5 .app-nom { color: #1b242c; }
+.fond-5::after { background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04)); }
+
+/* ---------- Contenu simulé de l'écran ---------- */
+.statut {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .56rem;
+    font-weight: 600;
+    color: #fff;
+    opacity: .92;
+    margin-bottom: 20px;
+}
+
+.fond-5 .statut { color: #1b242c; }
+
+.statut .gauche { display: flex; gap: 4px; align-items: center; }
+.statut .droite { display: flex; gap: 5px; align-items: center; }
+
+.applis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 8px;
+    margin-bottom: auto;
+}
+
+.appli { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+.app-ico {
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .82rem;
+    color: #fff;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, .35);
+}
+
+.app-nom { font-size: .48rem; color: rgba(255, 255, 255, .85); text-align: center; }
+
+.i-1 { background: linear-gradient(145deg, #4a5a68, #2b3a46); }
+.i-2 { background: linear-gradient(145deg, #D4AF37, #a8842a); color: #1b242c; }
+.i-3 { background: linear-gradient(145deg, #2f7d5c, #1d5440); }
+.i-4 { background: linear-gradient(145deg, #c05a4a, #8e3b30); }
+.i-5 { background: linear-gradient(145deg, #3f6fa8, #274a72); }
+.i-6 { background: linear-gradient(145deg, #6a5aa8, #443a72); }
+.i-7 { background: linear-gradient(145deg, #4f5560, #333941); }
+.i-8 { background: linear-gradient(145deg, #a88b3f, #7a6228); }
+
+.dock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .14);
+    backdrop-filter: blur(10px);
+}
+
+.fond-5 .dock { background: rgba(22, 31, 39, .12); }
+
+.dock .app-ico { max-width: 34px; margin: 0 auto; box-shadow: none; }
+
+/* ---------- Note technique ---------- */
+.note {
+    margin-top: 52px;
+    padding: 20px 22px;
+    border: 1px solid var(--trait);
+    border-left: 3px solid var(--or);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .03);
+    font-size: .86rem;
+    line-height: 1.7;
+    color: var(--muet);
+}
+
+.note strong { color: var(--texte); }
+.note code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .82em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(212, 175, 55, .12);
+    color: var(--or);
+}
+
+.note ul { margin: 12px 0 0 18px; padding: 0; }
+.note li { margin-bottom: 6px; }
+
+@media (max-width: 1180px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 470px) { .grille { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+    <div class="entete-page">
+        <span>Démo · appareils de preview</span>
+        <h1>Cinq fonds d'écran pour le téléphone</h1>
+        <p>Même coque, même contenu simulé, cinq fonds. Les numéros 1, 2 et 4 attendent une image de toi : dépose-la dans <code>public/img/fonds/</code> et recharge la page, elle s'affiche à la place du dégradé de secours. Les 3 et 5 ne demandent aucune image.</p>
+    </div>
+
+    <div class="grille" id="grille"></div>
+
+    <div class="note">
+        <strong>Où déposer les images</strong> — dans <code>public/img/fonds/</code>, avec exactement ces noms :
+
+        <ul>
+            <li><code>fond-1.jpg</code> — proposition 01</li>
+            <li><code>fond-2.jpg</code> — proposition 02</li>
+            <li><code>fond-3.jpg</code> — proposition 03 (facultatif : déjà en CSS)</li>
+            <li><code>fond-4.jpg</code> — proposition 04</li>
+            <li><code>fond-5.jpg</code> — proposition 05 (facultatif : déjà en CSS)</li>
+        </ul>
+
+        Si tes fichiers sont en <code>.webp</code> ou <code>.png</code>, dis-le-moi : je change les extensions.
+
+        <strong style="display:block;margin-top:16px">Les bonnes dimensions</strong>
+
+        <ul>
+            <li>Format <strong>portrait</strong>, ratio 9:19,5 — par exemple 1080 × 2340 px.</li>
+            <li>Poids : moins de <strong>300 Ko</strong> par image, sinon le chargement de l'éditeur ralentit.</li>
+            <li>Une image plutôt <strong>sombre ou peu contrastée</strong> : les icônes sont blanches, un fond clair les rend illisibles.</li>
+            <li>Évite les visages ou le texte au centre : cette zone est couverte par les icônes.</li>
+        </ul>
+    </div>
+
+</div>
+
+<script>
+var APPLIS = [
+    { i: "fa-code", c: "i-1", n: "Éditeur" },
+    { i: "fa-wand-magic-sparkles", c: "i-2", n: "VirtIA" },
+    { i: "fa-link", c: "i-3", n: "Lien" },
+    { i: "fa-lightbulb", c: "i-4", n: "Astuces" },
+    { i: "fa-clock-rotate-left", c: "i-5", n: "Histo" },
+    { i: "fa-trophy", c: "i-6", n: "VirtDev" },
+    { i: "fa-envelope", c: "i-7", n: "Contact" },
+    { i: "fa-globe", c: "i-8", n: "Site" }
+];
+
+var MODELES = [
+    { n: "01", nom: "Acier doré", desc: "Le fond actuel du site, poussé : acier sombre et halo doré.", fichier: "public/img/fonds/fond-1.jpg", cls: "fond-1" },
+    { n: "02", nom: "Nuit bleue", desc: "Noir bleuté, halo froid en haut, touche dorée en bas.", fichier: "public/img/fonds/fond-2.jpg", cls: "fond-2" },
+    { n: "03", nom: "Grille technique", desc: "Grille fine dorée sur anthracite. Aucune image : du CSS pur.", fichier: "aucune image, 100 % CSS", cls: "fond-3" },
+    { n: "04", nom: "Photo personnelle", desc: "Une photo de toi, assombrie par un voile pour rester lisible.", fichier: "public/img/fonds/fond-4.jpg", cls: "fond-4" },
+    { n: "05", nom: "Clair, pointillé", desc: "Gris clair et motif de points. Change complètement l'ambiance.", fichier: "aucune image, 100 % CSS", cls: "fond-5" }
+];
+
+function html(m) {
+    var applis = APPLIS.map(function (a) {
+        return '<span class="appli"><span class="app-ico ' + a.c + '"><i class="fa-solid ' + a.i + '"></i></span><span class="app-nom">' + a.n + '</span></span>';
+    }).join("");
+
+    var dock = APPLIS.slice(0, 4).map(function (a) {
+        return '<span class="app-ico ' + a.c + '"><i class="fa-solid ' + a.i + '"></i></span>';
+    }).join("");
+
+    return '<article class="modele">' +
+        '<div class="modele-tete"><span class="modele-num">' + m.n + '</span><h2>' + m.nom + '</h2></div>' +
+        '<p class="modele-desc">' + m.desc + '</p>' +
+        '<div class="phone">' +
+            '<span class="punch-hole" aria-hidden="true"></span>' +
+            '<div class="ecran ' + m.cls + '">' +
+                '<div class="statut"><span class="gauche">9:41 <i class="fa-solid fa-wifi"></i></span><span class="droite"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i></span></div>' +
+                '<div class="applis">' + applis + '</div>' +
+                '<div class="dock">' + dock + '</div>' +
+            '</div>' +
+        '</div>' +
+        '<p class="modele-fichier">' + m.fichier + '</p>' +
+    '</article>';
+}
+
+document.getElementById("grille").innerHTML = MODELES.map(html).join("");
+</script>
+
+</body>
+</html>
