@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — le téléphone VirtTech : apps maison + pages du user</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+<style>
+:root {
+    --noir: #0a0e12;
+    --nuit: #10161c;
+    --or: #D4AF37;
+    --texte: #e9eef2;
+    --muet: #93a1ab;
+    --trait: rgba(255, 255, 255, .09);
+    --accent: #2c5580;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 36px 20px 80px;
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    color: var(--texte);
+    background:
+        radial-gradient(900px 520px at 12% -6%, rgba(212, 175, 55, .07), transparent 60%),
+        linear-gradient(180deg, var(--noir), var(--nuit) 45%, var(--noir));
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.page { max-width: 1120px; margin: 0 auto; }
+
+.entete-page {
+    text-align: center;
+    padding: 8px 0 28px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid var(--trait);
+}
+
+.entete-page span {
+    display: inline-block;
+    font-size: .7rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 10px;
+}
+
+.entete-page h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+    letter-spacing: -.02em;
+}
+
+.entete-page p {
+    margin: 0 auto;
+    max-width: 66ch;
+    font-size: .9rem;
+    line-height: 1.6;
+    color: var(--muet);
+}
+
+.etage {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* ================= TÉLÉPHONE ================= */
+.phone {
+    position: relative;
+    width: 340px;
+    height: 700px;
+    flex: none;
+    border-radius: 42px;
+    border: 5px solid #1d1d1f;
+    background: #000;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+.punch-hole {
+    position: absolute;
+    top: 13px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #000;
+    z-index: 50;
+    box-shadow: 0 0 0 1px #1b1b1b;
+}
+
+.ecran {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        radial-gradient(rgba(22, 31, 39, .15) 1px, transparent 1px),
+        radial-gradient(300px 260px at 50% 0%, rgba(255, 255, 255, .6), transparent 70%),
+        linear-gradient(170deg, #e6eaee 0%, #c5ccd3 100%);
+    background-size: 17px 17px, cover, cover;
+    color: #1b242c;
+}
+
+.statut {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 22px 2px;
+    font-size: .62rem;
+    font-weight: 700;
+    position: relative;
+    z-index: 20;
+}
+
+.statut .droite { display: flex; gap: 6px; align-items: center; }
+.statut .droite i { font-size: .58rem; }
+
+/* --- pager horizontal, comme iOS / One UI --- */
+.pager {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    transition: opacity .3s, transform .38s cubic-bezier(.22, .8, .3, 1);
+}
+
+.pager::-webkit-scrollbar { display: none; }
+
+.pager.cache { opacity: 0; transform: scale(.94); pointer-events: none; }
+
+.page-lanceur {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 18px 0;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* widget d'accueil */
+.widget { text-align: center; margin: 8px 0 22px; }
+
+.widget .heure {
+    font-size: 2.9rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+    color: #16212a;
+}
+
+.widget .date { margin-top: 5px; font-size: .68rem; color: #4a5864; }
+
+.widget .lieu {
+    margin-top: 9px;
+    font-size: .66rem;
+    color: #4a5864;
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+}
+
+.widget .lieu i { color: #b8912c; }
+
+/* titres de page */
+.page-titre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 14px;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #5e6c78;
+}
+
+.page-titre span { letter-spacing: 0; text-transform: none; font-weight: 600; color: #7d8a94; }
+
+/* grilles d'applis */
+.grille-apps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px 10px;
+    margin-bottom: auto;
+}
+
+.appli {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 0;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.app-ico {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(16, 24, 32, .22), inset 0 1px 0 rgba(255, 255, 255, .28);
+    transition: transform .18s cubic-bezier(.22, .8, .3, 1), box-shadow .18s;
+}
+
+.appli:hover .app-ico { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 20px rgba(16, 24, 32, .3); }
+.appli:active .app-ico { transform: scale(.93); }
+
+.app-nom {
+    font-size: .58rem;
+    font-weight: 600;
+    color: #1b242c;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 70px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.c-virtemulator { background: linear-gradient(145deg, #4a80bd, #2c5580); }
+.c-virtia { background: linear-gradient(145deg, #e0be4f, #a8842a); color: #1b242c; }
+.c-link { background: linear-gradient(145deg, #3f9a73, #22644a); }
+.c-astuces { background: linear-gradient(145deg, #cf6a58, #93392c); }
+.c-historique { background: linear-gradient(145deg, #7a68bb, #4a3c80); }
+.c-virtdev { background: linear-gradient(145deg, #b8974a, #7d6428); }
+.c-cours { background: linear-gradient(145deg, #2b8a86, #175855); }
+.c-contact { background: linear-gradient(145deg, #5a6470, #333b45); }
+
+/* --- applis « mes sites » --- */
+.app-ico.site {
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    background: linear-gradient(145deg, #4a80bd, #2c5580);
+}
+
+.app-ico.site::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(60% 60% at 30% 20%, rgba(255, 255, 255, .28), transparent 70%);
+}
+
+.badge-nouveau {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #c0392b;
+    color: #fff;
+    font-size: .5rem;
+    font-weight: 700;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .3);
+}
+
+.nom-site { font-size: .54rem; color: #61707b; }
+
+/* --- bascule « appli » / « </> » --- */
+.bascule {
+    flex: none;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin: 8px auto 6px;
+    padding: 4px;
+    width: 220px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid rgba(22, 31, 39, .08);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 16px rgba(16, 24, 32, .12);
+    z-index: 12;
+    transition: opacity .25s;
+}
+
+.bascule-curseur {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    height: calc(100% - 8px);
+    border-radius: 18px;
+    background: #1b242c;
+    transition: transform .32s cubic-bezier(.22, .8, .3, 1);
+    pointer-events: none;
+}
+
+.bascule.cote-1 .bascule-curseur { transform: translateX(100%); }
+
+.bascule-bouton {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 0;
+    border: 0;
+    background: transparent;
+    color: #4a5864;
+    font-family: inherit;
+    font-size: .64rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color .25s;
+}
+
+.bascule-bouton.actif { color: #fff; }
+.bascule-bouton .glyphe { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .68rem; letter-spacing: -.02em; }
+.bascule-bouton i { font-size: .6rem; }
+
+/* --- dock fixe --- */
+.dock {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 4px 14px 8px;
+    padding: 10px;
+    border-radius: 24px;
+    background: rgba(22, 31, 39, .1);
+    backdrop-filter: blur(12px);
+    position: relative;
+    z-index: 10;
+}
+
+.dock .app-ico { width: 46px; height: 46px; margin: 0 auto; border-radius: 14px; }
+.dock .app-nom { display: none; }
+
+.barre-home {
+    flex: none;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+}
+
+.barre-home span { width: 110px; height: 4px; border-radius: 4px; background: rgba(22, 31, 39, .3); }
+
+/* ================= ÉCRAN D'APPLICATION ================= */
+.app-ecran {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    background: #f7f9fa;
+    color: #16212a;
+    transform: translateY(100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .36s cubic-bezier(.22, .8, .3, 1), opacity .28s, visibility 0s .36s;
+}
+
+.app-ecran.ouvert {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition: transform .36s cubic-bezier(.22, .8, .3, 1), opacity .28s;
+}
+
+.app-tete {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 26px 16px 12px;
+    color: #fff;
+    background: var(--accent);
+}
+
+.app-retour {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+    font-size: .78rem;
+    cursor: pointer;
+}
+
+.app-retour:hover { background: rgba(255, 255, 255, .3); }
+
+.app-titre {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-corps {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 16px 26px;
+    font-size: .72rem;
+    line-height: 1.55;
+}
+
+/* briques */
+.b-carte { padding: 12px 13px; border-radius: 12px; background: #fff; border: 1px solid #e2e8ec; margin-bottom: 10px; }
+.b-titre { margin: 0 0 4px; font-size: .76rem; font-weight: 700; color: #16212a; }
+.b-texte { margin: 0; font-size: .68rem; color: #61707b; line-height: 1.55; }
+.b-petit { font-size: .6rem; color: #8b98a2; }
+
+.b-bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: .66rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.b-bouton.clair { background: #eef2f5; color: #3f4c55; border: 1px solid #dde4e9; }
+.b-onglets { display: flex; gap: 5px; margin-bottom: 8px; }
+
+.b-onglet {
+    padding: 4px 9px;
+    border: 0;
+    border-radius: 6px;
+    background: #eef2f5;
+    color: #61707b;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .6rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.b-onglet.actif { background: var(--accent); color: #fff; }
+
+.b-code {
+    margin: 0;
+    padding: 10px 11px;
+    border-radius: 9px;
+    background: #1b242c;
+    color: #d8e0e6;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .58rem;
+    line-height: 1.6;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.b-code .k { color: #e0be4f; }
+.b-code .t { color: #7fb7d8; }
+.b-code .a { color: #9fd8a0; }
+
+.b-champ {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #dde4e9;
+    border-radius: 9px;
+    background: #fff;
+    font-family: inherit;
+    font-size: .68rem;
+    color: #16212a;
+    margin-bottom: 8px;
+}
+
+.b-liste { display: flex; flex-direction: column; gap: 8px; }
+
+.b-ligne {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: #fff;
+    border: 1px solid #e2e8ec;
+}
+
+.b-rond {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .7rem;
+    color: #fff;
+    background: var(--accent);
+}
+
+.b-jauge { height: 5px; border-radius: 5px; background: #e4eaee; overflow: hidden; margin-top: 7px; }
+.b-jauge span { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+
+.b-bulle { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: .66rem; line-height: 1.5; margin-bottom: 8px; }
+.b-bulle.moi { margin-left: auto; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.b-bulle.ia { background: #fff; border: 1px solid #e2e8ec; color: #3f4c55; border-bottom-left-radius: 4px; }
+
+/* --- aperçu d'un site du user, dans le téléphone --- */
+.site-vue {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #dfe5ea;
+    background: #fff;
+    margin-bottom: 12px;
+}
+
+.site-barre {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: #eef2f5;
+    border-bottom: 1px solid #dfe5ea;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .56rem;
+    color: #61707b;
+}
+
+.site-barre i { color: #4a8a6a; font-size: .52rem; }
+
+.site-contenu {
+    padding: 18px 14px;
+    color: #fff;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+.site-contenu .t { font-size: 1rem; font-weight: 700; }
+.site-contenu .s { font-size: .64rem; opacity: .8; }
+.site-contenu .p { font-size: .62rem; opacity: .7; margin-top: 8px; }
+
+/* ================= COLONNE D'EXPLICATIONS ================= */
+.explications { flex: 1 1 320px; max-width: 500px; min-width: 280px; }
+.explications h2 { margin: 0 0 12px; font-size: 1rem; letter-spacing: -.01em; }
+.explications p { margin: 0 0 16px; font-size: .84rem; line-height: 1.65; color: var(--muet); }
+.explications strong { color: var(--texte); }
+.explications ul { margin: 0 0 18px 16px; padding: 0; font-size: .82rem; line-height: 1.65; color: var(--muet); }
+.explications li { margin-bottom: 7px; }
+
+.astuce-demo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px dashed rgba(212, 175, 55, .4);
+    border-radius: 12px;
+    background: rgba(212, 175, 55, .06);
+    font-size: .8rem;
+    color: var(--texte);
+    margin-bottom: 18px;
+}
+
+.astuce-demo i { color: var(--or); }
+
+@media (max-width: 780px) {
+    .etage { gap: 26px; }
+    .phone { width: 320px; height: 660px; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+    <div class="entete-page">
+        <span>Démo · téléphone VirtTech (PC)</span>
+        <h1>Deux pages d'accueil, comme sur un vrai téléphone</h1>
+        <p>La bascule en bas de l'écran sépare les deux mondes : <strong>Appli</strong> pour les outils VirtTech, <strong>&lt;/&gt;</strong> pour tes pages. Le dock reste fixe, et l'écran glisse aussi au doigt.</p>
+    </div>
+
+    <div class="etage">
+
+        <div class="phone">
+            <span class="punch-hole" aria-hidden="true"></span>
+
+            <div class="ecran">
+
+                <div class="statut">
+                    <span>9:41</span>
+                    <span class="droite">
+                        <i class="fa-solid fa-signal"></i>
+                        <i class="fa-solid fa-wifi"></i>
+                        <i class="fa-solid fa-battery-full"></i>
+                    </span>
+                </div>
+
+                <!-- ===== LE PAGER ===== -->
+                <div class="pager" id="pager">
+
+                    <!-- PAGE 1 : apps VirtTech -->
+                    <div class="page-lanceur">
+                        <div class="widget">
+                            <div class="heure" id="heure">9:41</div>
+                            <div class="date" id="date">—</div>
+                            <div class="lieu"><i class="fa-solid fa-location-dot"></i> Abidjan</div>
+                        </div>
+                        <div class="grille-apps" id="grilleApps"></div>
+                    </div>
+
+                    <!-- PAGE 2 : sites du user -->
+                    <div class="page-lanceur">
+                        <div class="page-titre">Mes sites <span id="nbSites">—</span></div>
+                        <div class="grille-apps" id="grilleSites"></div>
+                    </div>
+
+                </div>
+
+                <!-- bascule appli / pages -->
+                <div class="bascule" id="bascule" role="tablist" aria-label="Choisir la page d'accueil">
+                    <span class="bascule-curseur" aria-hidden="true"></span>
+                    <button class="bascule-bouton actif" type="button" data-page="0" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Appli
+                    </button>
+                    <button class="bascule-bouton" type="button" data-page="1" role="tab" aria-selected="false">
+                        <span class="glyphe" aria-hidden="true">&lt;/&gt;</span> Pages
+                    </button>
+                </div>
+
+                <!-- dock fixe -->
+                <div class="dock" id="dock"></div>
+
+                <div class="barre-home"><span></span></div>
+
+                <!-- ===== ÉCRAN D'APPLICATION ===== -->
+                <div class="app-ecran" id="appEcran">
+                    <div class="app-tete">
+                        <button class="app-retour" id="appRetour" type="button" aria-label="Revenir à l'accueil">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <span class="app-titre" id="appTitre"></span>
+                    </div>
+                    <div class="app-corps" id="appCorps"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="explications">
+            <h2>Ce que fait cette version</h2>
+
+            <div class="astuce-demo">
+                <i class="fa-solid fa-arrow-left-long"></i>
+                Appuie sur <strong>Appli</strong> ou sur <strong>&lt;/&gt;</strong> : l'écran glisse d'une page à l'autre.
+            </div>
+
+            <p><strong>Page 1 — les apps VirtTech.</strong> Éditeur, VirtIA, TransformLink, Astuces, Historique, Virt_Dev, Cours, Contact : huit apps maison, toujours là.</p>
+
+            <p><strong>Page 2 — tes sites.</strong> Les pages que tu as créées dans l'éditeur apparaissent comme des apps, avec leur initiale, leur nom et le nombre de visites. C'est ta page à toi, et elle se remplit au fil de tes projets.</p>
+
+            <p><strong>La bascule remplace les points.</strong> Deux boutons, un curseur qui glisse : « Appli » pour VirtTech, « &lt;/&gt; » pour tes pages. Elle suit aussi le glissement de l'écran.</p><p><strong>Le dock ne bouge pas.</strong> Comme sur iOS et One UI : Éditeur, VirtIA, Cours, Contact restent accessibles quelle que soit la page.</p>
+
+            <p><strong>Un appui ouvre l'app.</strong> L'écran monte, le lanceur recule, la couleur de l'en-tête suit l'outil. Le chevron en haut à gauche — ou Échap — te ramène à l'accueil.</p>
+
+            <p><strong>Aucun appel réseau.</strong> Tout est simulé dans la page : c'est une démo de comportement, pas encore branchée sur tes données.</p>
+
+            <h2 style="margin-top:26px">Ce qui reste à décider</h2>
+            <ul>
+                <li>un <strong>troisième écran</strong> pour les raccourcis (versions, publication, projets) ?</li>
+                <li>sur la page « Mes sites », on garde les <strong>visites</strong>, ou seulement le nom et un badge « en ligne » ?</li>
+                <li>un appui long sur une app de site pour <strong>renommer, dépublier, supprimer</strong> — comme sur un vrai téléphone ?</li>
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    /* ================= Apps VirtTech ================= */
+    var APPS = [
+        { id: "virtemulator", nom: "Éditeur", ico: "fa-code", classe: "c-virtemulator", accent: "#2c5580", rendre: function () {
+            return '<div class="b-onglets"><button class="b-onglet actif">HTML</button><button class="b-onglet">CSS</button><button class="b-onglet">JS</button></div>' +
+                '<pre class="b-code"><span class="t">&lt;h1&gt;</span>Mon premier site<span class="t">&lt;/h1&gt;</span>\n<span class="t">&lt;p&gt;</span>Bonjour VirtTech.<span class="t">&lt;/p&gt;</span></pre>' +
+                '<div style="display:flex;gap:6px;margin:10px 0 14px"><button class="b-bouton"><i class="fa-solid fa-play"></i> Exécuter</button><button class="b-bouton clair"><i class="fa-solid fa-wand-magic-sparkles"></i> VirtIA</button></div>' +
+                '<div class="b-carte"><p class="b-titre">Résultat</p><p class="b-texte" style="font-size:.78rem;color:#16212a"><strong>Mon premier site</strong><br>Bonjour VirtTech.</p></div>';
+        } },
+        { id: "virtia", nom: "VirtIA", ico: "fa-wand-magic-sparkles", classe: "c-virtia", accent: "#a8842a", rendre: function () {
+            return '<div class="b-bulle moi">Pourquoi mon CSS ne s\'applique pas ?</div>' +
+                '<div class="b-bulle ia">Le lien vers <strong>style.css</strong> manque dans ton &lt;head&gt;. Ajoute une ligne &lt;link&gt; et recharge.</div>' +
+                '<div class="b-bulle moi">Montre-moi la ligne.</div>' +
+                '<div class="b-bulle ia">Ligne 4 de index.html :<pre class="b-code" style="margin-top:6px"><span class="t">&lt;link</span> <span class="k">rel</span>=<span class="a">"stylesheet"</span> <span class="k">href</span>=<span class="a">"css/style.css"</span><span class="t">&gt;</span></pre></div>' +
+                '<div class="b-champ" style="color:#8b98a2">Pose ta question…</div>';
+        } },
+        { id: "link", nom: "TransformLink", ico: "fa-link", classe: "c-link", accent: "#22644a", rendre: function () {
+            return '<div class="b-carte"><p class="b-titre">Ton lien</p><input class="b-champ" value="github.com/ivanipote/virt_tech" readonly><input class="b-champ" placeholder="Nom du lien (facultatif)"><button class="b-bouton"><i class="fa-solid fa-scissors"></i> Raccourcir</button></div>' +
+                '<div class="b-carte" style="border-color:#9ed3ba;background:#f2faf6"><p class="b-titre" style="color:#22644a">virttech.site/mon-projet</p><p class="b-texte">Lien copié dans le presse-papier.</p></div>';
+        } },
+        { id: "astuces", nom: "Astuces", ico: "fa-lightbulb", classe: "c-astuces", accent: "#93392c", rendre: function () {
+            return '<div class="b-liste">' +
+                '<div class="b-ligne"><span class="b-rond"><i class="fa-brands fa-html5"></i></span><div><p class="b-titre">Mettre un label sans for</p><p class="b-petit">HTML · débutant</p></div></div>' +
+                '<div class="b-ligne"><span class="b-rond"><i class="fa-brands fa-css3-alt"></i></span><div><p class="b-titre">Centrer une div en 3 lignes</p><p class="b-petit">CSS · débutant</p></div></div>' +
+                '<div class="b-ligne"><span class="b-rond"><i class="fa-brands fa-js"></i></span><div><p class="b-titre">Éviter les guillemets mélangés</p><p class="b-petit">JavaScript · intermédiaire</p></div></div></div>';
+        } },
+        { id: "historique", nom: "Historique", ico: "fa-clock-rotate-left", classe: "c-historique", accent: "#4a3c80", rendre: function () {
+            return '<div class="b-liste">' +
+                '<div class="b-ligne"><span class="b-rond">1</span><div><p class="b-titre">Concours Virt_Dev</p><p class="b-petit">Décembre 2026 · HTML/CSS</p></div></div>' +
+                '<div class="b-ligne"><span class="b-rond">2</span><div><p class="b-titre">Formation DeepSeek Harness</p><p class="b-petit">Novembre 2026 · 42 participants</p></div></div>' +
+                '<div class="b-ligne"><span class="b-rond">3</span><div><p class="b-titre">Atelier Git et GitHub</p><p class="b-petit">Octobre 2026 · Abidjan</p></div></div></div>';
+        } },
+        { id: "virtdev", nom: "Virt_Dev", ico: "fa-trophy", classe: "c-virtdev", accent: "#7d6428", rendre: function () {
+            return '<div class="b-carte" style="text-align:center"><p style="font-size:1.5rem;margin:0 0 4px"><i class="fa-solid fa-trophy" style="color:#b8912c"></i></p><p class="b-titre">Concours ouvert</p><p class="b-texte">Thème : la page d\'accueil d\'un projet. Dépôt avant le 20 décembre.</p><div class="b-jauge"><span style="width:64%"></span></div><p class="b-petit" style="margin-top:6px">64 % de la place prise</p></div>' +
+                '<button class="b-bouton" style="width:100%;justify-content:center"><i class="fa-solid fa-paper-plane"></i> Participer</button>';
+        } },
+        { id: "cours", nom: "Cours", ico: "fa-graduation-cap", classe: "c-cours", accent: "#175855", rendre: function () {
+            return '<div class="b-liste">' +
+                '<div class="b-ligne"><span class="b-rond"><i class="fa-solid fa-terminal"></i></span><div style="flex:1"><p class="b-titre">Installer DeepSeek Harness</p><p class="b-petit">10 sections · 20 min</p><div class="b-jauge"><span style="width:100%"></span></div></div></div>' +
+                '<div class="b-ligne"><span class="b-rond"><i class="fa-solid fa-comments"></i></span><div style="flex:1"><p class="b-titre">Premiers pas avec DSH</p><p class="b-petit">10 sections · 15 min</p><div class="b-jauge"><span style="width:35%"></span></div></div></div>' +
+                '<div class="b-ligne"><span class="b-rond"><i class="fa-solid fa-key"></i></span><div style="flex:1"><p class="b-titre">Les clés API</p><p class="b-petit">À venir</p><div class="b-jauge"><span style="width:0%"></span></div></div></div></div>';
+        } },
+        { id: "contact", nom: "Contact", ico: "fa-envelope", classe: "c-contact", accent: "#333b45", rendre: function () {
+            return '<div class="b-carte"><p class="b-titre">Écris-nous</p><input class="b-champ" placeholder="Ton nom"><input class="b-champ" placeholder="Ton e-mail"><input class="b-champ" placeholder="Ton message" style="height:60px"><button class="b-bouton"><i class="fa-solid fa-paper-plane"></i> Envoyer</button></div>' +
+                '<div class="b-carte"><p class="b-titre">Plus rapide</p><p class="b-texte">Groupe WhatsApp ou message direct, on répond dans la journée.</p></div>';
+        } }
+    ];
+
+    /* ================= Sites du user (page 2) ================= */
+    var SITES = [
+        { id: "s1", nom: "Mon portfolio", url: "mon-portfolio", initiale: "M", couleur: "#2c5580", visites: 128, enLigne: true, titre: "Ivan — Développeur web", sous: "Portfolio personnel", para: "HTML, CSS et JavaScript. Projets, contact et CV en ligne." },
+        { id: "s2", nom: "Boutique", url: "boutique", initiale: "B", couleur: "#22644a", visites: 74, enLigne: true, titre: "Boutique artisanale", sous: "Vente en ligne", para: "Paniers tressés, tissus et accessoires faits à Abidjan." },
+        { id: "s3", nom: "CV en ligne", url: "cv", initiale: "C", couleur: "#7d6428", visites: 31, enLigne: false, titre: "Mon CV", sous: "Candidature", para: "Formation, expériences et compétences, en une page." },
+        { id: "s4", nom: "Démo classe", url: "demo-classe", initiale: "D", couleur: "#4a3c80", visites: 9, enLigne: true, titre: "Exercice de classe", sous: "HTML / CSS", para: "Un essai de mise en page avec une grille et une carte." }
+    ];
+
+    var DOCK = ["virtemulator", "virtia", "cours", "contact"];
+
+    /* ================= Rendu du lanceur ================= */
+    function iconeApp(app) {
+        return '<span class="app-ico ' + app.classe + '"><i class="fa-solid ' + app.ico + '" aria-hidden="true"></i></span>';
+    }
+
+    function boutonApp(app, avecNom) {
+        return '<button class="appli" type="button" data-app="' + app.id + '" aria-label="Ouvrir ' + app.nom + '">' +
+            iconeApp(app) + (avecNom ? '<span class="app-nom">' + app.nom + '</span>' : '') + '</button>';
+    }
+
+    function boutonSite(s) {
+        return '<button class="appli" type="button" data-site="' + s.id + '" aria-label="Ouvrir le site ' + s.nom + '">' +
+            '<span class="app-ico site" style="background:linear-gradient(145deg,' + s.couleur + ',#1a2430)">' + s.initiale +
+                (!s.enLigne ? '<span class="badge-nouveau">!</span>' : '') +
+            '</span>' +
+            '<span class="app-nom">' + s.nom + '</span>' +
+            '<span class="nom-site">' + s.visites + ' vues</span>' +
+        '</button>';
+    }
+
+    document.getElementById("grilleApps").innerHTML = APPS.map(function (a) { return boutonApp(a, true); }).join("");
+    document.getElementById("grilleSites").innerHTML = SITES.map(boutonSite).join("");
+    document.getElementById("nbSites").textContent = SITES.length + " sites";
+    document.getElementById("dock").innerHTML = APPS.filter(function (a) { return DOCK.indexOf(a.id) !== -1; })
+        .map(function (a) { return boutonApp(a, false); }).join("");
+
+    /* ================= Bascule appli / pages ================= */
+    var pager = document.getElementById("pager");
+    var bascule = document.getElementById("bascule");
+    var boutonsBascule = bascule.querySelectorAll(".bascule-bouton");
+
+    function majBascule(page) {
+        bascule.classList.toggle("cote-1", page === 1);
+
+        boutonsBascule.forEach(function (b) {
+            var actif = Number(b.getAttribute("data-page")) === page;
+            b.classList.toggle("actif", actif);
+            b.setAttribute("aria-selected", String(actif));
+        });
+    }
+
+    function allerPage(page) {
+        pager.scrollTo({ left: page * pager.clientWidth, behavior: "smooth" });
+        majBascule(page);
+    }
+
+    boutonsBascule.forEach(function (b) {
+        b.addEventListener("click", function () {
+            allerPage(Number(b.getAttribute("data-page")));
+        });
+    });
+
+    pager.addEventListener("scroll", function () {
+        window.requestAnimationFrame(function () {
+            var largeur = pager.clientWidth || 1;
+            majBascule(Math.round(pager.scrollLeft / largeur));
+        });
+    });
+
+    /* ================= Ouverture d'une app ================= */
+    var ecranApp = document.getElementById("appEcran");
+    var corpsApp = document.getElementById("appCorps");
+    var titreApp = document.getElementById("appTitre");
+    var ouvert = false;
+
+    function ecranSite(s) {
+        return '' +
+            '<div class="site-vue">' +
+                '<div class="site-barre"><i class="fa-solid fa-lock"></i> virttech.site/' + s.url + '</div>' +
+                '<div class="site-contenu" style="background:linear-gradient(150deg,' + s.couleur + ',#111a22)">' +
+                    '<span class="t">' + s.titre + '</span>' +
+                    '<span class="s">' + s.sous + '</span>' +
+                    '<span class="p">' + s.para + '</span>' +
+                '</div>' +
+            '</div>' +
+            '<div class="b-carte"><p class="b-titre">État</p><p class="b-texte">' +
+                (s.enLigne ? 'En ligne · ' + s.visites + ' visites' : 'Pas encore publié') +
+            '</p></div>' +
+            '<div style="display:flex;gap:6px">' +
+                '<button class="b-bouton"><i class="fa-solid fa-pen"></i> Ouvrir dans l\'éditeur</button>' +
+                '<button class="b-bouton clair"><i class="fa-solid fa-link"></i> Copier le lien</button>' +
+            '</div>';
+    }
+
+    function ouvrir(id, siteId) {
+        var app = APPS.filter(function (a) { return a.id === id; })[0];
+        var site = SITES.filter(function (s) { return s.id === siteId; })[0];
+
+        var accent = app ? app.accent : (site ? site.couleur : "#2c5580");
+        document.documentElement.style.setProperty("--accent", accent);
+
+        if (app) {
+            titreApp.innerHTML = '<i class="fa-solid ' + app.ico + '" aria-hidden="true"></i> ' + app.nom;
+            corpsApp.innerHTML = app.rendre();
+        } else if (site) {
+            titreApp.innerHTML = '<i class="fa-solid fa-globe" aria-hidden="true"></i> ' + site.nom;
+            corpsApp.innerHTML = ecranSite(site);
+        } else {
+            return;
+        }
+
+        corpsApp.scrollTop = 0;
+        pager.classList.add("cache");
+        document.getElementById("bascule").style.opacity = "0";
+        ecranApp.classList.add("ouvert");
+        ouvert = true;
+    }
+
+    function fermer() {
+        ecranApp.classList.remove("ouvert");
+        pager.classList.remove("cache");
+        document.getElementById("bascule").style.opacity = "";
+        ouvert = false;
+    }
+
+    document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+
+        var a = e.target.closest("[data-app]");
+        if (a) return ouvrir(a.getAttribute("data-app"), null);
+
+        var s = e.target.closest("[data-site]");
+        if (s) return ouvrir(null, s.getAttribute("data-site"));
+
+        var onglet = e.target.closest(".b-onglet");
+        if (onglet) {
+            onglet.parentNode.querySelectorAll(".b-onglet").forEach(function (b) { b.classList.remove("actif"); });
+            onglet.classList.add("actif");
+        }
+    });
+
+    document.getElementById("appRetour").addEventListener("click", fermer);
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && ouvert) fermer();
+    });
+
+    /* ================= Heure ================= */
+    function majHeure() {
+        var d = new Date();
+        document.getElementById("heure").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+
+        var t = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(d);
+        document.getElementById("date").textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    }
+
+    majHeure();
+    setInterval(majHeure, 30000);
+})();
+</script>
+
+</body>
+</html>

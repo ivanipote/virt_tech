@@ -33,7 +33,7 @@
 <!-- CSS VirtTech -->
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/header.css">
-<link rel="stylesheet" href="/css/virtemulator-pc.css?v=15">
+<link rel="stylesheet" href="/css/virtemulator-pc.css?v=16">
 
 <!-- CodeMirror -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -336,20 +336,40 @@
                             <i class="fa-solid fa-battery-full"></i>
                         </span>
                     </div>
-                    <div class="weather-widget">
-                        <div class="weather-time" id="samsung-bigTime">--:--</div>
-                        <div class="weather-date" id="samsung-bigDate">Chargement...</div>
-                        <div class="weather-info"><i class="fa-solid fa-sun"></i><span>24°C · Abidjan</span></div>
+
+                    <div class="launcher-pager" id="samsung-pager">
+
+                        <section class="launcher-vue">
+                            <div class="weather-widget">
+                                <div class="weather-time" id="samsung-bigTime">--:--</div>
+                                <div class="weather-date" id="samsung-bigDate">Chargement...</div>
+                                <div class="weather-info"><i class="fa-solid fa-sun"></i><span>24°C · Abidjan</span></div>
+                            </div>
+
+                            <div class="vt-apps" id="samsung-appsVirtTech"></div>
+
+                            <div class="search-widget" onclick="afficherPage('google')">
+                                <span class="google-g">G</span>
+                                <span class="placeholder">Rechercher sur Google</span>
+                                <i class="fa-solid fa-microphone"></i>
+                            </div>
+                        </section>
+
+                        <section class="launcher-vue">
+                            <div class="user-apps">
+                                <div class="user-apps-title">Mes pages</div>
+                                <div class="user-apps-grid" id="samsung-userAppsGrid"></div>
+                            </div>
+                        </section>
+
                     </div>
-                    <div class="user-apps">
-                        <div class="user-apps-title">Mes pages</div>
-                        <div class="user-apps-grid" id="samsung-userAppsGrid"></div>
+
+                    <div class="lbascule" id="samsung-bascule">
+                        <span class="lbascule-curseur" aria-hidden="true"></span>
+                        <button class="lbascule-btn actif" type="button" data-page="0"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Appli</button>
+                        <button class="lbascule-btn" type="button" data-page="1"><span class="glyphe" aria-hidden="true">&lt;/&gt;</span> Pages</button>
                     </div>
-                    <div class="search-widget" onclick="afficherPage('google')">
-                        <span class="google-g">G</span>
-                        <span class="placeholder">Rechercher sur Google</span>
-                        <i class="fa-solid fa-microphone"></i>
-                    </div>
+
                     <div class="dock">
                         <div class="app-icon" onclick="afficherPage('google')"><span class="icon-box icon-google"><i class="fa-brands fa-google"></i></span></div>
                         <div class="app-icon" onclick="ouvrirNavigateur('index')"><span class="icon-box icon-chrome"><i class="fa-brands fa-chrome"></i></span></div>
@@ -357,7 +377,6 @@
                         <div class="app-icon" onclick="afficherPage('clock')"><span class="icon-box icon-clock"><i class="fa-solid fa-clock"></i></span></div>
                     </div>
                 </div>
-
                 <!-- Google Samsung -->
                 <div id="samsung-googleHomePage" class="page">
                     <div class="status-bar"><span id="samsung-googleStatusTime">--:--</span><span class="status-icons"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i></span></div>
@@ -471,20 +490,40 @@
                             <i class="fa-solid fa-battery-full"></i>
                         </span>
                     </div>
-                    <div class="weather-widget">
-                        <div class="weather-time" id="iphone-bigTime">--:--</div>
-                        <div class="weather-date" id="iphone-bigDate">Chargement...</div>
-                        <div class="weather-info"><i class="fa-solid fa-sun"></i><span>24°C · Abidjan</span></div>
+
+                    <div class="launcher-pager" id="iphone-pager">
+
+                        <section class="launcher-vue">
+                            <div class="weather-widget">
+                                <div class="weather-time" id="iphone-bigTime">--:--</div>
+                                <div class="weather-date" id="iphone-bigDate">Chargement...</div>
+                                <div class="weather-info"><i class="fa-solid fa-sun"></i><span>24°C · Abidjan</span></div>
+                            </div>
+
+                            <div class="vt-apps" id="iphone-appsVirtTech"></div>
+
+                            <div class="search-widget" onclick="afficherPage('google')">
+                                <span class="google-g">G</span>
+                                <span class="placeholder">Rechercher sur Google</span>
+                                <i class="fa-solid fa-microphone"></i>
+                            </div>
+                        </section>
+
+                        <section class="launcher-vue">
+                            <div class="user-apps">
+                                <div class="user-apps-title">Mes pages</div>
+                                <div class="user-apps-grid" id="iphone-userAppsGrid"></div>
+                            </div>
+                        </section>
+
                     </div>
-                    <div class="user-apps">
-                        <div class="user-apps-title">Mes pages</div>
-                        <div class="user-apps-grid" id="iphone-userAppsGrid"></div>
+
+                    <div class="lbascule" id="iphone-bascule">
+                        <span class="lbascule-curseur" aria-hidden="true"></span>
+                        <button class="lbascule-btn actif" type="button" data-page="0"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Appli</button>
+                        <button class="lbascule-btn" type="button" data-page="1"><span class="glyphe" aria-hidden="true">&lt;/&gt;</span> Pages</button>
                     </div>
-                    <div class="search-widget" onclick="afficherPage('google')">
-                        <span class="google-g">G</span>
-                        <span class="placeholder">Rechercher sur Google</span>
-                        <i class="fa-solid fa-microphone"></i>
-                    </div>
+
                     <div class="dock">
                         <div class="app-icon" onclick="afficherPage('google')"><span class="icon-box icon-google"><i class="fa-brands fa-google"></i></span></div>
                         <div class="app-icon" onclick="ouvrirNavigateur('index')"><span class="icon-box icon-chrome"><i class="fa-brands fa-chrome"></i></span></div>
@@ -492,7 +531,6 @@
                         <div class="app-icon" onclick="afficherPage('clock')"><span class="icon-box icon-clock"><i class="fa-solid fa-clock"></i></span></div>
                     </div>
                 </div>
-
                 <!-- Google iPhone -->
                 <div id="iphone-googleHomePage" class="page">
                     <div class="status-bar"><span id="iphone-googleStatusTime">--:--</span><span class="status-icons"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i></span></div>
@@ -974,5 +1012,83 @@
 <script src="/js/virtia-chat-pc.js?v=8"></script>
 <script src="/js/virtia-ui.js?v=1"></script>
 
+<script>
+/* =========================================================
+   LANCEUR DU TÉLÉPHONE : apps VirtTech + bascule Appli / Pages
+   ========================================================= */
+(function () {
+    var APPS = [
+        { nom: "Éditeur", ico: "fa-solid fa-code", cls: "vt-editeur", cle: "fermer" },
+        { nom: "VirtIA", ico: "fa-solid fa-wand-magic-sparkles", cls: "vt-virtia", cle: "virtia" },
+        { nom: "TransformLink", ico: "fa-solid fa-link", cls: "vt-link", url: "/transformlink" },
+        { nom: "Astuces", ico: "fa-solid fa-lightbulb", cls: "vt-astuces", url: "/astuces" },
+        { nom: "Historique", ico: "fa-solid fa-clock-rotate-left", cls: "vt-historique", url: "/historique" },
+        { nom: "Virt_Dev", ico: "fa-solid fa-trophy", cls: "vt-virtdev", url: "/virt-dev" },
+        { nom: "Cours", ico: "fa-solid fa-graduation-cap", cls: "vt-cours", url: "/cours" },
+        { nom: "Contact", ico: "fa-solid fa-envelope", cls: "vt-contact", url: "/contact" }
+    ];
+
+    function ouvrirOutil(app) {
+        if (app.cle === "fermer") {
+            if (typeof window.fermerEmulateur === "function") window.fermerEmulateur();
+            return;
+        }
+
+        if (app.cle === "virtia") {
+            if (typeof window.VirtIAOuvrir === "function") window.VirtIAOuvrir();
+            else window.open("/virtemulator", "_self");
+            return;
+        }
+
+        window.open(app.url, "_blank", "noopener");
+    }
+
+    function construire(pref) {
+        var grille = document.getElementById(pref + "-appsVirtTech");
+        if (grille) {
+            grille.innerHTML = APPS.map(function (a) {
+                return '<button class="vt-app" type="button" data-outil="' + (a.url || a.cle) + '">' +
+                    '<span class="vt-ico ' + a.cls + '"><i class="' + a.ico + '" aria-hidden="true"></i></span>' +
+                    '<span class="vt-nom">' + a.nom + '</span>' +
+                '</button>';
+            }).join("");
+
+            grille.querySelectorAll("[data-outil]").forEach(function (b, i) {
+                b.addEventListener("click", function () { ouvrirOutil(APPS[i]); });
+            });
+        }
+
+        var pager = document.getElementById(pref + "-pager");
+        var bascule = document.getElementById(pref + "-bascule");
+        if (!pager || !bascule) return;
+
+        var boutons = bascule.querySelectorAll(".lbascule-btn");
+
+        function maj(page) {
+            bascule.classList.toggle("cote-1", page === 1);
+            boutons.forEach(function (b) {
+                b.classList.toggle("actif", Number(b.getAttribute("data-page")) === page);
+            });
+        }
+
+        boutons.forEach(function (b) {
+            b.addEventListener("click", function () {
+                var page = Number(b.getAttribute("data-page"));
+                pager.scrollTo({ left: page * pager.clientWidth, behavior: "smooth" });
+                maj(page);
+            });
+        });
+
+        pager.addEventListener("scroll", function () {
+            window.requestAnimationFrame(function () {
+                maj(Math.round(pager.scrollLeft / (pager.clientWidth || 1)));
+            });
+        });
+    }
+
+    construire("samsung");
+    construire("iphone");
+})();
+</script>
 </body>
 </html>

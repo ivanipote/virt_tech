@@ -3737,3 +3737,156 @@ body.pc-redimensionnement { cursor: col-resize; user-select: none; }
     #iphone-launcherPage,
     #samsung-launcherPage { animation: none; }
 }
+
+/* =========================================================
+   LANCEUR À DEUX PAGES (accueil du téléphone)
+   Page 1 « Appli » : les outils VirtTech
+   Page 2 « </> Pages » : les pages du user
+   Le dock (Google, Chrome, Paramètres, Horloge) ne change pas.
+   ========================================================= */
+.launcher-pager {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.launcher-pager::-webkit-scrollbar { display: none; }
+
+.launcher-vue {
+    flex: 0 0 100%;
+    width: 100%;
+    min-height: 0;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+/* --- grille des apps VirtTech --- */
+.vt-apps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 10px;
+    padding: 4px 20px 10px;
+}
+
+.vt-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 0;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.vt-app .vt-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    color: var(--blanc);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .25);
+    transition: transform .18s cubic-bezier(.22, .8, .3, 1), box-shadow .18s;
+}
+
+.phone-iphone .vt-app .vt-ico { width: 50px; height: 50px; border-radius: 22%; }
+
+.vt-app:hover .vt-ico { transform: scale(1.1) translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, .45); }
+.vt-app:active .vt-ico { transform: scale(.93); }
+
+.vt-app .vt-nom {
+    font-size: .55rem;
+    font-weight: 600;
+    color: var(--blanc);
+    text-align: center;
+    line-height: 1.2;
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+/* couleurs des apps maison */
+.vt-editeur { background: linear-gradient(145deg, #4a80bd, #2c5580); }
+.vt-virtia { background: linear-gradient(145deg, #e0be4f, #a8842a); color: #1b242c; }
+.vt-link { background: linear-gradient(145deg, #3f9a73, #22644a); }
+.vt-astuces { background: linear-gradient(145deg, #cf6a58, #93392c); }
+.vt-historique { background: linear-gradient(145deg, #7a68bb, #4a3c80); }
+.vt-virtdev { background: linear-gradient(145deg, #b8974a, #7d6428); }
+.vt-cours { background: linear-gradient(145deg, #2b8a86, #175855); }
+.vt-contact { background: linear-gradient(145deg, #5a6470, #333b45); }
+
+/* --- la bascule Appli / Pages --- */
+.lbascule {
+    flex: none;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 190px;
+    margin: 4px auto 6px;
+    padding: 3px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .18);
+    backdrop-filter: blur(10px);
+    z-index: 5;
+}
+
+.lbascule-curseur {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+    border-radius: 16px;
+    background: var(--or);
+    transition: transform .3s cubic-bezier(.22, .8, .3, 1);
+    pointer-events: none;
+}
+
+.lbascule.cote-1 .lbascule-curseur { transform: translateX(100%); }
+
+.lbascule-btn {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .72);
+    font-family: inherit;
+    font-size: .56rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color .25s;
+}
+
+.lbascule-btn i { font-size: .52rem; }
+.lbascule-btn .glyphe { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .58rem; }
+.lbascule-btn.actif { color: var(--ombre); }
+
+/* le téléphone en mode clair (fond Android pointillé) : bascule lisible */
+.phone-samsung .lbascule {
+    background: rgba(255, 255, 255, .55);
+    border-color: rgba(22, 31, 39, .08);
+}
+
+.phone-samsung .lbascule-btn { color: #4a5864; }
+.phone-samsung .lbascule-btn.actif { color: #fff; }
+.phone-samsung .lbascule-curseur { background: #1b242c; }
+.phone-samsung .vt-app .vt-nom { color: #1b242c; text-shadow: none; }
