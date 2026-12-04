@@ -2202,28 +2202,22 @@ body, html {
         .ia-message.moi { max-width: 70%; font-size: .95rem; }
     }
 
-/* =========================================================
-   FONDS D'ÉCRAN DES APPAREILS DE PREVIEW
-   iOS     → « Acier doré »  (photo fond-1) + respiration lente
-   Android → « Clair pointillé » (CSS pur) + dérive lente
-   Les animations du lanceur (cascade des icônes) restent intactes.
-   ========================================================= */
+Les animations du lanceur (cascade des icônes) restent intactes.
 
-/* ---------- iOS : fond 01, acier doré ---------- */
+/* ---------- iOS : la photo de l'utilisateur ---------- */
 #iphone-launcherPage {
     background-image:
-        radial-gradient(320px 300px at 82% 4%, rgba(212, 175, 55, .46), transparent 66%),
-        url("/img/fonds/fond-1.jpg"),
-        linear-gradient(160deg, #3b4854 0%, #1a222a 55%, #0d1217 100%);
+        url("/iphone16.jpg"),
+        linear-gradient(160deg, #2a1d16 0%, #140d09 55%, #0a0604 100%);
     background-position: center;
     background-repeat: no-repeat;
-    background-size: cover, cover, cover;
+    background-size: cover, cover;
     animation: fondRespire 46s ease-in-out infinite alternate;
 }
 
 @keyframes fondRespire {
-    from { background-size: cover, 100% 100%, cover; }
-    to   { background-size: cover, 112% 112%, cover; }
+    from { background-size: cover, 100% 100%; }
+    to   { background-size: cover, 112% 112%; }
 }
 
 /* ---------- Android : fond 05, clair pointillé ---------- */
@@ -2258,9 +2252,9 @@ body, html {
 /* ---------- Mode sombre ---------- */
 .phone-iphone.dark-mode #iphone-launcherPage {
     background-image:
-        linear-gradient(rgba(3, 7, 12, .6), rgba(3, 7, 12, .78)),
-        url("/img/fonds/fond-1.jpg"),
-        linear-gradient(160deg, #0a1219 0%, #05080b 100%);
+        linear-gradient(rgba(3, 7, 12, .58), rgba(3, 7, 12, .75)),
+        url("/iphone16.jpg"),
+        linear-gradient(160deg, #0a0604 0%, #050302 100%);
 }
 
 .phone-samsung.dark-mode #samsung-launcherPage {
