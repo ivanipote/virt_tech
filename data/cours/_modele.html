@@ -1,0 +1,142 @@
+<!--
+slug: modele-a-renommer
+titre: Titre de ton cours (ce qui s'affiche sur la carte)
+ordre: 200
+visible: false
+-->
+
+<!--
+=====================================================================
+  MODÈLE DE COURS — à dupliquer, jamais à publier
+=====================================================================
+
+  MODE D'EMPLOI
+
+  1. Copie ce fichier et donne-lui un nom en minuscules, sans accents,
+     sans espaces :  data/cours/mon-cours.html
+
+  2. Dans l'en-tête ci-dessus, change quatre choses :
+       slug     = l'identifiant en ligne, unique (mêmes règles que le nom)
+       titre    = ce que le visiteur lit sur la carte
+       ordre    = un nombre pour te repérer dans l'admin (200, 210, 220…)
+       visible  = false pendant que tu écris, true le jour de la publication
+
+  3. Remplace le contenu visible plus bas par le tien.
+     Les commentaires comme celui-ci ne s'affichent jamais sur le site :
+     tu peux les garder, ils ne gênent rien.
+
+  4. Deux commandes :
+       npm run cours -- demo data/cours/mon-cours.html
+       npm run cours -- pousser data/cours/mon-cours.html
+
+  CE QUE LA PAGE DES COURS SAIT AFFICHER
+
+     <h4>            un titre de section (c'est LE titre à utiliser)
+     <p>             un paragraphe
+     <ul><li>…       une liste à puces
+     <ol><li>…       une liste numérotée
+     <strong>        gras          <em>        italique
+     <code>          code dans le texte
+     <pre class="bloc-code"><code class="language-xxx">…
+                     un bloc de code : coloration + bouton Copier
+     <table>         un tableau simple (th / td)
+
+  LANGUES DE BLOC À UTILISER
+     language-powershell   Windows
+     language-bash         macOS / Linux
+     language-html         HTML
+     language-css          CSS
+     language-javascript   JavaScript
+     language-txt          adresse, commande affichée, texte brut
+
+  LES RÈGLES DE LA MAISON
+     - pas d'emoji, aucune image
+     - une idée par section, paragraphes de 3 lignes maximum
+     - chaque commande est donnée en entier, avec ce qu'on doit voir en retour
+     - on parle au lecteur : « tu », jamais « vous »
+     - 6 à 10 sections suffisent pour un cours
+=====================================================================
+-->
+
+<h4>Ce que tu vas apprendre</h4>
+
+<!--
+  Première section : le contrat du cours.
+  Deux ou trois phrases qui disent ce que le lecteur saura faire après,
+  le temps que ça prend, et ce dont il a besoin avant de commencer.
+-->
+
+<p>En deux ou trois phrases : ce que le lecteur saura faire à la fin de ce cours. Puis le temps que ça lui prendra, et ce qu'il doit déjà savoir ou avoir installé. <strong>Le gras</strong> sert à repérer un mot clé, pas à décorer une phrase entière.</p>
+
+<p>Une deuxième phrase si tu veux préciser ce que ce cours ne couvre pas, pour éviter les malentendus.</p>
+
+<h4>Ce qu'il faut avant de commencer</h4>
+
+<!--
+  Les prérequis, en liste à puces. Un point = une chose à avoir.
+  S'il n'y a rien à installer, dis-le : c'est une information rassurante.
+-->
+
+<ul>
+    <li>Une chose à avoir ou à savoir.</li>
+    <li>Une autre, par exemple un compte ou un logiciel.</li>
+    <li>Une précision utile, par exemple : <code>une commande</code> à connaître.</li>
+</ul>
+
+<h4>Étape 1 — La première chose à faire</h4>
+
+<!--
+  Chaque étape suit le même schéma :
+     une phrase qui dit ce qu'on va faire et pourquoi
+     la commande ou le code, en bloc
+     ce qu'on doit voir en retour
+     les erreurs possibles, en liste si besoin
+-->
+
+<p>Une ou deux phrases : ce que l'on fait, et pourquoi on le fait. Si le lecteur tape une commande, dis où : terminal, interface, éditeur.</p>
+
+<pre class="bloc-code"><code class="language-powershell">une commande complete a taper</code></pre>
+
+<p>Puis ce qui doit apparaître en retour, en texte simple : un numéro, un message, une ligne.</p>
+
+<h4>Étape 2 — La suite</h4>
+
+<p>Même schéma. Si plusieurs commandes s'enchaînent, garde-les dans le même bloc, dans l'ordre.</p>
+
+<pre class="bloc-code"><code class="language-powershell">premiere commande
+seconde commande</code></pre>
+
+<h4>Vérifier que ça marche</h4>
+
+<!--
+  Une section de contrôle : comment le lecteur sait, de lui-même,
+  que l'étape a réussi. C'est ce qui évite les abandons silencieux.
+-->
+
+<ol>
+    <li>Le premier signe que tout va bien.</li>
+    <li>Le second signe, par exemple un fichier ou une page ouverte.</li>
+    <li>Ce qu'il faut faire si l'un des deux manque.</li>
+</ol>
+
+<h4>Les erreurs qui reviennent</h4>
+
+<!--
+  Une liste de messages d'erreur réels, avec la correction en clair.
+  Le format : le message en gras, puis la cause et la solution.
+-->
+
+<ul>
+    <li><strong>Le message d'erreur, tel quel</strong> : ce qu'il veut dire, et comment le corriger.</li>
+    <li><strong>Un deuxième message courant</strong> : la cause la plus fréquente, puis la solution.</li>
+    <li><strong>Un troisième</strong> : ce qu'il faut vérifier avant de chercher ailleurs.</li>
+</ul>
+
+<h4>Et après</h4>
+
+<!--
+  La sortie du cours : ce que le lecteur peut faire maintenant,
+  et vers quoi il peut enchaîner.
+-->
+
+<p>Une phrase qui résume ce qui est acquis, puis la suite : le cours suivant, une page du site, ou une première chose à essayer seul.</p>

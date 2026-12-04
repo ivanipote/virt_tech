@@ -747,3 +747,101 @@ h2 {
 
 .communaute-note i { color: var(--or); margin-right: 4px; }
 .communaute-note a { color: var(--ombre); font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--or); }
+
+/* =========================================
+   PC (>= 1000 px) — page large, aérée, pro
+   Ajout seul : le mobile n'est pas touché.
+   ========================================= */
+@media (min-width: 1000px) {
+
+    /* La page utilise la largeur de l'écran */
+    .contenu {
+        max-width: 1180px;
+        padding: 40px 32px 56px;
+    }
+
+    /* Bannière à hauteur d'écran, titre à l'échelle */
+    .banniere-canva {
+        height: 420px;
+        margin-bottom: 46px;
+        border-radius: 28px;
+    }
+
+    .txt-virttech {
+        font-size: clamp(4rem, 6vw, 5.6rem);
+        letter-spacing: .14em;
+    }
+
+    .banniere-btns { gap: 18px; }
+
+    /* Compétences : deux colonnes, le zigzag s'arrête */
+    .z-pattern-container {
+        max-width: none;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .z-row,
+    .z-row.reverse {
+        flex-direction: row;
+        align-items: flex-start;
+        padding: 26px;
+    }
+
+    .z-row:nth-child(7) { grid-column: 1 / -1; }
+
+    /* Outils : grille 2 x 2, chacun dans sa carte */
+    .outils-liste {
+        max-width: none;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+        align-items: start;
+    }
+
+    .outil {
+        padding: 26px;
+        background: #fff;
+        border: 1px solid #e5ebef;
+        border-radius: 18px;
+        transition: border-color .25s, box-shadow .25s, transform .25s;
+    }
+
+    .outil:hover {
+        border-color: rgba(212, 175, 55, .55);
+        box-shadow: 0 14px 32px rgba(16, 24, 32, .08);
+        transform: translateY(-2px);
+    }
+
+    /* Nouveautés en deux colonnes */
+    .liste-nouveautes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 34px;
+    }
+
+    /* Contacts en trois colonnes pleines */
+    .reseaux {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .reseau { height: 100%; }
+
+    .encouragement { max-width: 780px; }
+
+    /* Pied de page sur une seule ligne */
+    footer.z {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 26px 32px;
+        text-align: left;
+    }
+
+    footer.z h3 { margin: 0; }
+    footer.z .contacts { justify-content: flex-start; margin: 0; }
+    footer.z .copy { margin-left: auto; }
+}

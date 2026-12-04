@@ -145,20 +145,47 @@ document.addEventListener("DOMContentLoaded", function() {
     const v = document.getElementById('voile');
     const fermer = document.getElementById('fermer');
 
-    function ouvrir(o) {
+    // Page d'accueil : la sidebar reste ouverte et pousse la page.
+    // L'état est posé sur <html> par index.html, avant l'affichage.
+    function estDock() {
+        return document.documentElement.classList.contains('side-dock');
+    }
+
+    function ouvrir(o, avecFocus) {
         sd.classList.toggle('ouvert', o);
-        v.classList.toggle('ouvert', o);
+        v.classList.toggle('ouvert', o && !estDock());
         b.setAttribute('aria-expanded', o);
+
+        if (avecFocus === false) return;
         if (o) fermer.focus(); else b.focus();
     }
 
-    b.onclick = () => ouvrir(true);
-    fermer.onclick = () => ouvrir(false);
-    v.onclick = () => ouvrir(false);
-    sd.onclick = (e) => { if(e.target.tagName === 'A') ouvrir(false); };
-    document.onkeydown = (e) => {
-        if(e.key === 'Escape' && sd.classList.contains('ouvert')) ouvrir(false);
+    if (estDock()) ouvrir(true, false);
+
+    // Sur l'accueil, la sidebar ne se ferme pas : boutons et raccourcis inertes
+    b.onclick = () => { if (estDock()) return; ouvrir(true); };
+
+    fermer.onclick = () => { if (estDock()) return; ouvrir(false); };
+
+    v.onclick = () => { if (!estDock()) ouvrir(false); };
+
+    sd.onclick = (e) => {
+        if (estDock()) return;
+        if (e.target.tagName === 'A') ouvrir(false);
     };
+
+    document.onkeydown = (e) => {
+        if (e.key !== 'Escape' || estDock() || !sd.classList.contains('ouvert')) return;
+        ouvrir(false);
+    };
+
+    // Si la fenêtre rétrécit, on revient au tiroir normal
+    window.addEventListener('resize', () => {
+        if (window.innerWidth < 1024 && estDock()) {
+            document.documentElement.classList.remove('side-dock');
+            ouvrir(false, false);
+        }
+    });
 
     // ---------- Utilisateur dans la sidebar ----------
     const sideUser = document.getElementById('sideUser');

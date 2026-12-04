@@ -4,6 +4,7 @@
 // sans passer par la page Admin.
 //
 //   node scripts/cours.js lister
+//   node scripts/cours.js fichiers
 //   node scripts/cours.js pousser data/cours/installer-dsh.html
 //   node scripts/cours.js pousser-tout
 //   node scripts/cours.js voir installer-dsh
@@ -90,7 +91,10 @@ function listerFichiers() {
     if (!fs.existsSync(DOSSIER)) return [];
 
     return fs.readdirSync(DOSSIER)
-        .filter(function (f) { return /\.html?$/i.test(f); })
+        .filter(function (f) {
+            // les fichiers qui commencent par _ sont des modèles : jamais publiés
+            return /\.html?$/i.test(f) && f.charAt(0) !== '_';
+        })
         .map(function (f) { return path.join(DOSSIER, f); })
         .sort();
 }
@@ -263,6 +267,19 @@ async function main() {
     if (commande === 'demo') {
         if (!args[1]) throw new Error("Indique le fichier du cours (ex. data/cours/installer-dsh.html).");
         commandeDemo(args[1]);
+        return;
+    }
+
+    if (commande === 'fichiers') {
+        const fichiers = listerFichiers();
+
+        if (!fichiers.length) {
+            console.log("Aucun cours dans data/cours.");
+            return;
+        }
+
+        console.log(`${fichiers.length} fichier(s) de cours :`);
+        fichiers.forEach(function (f) { console.log("  " + path.basename(f)); });
         return;
     }
 

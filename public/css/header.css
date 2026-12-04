@@ -457,3 +457,30 @@
 }
 
 .side-corps .side-footer { margin-top: auto; }
+
+/* =========================================
+   ACCUEIL (>= 1024 px) : la sidebar reste ouverte
+   et pousse la page. Dimensions et style inchangés.
+   ========================================= */
+@media (min-width: 1024px) {
+
+    /* la page se décale de la largeur réelle de la sidebar (280 + 5 + marge) */
+    html.side-dock body {
+        padding-left: 295px;
+        transition: padding-left .3s cubic-bezier(.22, .8, .3, 1);
+    }
+
+    /* pas de voile : la page reste utilisable */
+    html.side-dock .voile {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.side-dock body { transition: none; }
+}
+/* Accueil : sidebar toujours ouverte, donc ni bouton Menu ni croix */
+@media (min-width: 1024px) {
+    html.side-dock .burger,
+    html.side-dock #fermer { display: none; }
+}

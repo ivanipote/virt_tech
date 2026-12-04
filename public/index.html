@@ -66,11 +66,14 @@
 }
 </script>
 
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');
+// Accueil : la sidebar reste ouverte et pousse la page (écrans larges seulement)
+if (window.innerWidth >= 1024) document.documentElement.classList.add('side-dock');
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="/css/header.css">
-<link rel="stylesheet" href="/css/index.css">
+<link rel="stylesheet" href="/css/header.css?v=3">
+<link rel="stylesheet" href="/css/index.css?v=2">
 </head>
 <body>
 
@@ -352,7 +355,7 @@
   </footer>
 </div>
 
-<script src="/js/header.js"></script>
+<script src="/js/header.js?v=3"></script>
 <script src="/js/index.js"></script>
 </body>
 </html>
