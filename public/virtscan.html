@@ -248,8 +248,34 @@
 
     /* ---------- PC ---------- */
     @media (min-width: 900px) {
-        .contenu { max-width: 600px; }
-        .carte { padding: 32px 28px; }
+        .entete { padding: 46px 32px 70px; }
+
+        .entete-contenu { max-width: 1100px; }
+
+        .contenu {
+            max-width: 1100px;
+            padding: 0 24px;
+        }
+
+        .carte {
+            padding: 38px 36px;
+            display: grid;
+            grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+            gap: 34px;
+            align-items: start;
+        }
+
+        .colonne-gauche {
+            position: sticky;
+            top: 18px;
+        }
+
+        .colonne-droite { margin-top: 0; }
+
+        .pied { grid-column: 1 / -1; }
+
+        /* Les captures restent l'une sous l'autre, simplement plus grandes */
+        .capture img { border-radius: 18px; }
     }
 </style>
 </head>
@@ -266,6 +292,8 @@
 
 <div class="contenu">
     <div class="carte">
+
+        <div class="colonne-gauche">
 
         <h2>Qu'est-ce que VirtScan ?</h2>
         <p>VirtScan est l'application Android de VirtTech : elle scanne les QR codes et les liens pour t'ouvrir les sites et te connecter aux réseaux WiFi en un geste.</p>
@@ -294,8 +322,10 @@
             </div>
         </div>
 
+        </div>
+
         <!-- ===== Guide ===== -->
-        <div class="section">
+        <div class="section colonne-droite">
             <div class="section-titre"><i class="fa-solid fa-mobile-screen"></i> Guide de l'application</div>
 
             <figure class="capture">
