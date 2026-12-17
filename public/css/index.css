@@ -845,3 +845,82 @@ h2 {
     footer.z .contacts { justify-content: flex-start; margin: 0; }
     footer.z .copy { margin-left: auto; }
 }
+/* Bouton de téléchargement de l'application Android */
+.btn-apk {
+    background: #D4AF37;
+    color: #161F27;
+    border-color: #D4AF37;
+}
+
+.btn-apk:hover {
+    background: #e6c455;
+    border-color: #e6c455;
+    transform: translateY(-3px);
+}
+
+/* =========================================
+   BANNIÈRE — BOUTONS ADAPTATIFS (MOBILE)
+   ========================================= */
+@media (max-width: 700px) {
+    .banniere-canva {
+        height: auto;
+        min-height: 300px;
+        padding: 34px 16px 30px;
+    }
+
+    .banniere-content {
+        gap: 16px;
+        padding: 0 4px;
+        width: 100%;
+    }
+
+    .banniere-btns {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+    }
+
+    .btn-reseau {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding: 10px 15px;
+        font-size: .78rem;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .btn-reseau i { font-size: 1rem; }
+}
+
+@media (max-width: 420px) {
+    .banniere-canva {
+        min-height: 320px;
+        padding: 30px 12px 26px;
+    }
+
+    .banniere-btns { gap: 7px; }
+
+    .btn-reseau {
+        padding: 9px 12px;
+        font-size: .7rem;
+        gap: 5px;
+    }
+
+    .btn-reseau i { font-size: .92rem; }
+}
+
+/* Bouton documentation VirtScan */
+.btn-doc {
+    background: transparent;
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, .45);
+}
+
+.btn-doc:hover {
+    background: rgba(212, 175, 55, .2);
+    border-color: #D4AF37;
+    color: #ffffff;
+    transform: translateY(-3px);
+}

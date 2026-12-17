@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VirtScan — Documentation | VirtTech</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --or: #D4AF37;
+        --ombre: #161F27;
+        --metal: #3F4C55;
+        --metal-clair: #7b8891;
+        --bord: #e2e8ec;
+        --fond: #eef2f4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: var(--fond);
+        color: var(--ombre);
+        min-height: 100vh;
+    }
+
+    /* ---------- En-tête ---------- */
+    .entete {
+        background: linear-gradient(150deg, #161F27 0%, #22303a 55%, #2c3a44 100%);
+        color: #fff;
+        padding: 36px 24px 64px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .entete::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(420px 200px at 90% 0%, rgba(212, 175, 55, .28), transparent 65%);
+        pointer-events: none;
+    }
+
+    .entete-contenu { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; }
+
+    .retour {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #cfd8de;
+        font-size: .78rem;
+        font-weight: 600;
+        text-decoration: none;
+        margin-bottom: 18px;
+    }
+
+    .retour:hover { color: var(--or); }
+    .retour i { color: var(--or); }
+
+    .marque {
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .26em;
+        text-transform: uppercase;
+        color: var(--or);
+    }
+
+    h1 {
+        font-size: clamp(1.8rem, 7vw, 2.5rem);
+        letter-spacing: -.03em;
+        margin: 8px 0 8px;
+    }
+
+    .sous-titre {
+        font-size: .86rem;
+        color: #b9c6ce;
+        line-height: 1.6;
+        max-width: 520px;
+    }
+
+    /* ---------- Contenu ---------- */
+    .contenu {
+        max-width: 560px;
+        margin: -34px auto 56px;
+        padding: 0 14px;
+        position: relative;
+        z-index: 3;
+    }
+
+    .carte {
+        background: #fff;
+        border-radius: 20px;
+        padding: 24px 18px;
+        box-shadow: 0 20px 50px rgba(16, 24, 32, .14);
+    }
+
+    .carte h2 {
+        font-size: 1.02rem;
+        margin-bottom: 8px;
+        letter-spacing: -.01em;
+    }
+
+    .carte p {
+        font-size: .84rem;
+        color: var(--metal);
+        line-height: 1.65;
+        margin-bottom: 16px;
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 11px;
+        font-size: .8rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: transform .2s, background .2s, color .2s;
+    }
+
+    .btn-or { background: var(--or); color: var(--ombre); }
+    .btn-or:hover { background: #e6c455; transform: translateY(-2px); }
+
+    .btn-ligne {
+        background: transparent;
+        color: var(--metal);
+        border: 1.5px solid var(--bord);
+    }
+
+    .btn-ligne:hover { border-color: var(--or); color: var(--ombre); }
+
+    /* ---------- Sections ---------- */
+    .section { margin-top: 26px; }
+
+    .section-titre {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--metal-clair);
+        margin-bottom: 12px;
+    }
+
+    .section-titre i { color: var(--or); font-size: .8rem; }
+
+    .section p {
+        font-size: .84rem;
+        color: var(--metal);
+        line-height: 1.65;
+        margin-bottom: 12px;
+    }
+
+    .etapes {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .etapes li {
+        display: flex;
+        gap: 10px;
+        font-size: .82rem;
+        color: var(--metal);
+        line-height: 1.55;
+    }
+
+    .etapes li span.num {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(212, 175, 55, .16);
+        border: 1px solid rgba(212, 175, 55, .45);
+        color: #8a6d10;
+        font-size: .68rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+    }
+
+    /* ---------- Images (une par ligne, hauteur naturelle) ---------- */
+    .capture {
+        margin: 0 0 18px;
+    }
+
+    .capture:last-child { margin-bottom: 0; }
+
+    .capture img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+        border: 1px solid var(--bord);
+        box-shadow: 0 12px 30px rgba(16, 24, 32, .12);
+        background: #f6f8f9;
+    }
+
+    .capture figcaption {
+        margin-top: 8px;
+        font-size: .74rem;
+        color: var(--metal-clair);
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .capture figcaption strong { color: var(--metal); }
+
+    /* ---------- Pied ---------- */
+    .pied {
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 1px solid var(--bord);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .attente {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px dashed rgba(212, 175, 55, .6);
+        background: rgba(212, 175, 55, .07);
+        font-size: .76rem;
+        color: var(--metal);
+        line-height: 1.55;
+    }
+
+    .attente i { color: var(--or); margin-right: 6px; }
+
+    /* ---------- PC ---------- */
+    @media (min-width: 900px) {
+        .contenu { max-width: 600px; }
+        .carte { padding: 32px 28px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="entete">
+    <div class="entete-contenu">
+        <a class="retour" href="/"><i class="fa-solid fa-arrow-left"></i> Retour à l'accueil</a>
+        <div class="marque">VirtTech · Application</div>
+        <h1>VirtScan</h1>
+        <p class="sous-titre">Le guide de VirtScan : installation, découverte de l'application et capture par capture.</p>
+    </div>
+</div>
+
+<div class="contenu">
+    <div class="carte">
+
+        <h2>Qu'est-ce que VirtScan ?</h2>
+        <p>VirtScan est l'application Android de VirtTech : elle scanne les QR codes et les liens pour t'ouvrir les sites et te connecter aux réseaux WiFi en un geste.</p>
+
+        <div class="actions">
+            <a class="btn btn-or" href="https://github.com/ivanipote/virt_tech/releases/latest/download/VirtScan1.apk" target="_blank" rel="noopener">
+                <i class="fa-brands fa-android"></i> Télécharger VirtScan
+            </a>
+            <a class="btn btn-ligne" href="/"><i class="fa-solid fa-house"></i> Accueil VirtTech</a>
+        </div>
+
+        <!-- ===== Installation ===== -->
+        <div class="section">
+            <div class="section-titre"><i class="fa-solid fa-download"></i> Installation</div>
+
+            <ul class="etapes">
+                <li><span class="num">1</span> Télécharge le fichier <strong>VirtScan1.apk</strong> avec le bouton ci-dessus.</li>
+                <li><span class="num">2</span> Si Android demande une autorisation, active « Installer des applications inconnues » pour ton navigateur.</li>
+                <li><span class="num">3</span> Ouvre le fichier téléchargé puis choisis « Installer ».</li>
+                <li><span class="num">4</span> Ouvre VirtScan et accepte l'accès à la caméra pour scanner.</li>
+            </ul>
+
+            <div class="attente">
+                <i class="fa-solid fa-circle-info"></i>
+                L'application pèse <strong>103 Mo</strong>. Le téléchargement se fait directement depuis GitHub.
+            </div>
+        </div>
+
+        <!-- ===== Guide ===== -->
+        <div class="section">
+            <div class="section-titre"><i class="fa-solid fa-mobile-screen"></i> Guide de l'application</div>
+
+            <figure class="capture">
+                <img src="/apk/lunch-screen.jpeg" alt="Écran de lancement de VirtScan" loading="lazy" width="1080" height="1920">
+                <figcaption><strong>Écran de lancement</strong> — VirtScan s'ouvre en quelques secondes.</figcaption>
+            </figure>
+
+            <figure class="capture">
+                <img src="/apk/icon-rcan-acceuil.jpeg" alt="Écran d'accueil de VirtScan" loading="lazy" width="1080" height="1920">
+                <figcaption><strong>Accueil</strong> — l'écran principal, point de départ de tous les scans.</figcaption>
+            </figure>
+
+            <figure class="capture">
+                <img src="/apk/menu-flottant.jpeg" alt="Menu flottant de VirtScan" loading="lazy" width="1080" height="1920">
+                <figcaption><strong>Menu flottant</strong> — toutes les fonctions disponibles d'un geste.</figcaption>
+            </figure>
+
+            <figure class="capture">
+                <img src="/apk/scan-code-wifi.jpeg" alt="Scan d'un QR code WiFi" loading="lazy" width="1080" height="1920">
+                <figcaption><strong>Scan WiFi</strong> — vise le QR code d'un réseau pour t'y connecter.</figcaption>
+            </figure>
+
+            <figure class="capture">
+                <img src="/apk/scan-site-web.jpeg" alt="Scan d'un QR code de site web" loading="lazy" width="1080" height="1920">
+                <figcaption><strong>Scan site web</strong> — VirtScan reconnaît un lien et prépare son ouverture.</figcaption>
+            </figure>
+
+            <figure class="capture">
+                <img src="/apk/ouvri-site.jpeg" alt="Ouverture du site dans le navigateur" loading="lazy" width="1080" height="1920">
+                <figcaption><strong>Ouvrir le site</strong> — le site scanné s'ouvre directement dans ton navigateur.</figcaption>
+            </figure>
+
+            <figure class="capture">
+                <img src="/apk/hitorique-scan.jpeg" alt="Historique des scans de VirtScan" loading="lazy" width="1080" height="1920">
+                <figcaption><strong>Historique</strong> — retrouve tous tes scans passés.</figcaption>
+            </figure>
+        </div>
+
+        <!-- ===== Pied ===== -->
+        <div class="pied">
+            <a class="btn btn-or" href="https://github.com/ivanipote/virt_tech/releases/latest/download/VirtScan1.apk" target="_blank" rel="noopener">
+                <i class="fa-brands fa-android"></i> Télécharger VirtScan
+            </a>
+            <a class="btn btn-ligne" href="/contact"><i class="fa-solid fa-envelope"></i> Signaler un problème</a>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

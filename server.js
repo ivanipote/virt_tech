@@ -1,6 +1,6 @@
 // ==========================================================
 //  SERVEUR VIRTTECH
-//  ⚠️ Ce fichier doit être enregistré en UTF-8 (sans BOM).
+//  ⚠ï¸ Ce fichier doit être enregistré en UTF-8 (sans BOM).
 //  Dans VS Code : barre du bas → « UTF-8 » → bien vérifier.
 // ==========================================================
 require('dotenv').config();
@@ -98,7 +98,7 @@ morgan.format('virttech', (tokens, req, res) => {
         hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Africa/Abidjan'
     });
     const ua = req.headers['user-agent'] || '';
-    const appareil = /mobile|android|iphone|ipad|tablet/i.test(ua) ? '📱 Mobile' : '💻 PC';
+    const appareil = /mobile|android|iphone|ipad|tablet/i.test(ua) ? 'ðŸ“± Mobile' : 'ðŸ’» PC';
     const duree = Math.round(parseFloat(tokens['response-time'](req, res)) || 0);
 
     return `[${heure}] ${appareil} | ${decrireStatut(res.statusCode)} | ${nommerRoute(req.originalUrl)} → ${req.method} ${req.originalUrl.split('?')[0]} (${duree} ms)`;
@@ -131,6 +131,14 @@ app.use((req, res, next) => {
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Images de l'application VirtScan (dossier /apk à la racine)
+app.use('/apk', function (req, res, next) {
+    if (/\.apk$/i.test(req.path)) {
+        return res.redirect('https://github.com/ivanipote/virt_tech/releases/latest/download/VirtScan1.apk');
+    }
+    next();
+}, express.static(path.join(__dirname, 'apk')));
+
 // ==========================================
 // ROUTES DU SITE
 // ==========================================
@@ -138,7 +146,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Accueil avec compteur
 app.get('/', (req, res) => {
     compteurVisitesAccueil++;
-    console.log(`👀 Visite n°${compteurVisitesAccueil} sur l'accueil (alerte à 5)`);
+    console.log(`ðŸ‘€ Visite n°${compteurVisitesAccueil} sur l'accueil (alerte à 5)`);
     if (compteurVisitesAccueil >= 5) {
         envoyerAlerteVisites(compteurVisitesAccueil);
         compteurVisitesAccueil = 0;
@@ -153,6 +161,7 @@ app.get('/historique', page('historique.html'));
 app.get('/cours', chargerUtilisateur, exigerConnexion, page('cours.html'));
 app.get('/admin-cours', page('admin-cours.html'));
 app.get('/demo-login', (req, res) => res.redirect('/demo-login/register.html'));
+app.get('/virtscan', (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtscan.html')));
 app.get('/inscription', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'inscription.html')));
 app.get('/connexion', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'connexion.html')));
 app.get('/verification', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'verification.html')));
@@ -221,37 +230,37 @@ app.use((req, res) => {
 // ==========================================
 app.use((err, req, res, next) => {
     if (err.type === 'entity.too.large') {
-        console.warn(`⚠️  Contenu trop volumineux refusé : ${req.method} ${req.originalUrl}`);
+        console.warn(`⚠ï¸  Contenu trop volumineux refusé : ${req.method} ${req.originalUrl}`);
         return res.status(413).json({ succes: false, message: "Contenu trop volumineux." });
     }
     if (err.type === 'entity.parse.failed') {
-        console.warn(`⚠️  JSON invalide reçu : ${req.method} ${req.originalUrl}`);
+        console.warn(`⚠ï¸  JSON invalide reçu : ${req.method} ${req.originalUrl}`);
         return res.status(400).json({ succes: false, message: "Requête invalide." });
     }
-    console.error(`❌ Erreur inattendue sur ${req.method} ${req.originalUrl} :`, err);
+    console.error(`âŒ Erreur inattendue sur ${req.method} ${req.originalUrl} :`, err);
     res.status(500).json({ succes: false, message: "Erreur serveur." });
 });
 
 // Erreurs qui ne passent par aucune route : on les écrit clairement au lieu de planter en silence
 process.on('unhandledRejection', (raison) => {
-    console.error('❌ Promesse rejetée non gérée :', raison);
+    console.error('âŒ Promesse rejetée non gérée :', raison);
 });
 process.on('uncaughtException', (erreur) => {
-    console.error('❌ Exception non interceptée :', erreur);
+    console.error('âŒ Exception non interceptée :', erreur);
 });
 
 // ==========================================
 // DÉMARRAGE
 // ==========================================
 initDB().then(() => {
-    console.log('🗄️  Base de données prête.');
+    console.log('ðŸ—„ï¸  Base de données prête.');
 
     // Purge des échanges IA de plus de 90 jours (au démarrage, puis 1 fois par jour)
     const { purger } = require('./services/iaEchangeService');
     const purgerEchanges = () => {
         purger(90)
-            .then((n) => { if (n > 0) console.log(`🧹 ${n} échange(s) IA de plus de 90 jours supprimé(s).`); })
-            .catch((e) => console.error('❌ Purge des échanges IA impossible :', e.message));
+            .then((n) => { if (n > 0) console.log(`ðŸ§¹ ${n} échange(s) IA de plus de 90 jours supprimé(s).`); })
+            .catch((e) => console.error('âŒ Purge des échanges IA impossible :', e.message));
     };
     purgerEchanges();
     setInterval(purgerEchanges, 24 * 60 * 60 * 1000).unref();
@@ -262,9 +271,9 @@ initDB().then(() => {
 
     // Astuces de démarrage signées VirtTech (ajoutées une seule fois)
     require('./services/astucesSeed').semer()
-        .then(() => console.log('💡 Astuces de démarrage vérifiées.'))
-        .catch((e) => console.error('❌ Astuces de démarrage impossibles :', e.message));
+        .then(() => console.log('ðŸ’¡ Astuces de démarrage vérifiées.'))
+        .catch((e) => console.error('âŒ Astuces de démarrage impossibles :', e.message));
 }).catch((e) => {
-    console.error('❌ Impossible de démarrer : la base de données ne répond pas :', e.message);
+    console.error('âŒ Impossible de démarrer : la base de données ne répond pas :', e.message);
     process.exit(1);
 });
