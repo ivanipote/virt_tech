@@ -134,7 +134,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Images de l'application VirtScan (dossier /apk à la racine)
 app.use('/apk', function (req, res, next) {
     if (/\.apk$/i.test(req.path)) {
-        return res.redirect('https://github.com/ivanipote/virt_tech/releases/latest/download/VirtScan1.apk');
+        return res.redirect('https://github.com/ivanipote/virt_tech/releases/download/V.001/VirtScan1.apk');
     }
     next();
 }, express.static(path.join(__dirname, 'apk')));
