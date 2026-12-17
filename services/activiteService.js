@@ -1,7 +1,7 @@
 const { pool } = require('../database');
 
 // Slugs autorisés : ils doivent correspondre aux data-slug du HTML
-const SLUGS = ['virtdev', 'arborescence', 'erreurs', 'corriger', 'balises', 'structure', 'deepseek', 'apikey', 'tarifs'];
+const SLUGS = ['virtdev', 'arborescence', 'erreurs', 'corriger', 'balises', 'structure', 'deepseek', 'apikey', 'tarifs', 'virtscan'];
 
 function erreur(status, message) {
     const err = new Error(message);

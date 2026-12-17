@@ -297,3 +297,17 @@ CREATE TABLE IF NOT EXISTS conversations (
 );
 
 CREATE INDEX IF NOT EXISTS idx_conversations_user ON conversations (user_id, maj_le DESC);
+
+
+-- =====================================================================
+-- Téléchargements : clics sur le bouton « Télécharger VirtScan »
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS telechargements (
+    id SERIAL PRIMARY KEY,
+    source VARCHAR(40) NOT NULL DEFAULT 'virtscan',
+    ip_hash CHAR(64),
+    user_agent VARCHAR(255),
+    cree_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_telechargements_date ON telechargements (cree_le);
