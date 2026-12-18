@@ -210,9 +210,11 @@ app.use('/l/:slug', sitesRoutes.servir);
 // Compteur de clics « Run » de la page Historique
 const activitesRoutes = require('./routes/activites');
 const telechargementsRoutes = require('./routes/telechargements');
+const convertirRoutes = require('./routes/convertir');
 const telechargerRoutes = require('./routes/telecharger');
 app.use('/api/activites', activitesRoutes);
 app.use('/api/telechargements', telechargementsRoutes);
+app.use('/api/convertir', convertirRoutes);
 app.use('/telecharger', telechargerRoutes);
 
 // Assistant IA (mode texte)

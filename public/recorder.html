@@ -485,13 +485,13 @@
     let enPause = false;
     let urlTelechargement = null;
 
-    function nomFichier() {
+    function nomFichier(ext) {
         const d = new Date();
-        const ext = (enregistreur && /mp4/i.test(enregistreur.mimeType || '')) ? 'mp4' : 'webm';
+        const extension = ext || ((enregistreur && /mp4/i.test(enregistreur.mimeType || '')) ? 'mp4' : 'webm');
 
         return 'virttech-video-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') +
             String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') +
-            String(d.getMinutes()).padStart(2, '0') + String(d.getSeconds()).padStart(2, '0') + '.' + ext;
+            String(d.getMinutes()).padStart(2, '0') + String(d.getSeconds()).padStart(2, '0') + '.' + extension;
     }
 
     function nettoyer() {
@@ -519,12 +519,12 @@
         if (urlTelechargement) { URL.revokeObjectURL(urlTelechargement); urlTelechargement = null; }
     }
 
-    function telecharger(blob) {
+    function telecharger(blob, ext) {
         urlTelechargement = URL.createObjectURL(blob);
 
         const a = document.createElement('a');
         a.href = urlTelechargement;
-        a.download = nomFichier();
+        a.download = nomFichier(ext);
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -639,19 +639,37 @@
             if (e.data && e.data.size > 0) morceaux.push(e.data);
         };
 
-        enregistreur.onstop = function () {
-            const blob = new Blob(morceaux, { type: (enregistreur && enregistreur.mimeType) || 'video/webm' });
+        enregistreur.onstop = async function () {
+            const type = (enregistreur && enregistreur.mimeType) || 'video/webm';
+            const blob = new Blob(morceaux, { type });
+            const mo = (blob.size / (1024 * 1024)).toFixed(1).replace('.', ',');
 
             nettoyer();
-
-            // On envoie directement dans Téléchargements — aucun aperçu.
-            telecharger(blob);
 
             enCours.hidden = true;
             resultat.hidden = false;
 
-            const mo = (blob.size / (1024 * 1024)).toFixed(1).replace('.', ',');
-            texteResultat.textContent = 'Envoyée dans ton dossier Téléchargements (' + mo + ' Mo).';
+            // On passe toujours par le serveur : même en MP4, la sortie du
+            // navigateur est « fragmentée » (pas de durée, pas de miniature).
+            // ffmpeg la remet dans un MP4 standard, lisible par les téléphones.
+            texteResultat.textContent = 'Finalisation de la vidéo en MP4… (quelques secondes)';
+
+            try {
+                const reponse = await fetch('/api/convertir', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/octet-stream' },
+                    body: blob
+                });
+
+                if (!reponse.ok) throw new Error('conversion');
+
+                const mp4 = await reponse.blob();
+                telecharger(mp4, 'mp4');
+                texteResultat.textContent = 'MP4 prêt dans Téléchargements — lisible, avec miniature et son (' + mo + ' Mo).';
+            } catch (e) {
+                telecharger(blob, /mp4/i.test(type) ? 'mp4' : 'webm');
+                texteResultat.textContent = 'Vidéo enregistrée (' + (/mp4/i.test(type) ? 'MP4' : 'WebM') + ', ' + mo + ' Mo) — finalisation MP4 indisponible.';
+            }
         };
 
         flux.getVideoTracks()[0].addEventListener('ended', function () {
