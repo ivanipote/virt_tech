@@ -34,7 +34,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 let texte;
 
                 if (code) {
-                    texte = code.textContent;
+                    // On retire les numéros de ligne du texte copié
+                    const copie = code.cloneNode(true);
+                    copie.querySelectorAll('.num-ligne').forEach(function (n) { n.remove(); });
+                    texte = copie.textContent;
                 } else {
                     const copie = bloc.cloneNode(true);
                     copie.querySelectorAll('.btn-copier-code').forEach(function (b) { b.remove(); });
@@ -67,6 +70,31 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function ajouterNumerosLigne() {
+        contenu.querySelectorAll('pre.bloc-code').forEach(function (bloc) {
+            const code = bloc.querySelector('code');
+            if (!code) return;
+            if (!/language-text/.test(code.className)) return;   // seulement les prompts
+            if (code.querySelector('.ligne-code')) return;
+
+            const lignes = code.textContent.split('\n');
+            code.innerHTML = '';
+
+            lignes.forEach(function (texte, i) {
+                const span = document.createElement('span');
+                span.className = 'ligne-code';
+
+                const numero = document.createElement('span');
+                numero.className = 'num-ligne';
+                numero.setAttribute('aria-hidden', 'true');
+                numero.textContent = String(i + 1);
+
+                span.append(numero, document.createTextNode(texte.length ? texte : ' '));
+                code.appendChild(span);
+            });
+        });
+    }
+
     function ouvrirSlide(slug) {
         fetch('/api/cours/' + encodeURIComponent(slug) + '/vue', { method: 'POST' })
             .catch(function () { /* compteur non bloquant */ });
@@ -87,6 +115,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 contenu.scrollTop = 0;
                 colorerCode();
                 ajouterBoutonsCopier();
+                ajouterNumerosLigne();
             })
             .catch(function (e) {
                 titre.textContent = 'Erreur';

@@ -200,3 +200,25 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* =========================================
+   BLOCS DE TEXTE (prompts) : numéros de ligne
+   ========================================= */
+pre.bloc-code code.language-text { display: block; }
+
+pre.bloc-code .ligne-code {
+    display: block;
+    position: relative;
+    padding-left: 2.4em;
+    min-height: 1.45em;
+}
+
+pre.bloc-code .num-ligne {
+    position: absolute;
+    left: 0;
+    width: 1.7em;
+    text-align: right;
+    color: #6f8391;
+    user-select: none;
+    pointer-events: none;
+}
