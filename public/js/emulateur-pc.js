@@ -375,14 +375,19 @@ document.addEventListener("DOMContentLoaded", function() {
         };
     }
 
+    let revisionLocale = 0;
+    let envoiEnCours = false;
+
     function sauvegarder() {
         if (!projetActif) return;
 
+        revisionLocale++;
         ecrireStockage(cleDonnees(projetActif), donneesActuelles());
 
         const p = projetParId(projetActif);
         if (p) {
             p.maj = new Date().toISOString();
+            p.modifie = true;
             ecrireIndex();
         }
 
@@ -495,6 +500,9 @@ document.addEventListener("DOMContentLoaded", function() {
         const p = projetParId(id);
         if (!p || !uid) return;
 
+        const revision = revisionLocale;
+        envoiEnCours = true;
+
         const donnees = (id === projetActif) ? donneesActuelles() : lireStockage(cleDonnees(id), null);
         if (!donnees) return;
 
@@ -509,7 +517,11 @@ document.addEventListener("DOMContentLoaded", function() {
             const data = await reponse.json().catch(function () { return {}; });
 
             if (reponse.ok && data.succes && data.projet) {
-                p.maj = data.projet.maj_le || p.maj;
+                p.majServeur = data.projet.maj_le || p.majServeur;
+                envoiEnCours = false;
+
+                if (revision === revisionLocale) p.modifie = false;
+
                 ecrireIndex();
                 return;
             }
@@ -520,26 +532,39 @@ document.addEventListener("DOMContentLoaded", function() {
         } catch (e) {
             // hors ligne : le local reste la référence
         }
+
+        envoiEnCours = false;
     }
 
     // Aligne le projet local sur la version du compte quand elle est plus récente
     async function rafraichirDepuisServeur(id, appliquer) {
+        if (id === projetActif && (envoiEnCours || (projetParId(id) || {}).modifie)) {
+            return false; // un travail local attend d'être envoyé : on ne l'écrase pas
+        }
+
         const distant = await lireProjetServeur(id);
         if (!distant) return false;
 
         const p = projetParId(id);
         const local = lireStockage(cleDonnees(id), null);
 
+        const derniereServeurConnue = p && p.majServeur ? new Date(p.majServeur).getTime() : 0;
         const majLocale = p && p.maj ? new Date(p.maj).getTime() : 0;
         const majDistante = distant.maj_le ? new Date(distant.maj_le).getTime() : 0;
 
-        if (!local || majDistante > majLocale) {
+        const serveurPlusRecent = derniereServeurConnue
+            ? majDistante > derniereServeurConnue
+            : majDistante > majLocale;
+
+        if (!local || serveurPlusRecent) {
             ecrireStockage(cleDonnees(id), distant.donnees);
 
             if (p) {
                 p.maj = distant.maj_le || p.maj;
+                p.majServeur = distant.maj_le || p.majServeur;
                 p.nom = distant.nom || p.nom;
                 p.entree = distant.entree || p.entree;
+                p.modifie = false;
                 ecrireIndex();
             }
 
@@ -1648,7 +1673,8 @@ document.addEventListener("DOMContentLoaded", function() {
             const cible = resoudreChemin(base, m[1]);
             if (!cible || files[cible] === undefined) return tag;
             const baseCss = cible.indexOf('/') !== -1 ? cible.slice(0, cible.lastIndexOf('/')) : "";
-            return '<style>\n' + remplacerMedias(files[cible], baseCss) + '\n</style>';
+            const css = remplacerMedias(String(files[cible]), baseCss).replace(/<\/style/gi, '<\\/style');
+            return '<style>\n' + css + '\n</style>';
         });
 
         html = html.replace(/<script\b([^>]*)><\/script>/gi, function (tag, attrs) {
@@ -1656,7 +1682,9 @@ document.addEventListener("DOMContentLoaded", function() {
             if (!m) return tag;
             const cible = resoudreChemin(base, m[1]);
             if (!cible || files[cible] === undefined) return tag;
-            return '<script>\n' + files[cible] + '\n</script>';
+            // Le JS peut contenir la chaîne "</script" (ex. innerHTML) : on l'échappe
+            const js = String(files[cible]).replace(/<\/script/gi, '<\\/script');
+            return '<script>\n' + js + '\n</script>';
         });
 
         html = remplacerMedias(html, base);
