@@ -79,11 +79,16 @@ router.post('/', function (req, res) {
             return res.status(400).json({ succes: false, message: "Aucune vidéo reçue." });
         }
 
+        // Encodage le plus compatible possible avec les téléphones :
+        // H.264 Main, niveau 4.0, débit fixe d'images, AAC 44.1 kHz
         const args = [
             '-y', '-i', entree,
+            '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2',
             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23',
             '-pix_fmt', 'yuv420p',
-            '-c:a', 'aac', '-b:a', '128k',
+            '-profile:v', 'main', '-level', '4.0',
+            '-fps_mode', 'cfr', '-r', '30',
+            '-c:a', 'aac', '-b:a', '128k', '-ar', '44100',
             '-movflags', '+faststart',
             sortie
         ];
