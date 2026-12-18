@@ -286,3 +286,28 @@
 
 /* L'attribut hidden doit l'emporter sur le display:flex (sinon le décompte reste visible) */
 .rec-boite [hidden] { display: none !important; }
+
+/* =========================================
+   BOUTON D'INSTALLATION (PWA)
+   ========================================= */
+.rec-installer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px;
+    border-radius: 11px;
+    border: 1.5px solid rgba(212, 175, 55, .55);
+    background: rgba(212, 175, 55, .12);
+    color: #D4AF37;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: .78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.rec-installer:hover { background: #D4AF37; color: #161F27; }
+.rec-installer[hidden] { display: none; }

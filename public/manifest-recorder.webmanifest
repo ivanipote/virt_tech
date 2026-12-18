@@ -1,0 +1,17 @@
+{
+    "name": "Recorder VirtTech",
+    "short_name": "Recorder",
+    "description": "Enregistreur d'écran VirtTech : crée tes tutoriels en un clic.",
+    "lang": "fr",
+    "start_url": "/recorder",
+    "scope": "/recorder",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#161F27",
+    "theme_color": "#161F27",
+    "icons": [
+        { "src": "/icons/recorder-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/icons/recorder-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/icons/recorder-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

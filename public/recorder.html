@@ -8,6 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest-recorder.webmanifest">
+<meta name="theme-color" content="#161F27">
+<link rel="icon" type="image/png" href="/icons/recorder-192.png">
+<link rel="apple-touch-icon" href="/icons/recorder-192.png">
 <link rel="stylesheet" href="/css/recorder.css">
 <style>
     html, body {
@@ -169,10 +173,44 @@
         <div class="rec-decompte" id="recDecompteVoile" hidden><span>3</span></div>
     </div>
 
+    <button type="button" id="recInstaller" class="rec-installer" hidden>
+        <i class="fa-solid fa-download"></i> Installer sur le PC
+    </button>
+
     <p class="rec-page-aide">
         <strong>Astuce :</strong> garde cette fenêtre ouverte. Dès que l'enregistrement s'arrête, la vidéo part automatiquement sur ton PC.
     </p>
 </div>
+
+<script>
+(function () {
+    'use strict';
+
+    // ---------- Installation de l'application (PWA) ----------
+    let inviteInstallation = null;
+    const boutonInstaller = document.getElementById('recInstaller');
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        inviteInstallation = e;
+        if (boutonInstaller) boutonInstaller.hidden = false;
+    });
+
+    if (boutonInstaller) {
+        boutonInstaller.addEventListener('click', async function () {
+            if (!inviteInstallation) return;
+            inviteInstallation.prompt();
+            try { await inviteInstallation.userChoice; } catch (e) { /* rien */ }
+            inviteInstallation = null;
+            boutonInstaller.hidden = true;
+        });
+    }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw-recorder.js', { scope: '/recorder' }).catch(function () { /* rien */ });
+    }
+})();
+</script>
 
 <script>
 (function () {
