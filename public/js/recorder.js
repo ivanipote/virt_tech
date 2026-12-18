@@ -287,7 +287,14 @@
             const alerteAudio = document.getElementById('recAudioAlerte');
             if (alerteAudio) alerteAudio.hidden = fluxFinal.getAudioTracks().length > 0;
 
-            const candidats = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+            const candidats = [
+                'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+                'video/mp4;codecs=avc1',
+                'video/mp4',
+                'video/webm;codecs=vp9,opus',
+                'video/webm;codecs=vp8,opus',
+                'video/webm'
+            ];
             const type = candidats.find(function (t) { return MediaRecorder.isTypeSupported(t); }) || '';
 
             try {
@@ -380,7 +387,7 @@
 
             const a = document.createElement('a');
             a.href = urlVideo;
-            a.download = 'virttech-tuto-' + horodatage + '.webm';
+            a.download = 'virttech-tuto-' + horodatage + ((enregistreur && /mp4/i.test(enregistreur.mimeType || '')) ? '.mp4' : '.webm');
             document.body.appendChild(a);
             a.click();
             a.remove();
