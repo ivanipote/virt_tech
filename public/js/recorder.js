@@ -355,7 +355,18 @@
         }
 
         // ---------- Événements ----------
-        bouton.addEventListener('click', ouvrir);
+        bouton.addEventListener('click', function () {
+            // Ouvre une fenêtre dédiée : l'enregistrement survit à la navigation
+            const fenetre = window.open('/recorder', 'virttech-recorder', 'width=470,height=720,menubar=no,toolbar=no,location=no,status=no');
+
+            if (fenetre) {
+                fenetre.focus();
+                return;
+            }
+
+            // Popup bloquée : on garde le panneau intégré
+            ouvrir();
+        });
         document.getElementById('recFermer').addEventListener('click', fermer);
         voile.addEventListener('click', function (e) { if (e.target === voile) fermer(); });
         document.addEventListener('keydown', function (e) {

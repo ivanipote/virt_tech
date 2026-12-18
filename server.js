@@ -162,6 +162,7 @@ app.get('/cours', chargerUtilisateur, exigerConnexion, page('cours.html'));
 app.get('/admin-cours', page('admin-cours.html'));
 app.get('/demo-login', (req, res) => res.redirect('/demo-login/register.html'));
 app.get('/virtscan', (req, res) => res.sendFile(path.join(__dirname, 'public', 'virtscan.html')));
+app.get('/recorder', (req, res) => res.sendFile(path.join(__dirname, 'public', 'recorder.html')));
 app.get('/inscription', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'inscription.html')));
 app.get('/connexion', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'connexion.html')));
 app.get('/verification', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth', 'verification.html')));
