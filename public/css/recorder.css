@@ -1,0 +1,285 @@
+/* =========================================
+   RECORDER — bouton dans la bannière + surcouche
+   ========================================= */
+.btn-recorder {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    background: rgba(22, 31, 39, .55);
+    color: #fff;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    transition: background .2s, border-color .2s, transform .2s;
+}
+
+.btn-recorder i { color: #e74c3c; font-size: .8rem; }
+
+.btn-recorder:hover {
+    background: rgba(212, 175, 55, .25);
+    border-color: rgba(212, 175, 55, .7);
+    transform: translateY(-2px);
+}
+
+/* ---------- Surcouche ---------- */
+.rec-voile {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 18, 24, .64);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 200;
+}
+
+.rec-voile.ouvert { display: flex; }
+
+.rec-boite {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    color: #161F27;
+    border-radius: 20px;
+    padding: 22px 20px 20px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+    font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    animation: rec-monte .22s ease-out both;
+}
+
+@keyframes rec-monte {
+    from { transform: translateY(16px) scale(.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+.rec-x {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: none;
+    background: #f1f4f6;
+    color: #3F4C55;
+    cursor: pointer;
+}
+
+.rec-x:hover { background: #e2e8ec; color: #161F27; }
+
+.rec-tete {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 16px;
+    padding-right: 30px;
+}
+
+.rec-rond {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fdf3f2;
+    color: #e74c3c;
+    font-size: .9rem;
+}
+
+.rec-tete h3 { font-size: 1rem; margin: 0 0 3px; letter-spacing: -.01em; }
+
+.rec-tete p {
+    font-size: .74rem;
+    color: #7b8891;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Options */
+.rec-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8ec;
+    border-radius: 11px;
+    margin-bottom: 8px;
+    font-size: .78rem;
+    color: #3F4C55;
+    cursor: pointer;
+}
+
+.rec-option > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.rec-option i { color: #D4AF37; font-size: .78rem; }
+
+.rec-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #D4AF37;
+    cursor: pointer;
+}
+
+.rec-option select {
+    padding: 6px 9px;
+    border: 1px solid #e2e8ec;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: .74rem;
+    color: #161F27;
+    background: #fff;
+    cursor: pointer;
+}
+
+.rec-aide {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: .7rem;
+    color: #7b8891;
+    line-height: 1.5;
+    margin: 10px 0 14px;
+}
+
+.rec-aide i { color: #D4AF37; margin-top: 2px; }
+
+.rec-demarrer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px;
+    border: none;
+    border-radius: 11px;
+    background: #161F27;
+    color: #fff;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.rec-demarrer:hover { background: #D4AF37; color: #161F27; }
+
+/* En cours */
+.rec-chrono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 16px;
+    border-radius: 13px;
+    background: #161F27;
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 12px;
+}
+
+.rec-point {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #e74c3c;
+    animation: rec-pulse 1.2s infinite;
+}
+
+@keyframes rec-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .35; transform: scale(.8); }
+}
+
+.rec-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+.rec-btn {
+    flex: 1;
+    min-width: 110px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8ec;
+    background: #fff;
+    color: #3F4C55;
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s;
+}
+
+.rec-btn:hover { border-color: #D4AF37; color: #161F27; }
+
+.rec-btn.rec-stop {
+    background: #c0392b;
+    border-color: #c0392b;
+    color: #fff;
+}
+
+.rec-btn.rec-stop:hover { background: #a93226; }
+
+/* Résultat */
+.rec-resultat video {
+    width: 100%;
+    max-height: 42vh;
+    border-radius: 12px;
+    background: #000;
+    margin-bottom: 12px;
+    display: block;
+}
+
+/* Décompte */
+.rec-decompte {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: rgba(12, 18, 24, .88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+}
+
+.rec-decompte span {
+    font-size: 4.5rem;
+    font-weight: 800;
+    color: #D4AF37;
+    animation: rec-compte .9s ease-out;
+}
+
+@keyframes rec-compte {
+    from { transform: scale(.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 560px) {
+    .btn-recorder { top: 10px; right: 10px; padding: 7px 11px; font-size: .68rem; }
+    .rec-boite { padding: 18px 15px 16px; }
+    .rec-actions { flex-direction: column; }
+    .rec-btn { min-width: 0; }
+}
