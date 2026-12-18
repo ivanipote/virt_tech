@@ -311,3 +311,20 @@
 
 .rec-installer:hover { background: #D4AF37; color: #161F27; }
 .rec-installer[hidden] { display: none; }
+
+.rec-audio {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 0 0 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #fdf3f2;
+    border: 1px solid #f0c9c4;
+    color: #c0392b;
+    font-size: .68rem;
+    line-height: 1.5;
+}
+
+.rec-audio i { margin-top: 2px; }
+.rec-audio[hidden] { display: none; }

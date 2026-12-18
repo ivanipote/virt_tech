@@ -63,6 +63,7 @@
                     <p class="rec-aide">
                         <i class="fa-solid fa-circle-info"></i>
                         Une fenêtre du navigateur s'ouvrira : choisis <strong>tout l'écran</strong>, une <strong>fenêtre</strong> ou un <strong>onglet</strong>.
+                        Pour le <strong>son de l'ordinateur</strong> (Windows) : prends un <strong>onglet</strong> et coche « Partager l'audio de l'onglet ».
                     </p>
 
                     <button type="button" class="rec-demarrer" id="recDemarrer">
@@ -84,6 +85,11 @@
                             <i class="fa-solid fa-stop"></i> Arrêter
                         </button>
                     </div>
+
+                    <p class="rec-audio" id="recAudioAlerte" hidden>
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        Aucun son capté. Pour le son de l'ordinateur (Windows) : choisis <strong>un onglet</strong> et coche « Partager l'audio de l'onglet ».
+                    </p>
 
                     <p class="rec-aide">L'enregistrement continue même si cette fenêtre est fermée. Reviens ici pour l'arrêter.</p>
                 </div>
@@ -244,6 +250,9 @@
             if (micro && fluxMicro) {
                 try {
                     audioContexte = new (window.AudioContext || window.webkitAudioContext)();
+                    if (audioContexte.state === 'suspended') {
+                        try { await audioContexte.resume(); } catch (e) { /* rien */ }
+                    }
                     const destination = audioContexte.createMediaStreamDestination();
 
                     [...flux.getAudioTracks(), ...fluxMicro.getAudioTracks()].forEach(function (piste) {
@@ -259,6 +268,9 @@
                     fluxFinal = flux;
                 }
             }
+
+            const alerteAudio = document.getElementById('recAudioAlerte');
+            if (alerteAudio) alerteAudio.hidden = fluxFinal.getAudioTracks().length > 0;
 
             const candidats = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
             const type = candidats.find(function (t) { return MediaRecorder.isTypeSupported(t); }) || '';
