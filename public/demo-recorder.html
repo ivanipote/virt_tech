@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — Recorder VirtTech (6 modèles)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        background: #eef2f4;
+        color: #161F27;
+        padding: 22px 16px 60px;
+    }
+
+    .intro {
+        max-width: 1100px;
+        margin: 0 auto 24px;
+    }
+
+    .intro h1 { font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: 6px; }
+    .intro p { font-size: .82rem; color: #5b6b76; line-height: 1.6; max-width: 620px; }
+
+    .grille {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+
+    @media (min-width: 860px) {
+        .grille { grid-template-columns: 1fr 1fr; }
+    }
+
+    .modele { display: flex; flex-direction: column; gap: 10px; }
+
+    .etiquette {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: #5b6b76;
+    }
+
+    .etiquette span {
+        width: 22px; height: 22px;
+        border-radius: 50%;
+        background: #161F27;
+        color: #D4AF37;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .68rem;
+    }
+
+    .cadre {
+        border-radius: 20px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 380px;
+        box-shadow: 0 18px 44px rgba(16, 24, 32, .14);
+    }
+
+    /* ---------- Pièces communes ---------- */
+    .r-entete { display: flex; align-items: center; gap: 12px; }
+
+    .r-logo {
+        width: 40px; height: 40px;
+        border-radius: 12px;
+        overflow: hidden;
+        flex: none;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    .r-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .r-entete h2 { font-size: 1.02rem; letter-spacing: -.02em; }
+
+    .r-entete p {
+        font-size: .7rem;
+        opacity: .65;
+        line-height: 1.45;
+        margin-top: 2px;
+    }
+
+    .r-options { display: flex; flex-direction: column; gap: 9px; }
+
+    .r-toggle {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        user-select: none;
+        transition: background .2s;
+    }
+
+    .r-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+    .r-lib { flex: 1; min-width: 0; }
+
+    .r-lib strong {
+        display: block;
+        font-size: .78rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .r-lib small {
+        display: block;
+        font-size: .64rem;
+        opacity: .6;
+        line-height: 1.4;
+        margin-top: 1px;
+    }
+
+    .r-switch {
+        flex: none;
+        position: relative;
+        width: 40px;
+        height: 22px;
+        border-radius: 20px;
+        background: #b8c4cc;
+        transition: background .2s;
+    }
+
+    .r-switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .2s;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    }
+
+    .r-toggle input:checked + .r-switch { background: #2e7d32; }
+    .r-toggle input:checked + .r-switch::after { transform: translateX(18px); }
+
+    .r-toggle input:focus-visible + .r-switch { outline: 2px solid #D4AF37; outline-offset: 2px; }
+
+    .r-qualite {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 12px;
+    }
+
+    .r-qualite select {
+        padding: 6px 9px;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: .72rem;
+        border: 1px solid currentColor;
+        background: transparent;
+        color: inherit;
+    }
+
+    .r-btn {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 13px;
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform .2s, background .2s, color .2s;
+    }
+
+    .r-btn:hover { transform: translateY(-1px); }
+
+    .r-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: .64rem;
+        line-height: 1.5;
+        opacity: .65;
+    }
+
+    .r-note i { margin-top: 2px; }
+
+    /* =========================================================
+       DÉMO 1 — Nuit dorée (VirtTech)
+       ========================================================= */
+    .t-nuit {
+        background: linear-gradient(160deg, #1b2833 0%, #161F27 60%, #131b22 100%);
+        color: #fff;
+        border: 1px solid rgba(212, 175, 55, .35);
+    }
+
+    .t-nuit .r-logo { background: rgba(255, 255, 255, .06); }
+
+    .t-nuit .r-toggle { background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); }
+
+    .t-nuit .r-toggle:hover { background: rgba(212, 175, 55, .08); }
+
+    .t-nuit .r-qualite { background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); }
+
+    .t-nuit .r-btn { background: #D4AF37; color: #161F27; }
+
+    .t-nuit .r-btn:hover { background: #e6c455; }
+
+    .t-nuit .r-switch { background: rgba(255, 255, 255, .18); }
+
+    /* =========================================================
+       DÉMO 2 — Papier (clair, minimal)
+       ========================================================= */
+    .t-papier {
+        background: #ffffff;
+        color: #111;
+        border: 1px solid #e5e5e5;
+    }
+
+    .t-papier .r-logo { background: #f4f4f4; }
+
+    .t-papier .r-toggle { background: #fafafa; border: 1px solid #ececec; }
+
+    .t-papier .r-toggle:hover { background: #f2f2f2; }
+
+    .t-papier .r-qualite { background: #fafafa; border: 1px solid #ececec; }
+
+    .t-papier .r-btn { background: #111; color: #fff; }
+
+    .t-papier .r-btn:hover { background: #000; }
+
+    .t-papier .r-switch { background: #d5d5d5; }
+
+    .t-papier .r-toggle input:checked + .r-switch { background: #111; }
+
+    /* =========================================================
+       DÉMO 3 — Enregistrement (rouge, centré)
+       ========================================================= */
+    .t-rouge {
+        background: #1c1c1e;
+        color: #f2f2f7;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 14px;
+    }
+
+    .t-rouge .r-entete { flex-direction: column; gap: 8px; }
+
+    .t-rouge .r-logo { width: 54px; height: 54px; border-radius: 50%; background: rgba(255, 255, 255, .06); }
+
+    .t-rouge .r-options { width: 100%; }
+
+    .t-rouge .r-options .r-toggle { background: rgba(255, 255, 255, .05); }
+
+    .t-rouge .r-options .r-qualite { background: rgba(255, 255, 255, .05); }
+
+    .t-rouge .r-btn {
+        width: 76px;
+        height: 76px;
+        padding: 0;
+        border-radius: 50%;
+        background: #ff3b30;
+        color: #fff;
+        font-size: 0;
+        position: relative;
+        flex-direction: column;
+        margin-top: 4px;
+    }
+
+    .t-rouge .r-btn::before {
+        content: "";
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .t-rouge .r-btn:hover { background: #ff4f45; }
+
+    .t-rouge .r-switch { background: rgba(255, 255, 255, .2); }
+
+    .t-rouge .r-toggle input:checked + .r-switch { background: #ff3b30; }
+
+    /* =========================================================
+       DÉMO 4 — Compacte (barre / widget)
+       ========================================================= */
+    .t-compact {
+        background: #f5f7f8;
+        color: #161F27;
+        border: 1px solid #e2e8ec;
+        min-height: 0;
+        padding: 14px;
+        gap: 10px;
+        border-radius: 16px;
+    }
+
+    .t-compact .r-entete { gap: 9px; }
+
+    .t-compact .r-logo { width: 30px; height: 30px; border-radius: 9px; background: #fff; border: 1px solid #e2e8ec; }
+
+    .t-compact .r-entete h2 { font-size: .82rem; }
+
+    .t-compact .r-entete p { display: none; }
+
+    .t-compact .r-options {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .t-compact .r-toggle {
+        flex: 1 1 140px;
+        padding: 7px 9px;
+        border-radius: 9px;
+        background: #fff;
+        border: 1px solid #e2e8ec;
+        gap: 8px;
+    }
+
+    .t-compact .r-lib strong { font-size: .7rem; }
+    .t-compact .r-lib small { display: none; }
+
+    .t-compact .r-switch { width: 34px; height: 19px; }
+    .t-compact .r-switch::after { width: 13px; height: 13px; }
+    .t-compact .r-toggle input:checked + .r-switch::after { transform: translateX(15px); }
+
+    .t-compact .r-qualite {
+        flex: 1 1 140px;
+        padding: 7px 9px;
+        background: #fff;
+        border: 1px solid #e2e8ec;
+        border-radius: 9px;
+        font-size: .7rem;
+    }
+
+    .t-compact .r-qualite select { border-color: #e2e8ec; }
+
+    .t-compact .r-btn {
+        margin-top: 2px;
+        padding: 10px;
+        border-radius: 10px;
+        background: #161F27;
+        color: #fff;
+        font-size: .76rem;
+    }
+
+    .t-compact .r-btn:hover { background: #D4AF37; color: #161F27; }
+
+    .t-compact .r-note { font-size: .6rem; }
+
+    /* =========================================================
+       DÉMO 5 — Réglages numérotés (assistant)
+       ========================================================= */
+    .t-etapes {
+        background: #fff;
+        color: #161F27;
+        border: 1px solid #e2e8ec;
+    }
+
+    .t-etapes .r-logo { background: #161F27; border-radius: 12px; }
+
+    .t-etapes .r-options { counter-reset: etape; }
+
+    .t-etapes .r-toggle,
+    .t-etapes .r-qualite {
+        position: relative;
+        padding-left: 38px;
+        background: #f8fafb;
+        border: 1px solid #e9eef2;
+        border-radius: 11px;
+    }
+
+    .t-etapes .r-toggle::before,
+    .t-etapes .r-qualite::before {
+        counter-increment: etape;
+        content: counter(etape);
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 19px;
+        height: 19px;
+        border-radius: 50%;
+        background: #D4AF37;
+        color: #161F27;
+        font-size: .62rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .t-etapes .r-btn { background: #161F27; color: #fff; }
+
+    .t-etapes .r-btn:hover { background: #D4AF37; color: #161F27; }
+
+    .t-etapes .r-toggle input:checked + .r-switch { background: #161F27; }
+
+    /* =========================================================
+       DÉMO 6 — Console technique (monospace)
+       ========================================================= */
+    .t-console {
+        background: #0d1117;
+        color: #c9d1d9;
+        border: 1px solid #30363d;
+        font-family: 'JetBrains Mono', 'Consolas', monospace;
+    }
+
+    .t-console .r-logo { background: #161b22; border: 1px solid #30363d; }
+
+    .t-console .r-entete h2 { font-size: .86rem; color: #58a6ff; }
+
+    .t-console .r-entete p { font-family: 'JetBrains Mono', monospace; font-size: .62rem; }
+
+    .t-console .r-toggle {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        padding: 9px 11px;
+    }
+
+    .t-console .r-lib strong { font-size: .7rem; font-family: 'JetBrains Mono', monospace; }
+
+    .t-console .r-lib small { font-family: 'JetBrains Mono', monospace; font-size: .58rem; }
+
+    .t-console .r-toggle::after {
+        content: "[ ]";
+        font-size: .7rem;
+        color: #8b949e;
+    }
+
+    .t-console .r-toggle:has(input:checked)::after {
+        content: "[x]";
+        color: #3fb950;
+    }
+
+    .t-console .r-switch { display: none; }
+
+    .t-console .r-qualite {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .66rem;
+    }
+
+    .t-console .r-qualite select { font-family: inherit; }
+
+    .t-console .r-btn {
+        background: #238636;
+        color: #fff;
+        border-radius: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .74rem;
+    }
+
+    .t-console .r-btn:hover { background: #2ea043; }
+
+    .t-console .r-note { font-family: 'JetBrains Mono', monospace; font-size: .58rem; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+    <h1>Recorder VirtTech — 6 modèles de fenêtre</h1>
+    <p>Chaque modèle : les <strong>options en interrupteurs</strong>, une consigne claire par réglage, aucune prévisualisation, pas de compteur. Choisis le numéro que tu préfères — dis-moi « modèle 3 » par exemple.</p>
+</div>
+
+<div class="grille" id="grille"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    function ui(theme, titre, sousTitre) {
+        return `
+            <div class="cadre ${theme}">
+                <div class="r-entete">
+                    <span class="r-logo"><img src="/logo.png" alt="Logo VirtTech"></span>
+                    <div>
+                        <h2>${titre}</h2>
+                        <p>${sousTitre}</p>
+                    </div>
+                </div>
+
+                <div class="r-options">
+                    <label class="r-toggle">
+                        <span class="r-lib">
+                            <strong>Micro</strong>
+                            <small>Ta voix — pour commenter.</small>
+                        </span>
+                        <input type="checkbox" checked>
+                        <span class="r-switch"></span>
+                    </label>
+
+                    <label class="r-toggle">
+                        <span class="r-lib">
+                            <strong>Son de l'ordinateur</strong>
+                            <small>Nécessite de partager un onglet sous Windows.</small>
+                        </span>
+                        <input type="checkbox">
+                        <span class="r-switch"></span>
+                    </label>
+
+                    <label class="r-toggle">
+                        <span class="r-lib">
+                            <strong>Décompte 3 secondes</strong>
+                            <small>Un court délai avant de commencer.</small>
+                        </span>
+                        <input type="checkbox" checked>
+                        <span class="r-switch"></span>
+                    </label>
+
+                    <label class="r-qualite">
+                        <span class="r-lib">
+                            <strong>Qualité</strong>
+                            <small>Plus la qualité est haute, plus le fichier est lourd.</small>
+                        </span>
+                        <select>
+                            <option>1080p — Full HD</option>
+                            <option>720p — HD</option>
+                            <option>1440p — 2K</option>
+                        </select>
+                    </label>
+                </div>
+
+                <button type="button" class="r-btn">
+                    <i class="fa-solid fa-circle-dot"></i>
+                    Démarrer l'enregistrement
+                </button>
+
+                <p class="r-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Une fenêtre de ton navigateur s'ouvrira pour choisir l'écran, la fenêtre ou l'onglet à enregistrer.
+                </p>
+            </div>
+        `;
+    }
+
+    const modeles = [
+        ['t-nuit',    '1 — Nuit dorée',   'Recorder VirtTech',      'L\'enregistreur d\'écran de VirtTech, simple et rapide.'],
+        ['t-papier',  '2 — Papier minimal', 'Recorder',             'Enregistre ton écran en un clic.'],
+        ['t-rouge',   '3 — Enregistrement', 'Recorder VirtTech',    'Appuie sur le rond rouge pour commencer.'],
+        ['t-compact', '4 — Compacte',     'Recorder VirtTech',      'Le widget, version courte.'],
+        ['t-etapes',  '5 — Assistant',    'Configurer l\'enregistrement', 'Chaque réglage, étape par étape.'],
+        ['t-console', '6 — Console',      'virttech://recorder',    'Enregistreur d\'écran — mode technique.']
+    ];
+
+    const grille = document.getElementById('grille');
+
+    grille.innerHTML = modeles.map(function (m) {
+        return `
+            <section class="modele">
+                <div class="etiquette"><span>${m[1].split(' ')[0]}</span> ${m[1].replace(/^\d+\s—\s/, '')}</div>
+                ${ui(m[0], m[2], m[3])}
+            </section>
+        `;
+    }).join('');
+})();
+</script>
+
+</body>
+</html>
