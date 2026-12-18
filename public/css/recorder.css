@@ -328,3 +328,8 @@
 
 .rec-audio i { margin-top: 2px; }
 .rec-audio[hidden] { display: none; }
+
+.rec-audio-info {
+    color: #3F4C55 !important;
+    font-weight: 700;
+}

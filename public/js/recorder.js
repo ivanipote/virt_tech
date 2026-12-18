@@ -91,6 +91,8 @@
                         Aucun son capté. Pour le son de l'ordinateur (Windows) : choisis <strong>un onglet</strong> et coche « Partager l'audio de l'onglet ».
                     </p>
 
+                    <p class="rec-aide rec-audio-info" id="recAudioInfo"></p>
+
                     <p class="rec-aide">L'enregistrement continue même si cette fenêtre est fermée. Reviens ici pour l'arrêter.</p>
                 </div>
 
@@ -245,9 +247,14 @@
                 }
             }
 
+            const pistesVideo = flux.getVideoTracks();
+            const pistesSon = flux.getAudioTracks();
+            const pistesMicro = fluxMicro ? fluxMicro.getAudioTracks() : [];
+
             let fluxFinal = flux;
 
-            if (micro && fluxMicro) {
+            // --- Mélange micro + son système (AudioContext) ---
+            if (pistesMicro.length && pistesSon.length) {
                 try {
                     audioContexte = new (window.AudioContext || window.webkitAudioContext)();
                     if (audioContexte.state === 'suspended') {
@@ -255,18 +262,26 @@
                     }
                     const destination = audioContexte.createMediaStreamDestination();
 
-                    [...flux.getAudioTracks(), ...fluxMicro.getAudioTracks()].forEach(function (piste) {
-                        const source = audioContexte.createMediaStreamSource(new MediaStream([piste]));
-                        source.connect(destination);
-                    });
+                    const sourceSon = audioContexte.createMediaStreamSource(flux);
+                    sourceSon.connect(destination);
 
-                    fluxFinal = new MediaStream([
-                        ...flux.getVideoTracks(),
-                        ...destination.stream.getAudioTracks()
-                    ]);
+                    const sourceMicro = audioContexte.createMediaStreamSource(fluxMicro);
+                    sourceMicro.connect(destination);
+
+                    // On garde les références (sinon le moteur audio peut les libérer)
+                    window.__virtAudio = { ctx: audioContexte, son: sourceSon, micro: sourceMicro, dest: destination };
+
+                    fluxFinal = new MediaStream([...pistesVideo, ...destination.stream.getAudioTracks()]);
                 } catch (e) {
-                    fluxFinal = flux;
+                    // Secours : les deux pistes audio brutes, sans mélange
+                    fluxFinal = new MediaStream([...pistesVideo, ...pistesSon, ...pistesMicro]);
                 }
+            } else if (pistesMicro.length) {
+                // Micro seul : pas besoin de mélange
+                fluxFinal = new MediaStream([...pistesVideo, ...pistesMicro]);
+            } else if (pistesSon.length) {
+                // Son système seul : le flux d'origine contient déjà vidéo + audio
+                fluxFinal = new MediaStream([...pistesVideo, ...pistesSon]);
             }
 
             const alerteAudio = document.getElementById('recAudioAlerte');
@@ -305,6 +320,11 @@
                 temps.textContent = '00:00';
 
                 enregistreur.start(1000);
+
+                            const infoAudio = document.getElementById('recAudioInfo');
+                            if (infoAudio) {
+                                infoAudio.innerHTML = 'Audio à l\'enregistrement : micro ' + (pistesMicro.length ? '✓' : '✗') + ' · son système ' + (pistesSon.length ? '✓' : '✗');
+                            }
 
                 options.hidden = true;
                 zoneResultat.hidden = true;
