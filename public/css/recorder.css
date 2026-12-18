@@ -283,3 +283,6 @@
     .rec-actions { flex-direction: column; }
     .rec-btn { min-width: 0; }
 }
+
+/* L'attribut hidden doit l'emporter sur le display:flex (sinon le décompte reste visible) */
+.rec-boite [hidden] { display: none !important; }
