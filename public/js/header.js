@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const PAGES = {
         '/':                    { nom: 'Accueil',      icone: 'fa-house' },
         '/accueil':             { nom: 'Accueil',      icone: 'fa-house' },
-        '/cours':               { nom: 'Cours De Base', icone: 'fa-graduation-cap' },
+        '/cours':               { nom: 'Learn', icone: 'fa-book' },
         '/virtemulator':        { nom: 'VirtEmulator', icone: 'fa-code' },
         '/transformlink':       { nom: 'TransformLink', icone: 'fa-link' },
         '/astuces':             { nom: 'Astuces',      icone: 'fa-lightbulb' },
@@ -97,8 +97,8 @@ document.addEventListener("DOMContentLoaded", function() {
           </li>
           <li>
             <a href="/cours" class="${actifCours}">
-                <span>Cours De Base</span>
-                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Learn</span>
+                <i class="fa-solid fa-book"></i>
             </a>
           </li>
           <li>

@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const icone = document.createElement('div');
             icone.className = 'cours-icone';
-            icone.innerHTML = '<i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>';
+            icone.innerHTML = '<i class="fa-solid fa-book" aria-hidden="true"></i>';
 
             const contenu = document.createElement('div');
             contenu.className = 'cours-contenu';
