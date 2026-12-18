@@ -4,341 +4,532 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Recorder — VirtTech</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest-recorder.webmanifest">
 <meta name="theme-color" content="#161F27">
 <link rel="icon" type="image/png" href="/icons/recorder-192.png">
 <link rel="apple-touch-icon" href="/icons/recorder-192.png">
-<link rel="stylesheet" href="/css/recorder.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-    html, body {
-        height: 100%;
-        margin: 0;
+    :root {
+        --or: #D4AF37;
+        --or-clair: #e6c455;
+        --ombre: #161F27;
+        --texte: #cfd8de;
+        --bord: rgba(255, 255, 255, .09);
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
 
     body {
         font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        background: #161F27;
+        background: linear-gradient(160deg, #1b2833 0%, #161F27 60%, #131b22 100%);
         color: #fff;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 14px;
+        padding: 18px;
+        min-height: 100vh;
     }
 
-    .rec-page {
+    .boite {
         width: 100%;
-        max-width: 430px;
+        max-width: 420px;
+        background: rgba(255, 255, 255, .035);
+        border: 1px solid rgba(212, 175, 55, .35);
+        border-radius: 22px;
+        padding: 24px 20px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 
-    .rec-page .rec-boite {
-        max-width: none;
-    }
+    /* ---------- En-tête ---------- */
+    .entete { display: flex; align-items: center; gap: 12px; }
 
-    .rec-page-titre {
+    .logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .06);
         display: flex;
         align-items: center;
-        gap: 9px;
-        margin-bottom: 12px;
-        padding: 0 2px;
+        justify-content: center;
+        overflow: hidden;
+        flex: none;
     }
 
-    .rec-page-titre i { color: #D4AF37; }
+    .logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-    .rec-page-titre h1 {
-        font-size: .92rem;
-        font-weight: 800;
-        letter-spacing: -.01em;
-        margin: 0;
+    .entete h1 { font-size: 1.05rem; letter-spacing: -.02em; }
+
+    .entete p {
+        font-size: .7rem;
+        color: #9fb0ba;
+        line-height: 1.45;
+        margin-top: 2px;
     }
 
-    .rec-page-titre span {
+    .badge {
         margin-left: auto;
-        font-size: .64rem;
-        color: #8a9aa5;
-        font-weight: 600;
-        letter-spacing: .08em;
+        font-size: .58rem;
+        font-weight: 800;
+        letter-spacing: .12em;
         text-transform: uppercase;
+        color: var(--or);
+        border: 1px solid rgba(212, 175, 55, .4);
+        border-radius: 20px;
+        padding: 3px 8px;
+        white-space: nowrap;
     }
 
-    .rec-page-aide {
-        margin-top: 12px;
-        padding: 0 4px;
+    /* ---------- Options (interrupteurs) ---------- */
+    .options { display: flex; flex-direction: column; gap: 9px; }
+
+    .option {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .04);
+        border: 1px solid var(--bord);
+        cursor: pointer;
+        transition: background .2s;
+    }
+
+    .option:hover { background: rgba(212, 175, 55, .08); }
+
+    .option input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+
+    .libelle { flex: 1; min-width: 0; }
+
+    .libelle strong { display: block; font-size: .78rem; font-weight: 700; line-height: 1.3; }
+
+    .libelle small {
+        display: block;
+        font-size: .64rem;
+        color: #9fb0ba;
+        line-height: 1.4;
+        margin-top: 1px;
+    }
+
+    .switch {
+        flex: none;
+        position: relative;
+        width: 40px;
+        height: 22px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, .18);
+        transition: background .2s;
+    }
+
+    .switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .2s;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    }
+
+    .option input:checked + .switch { background: var(--or); }
+    .option input:checked + .switch::after { transform: translateX(18px); }
+    .option input:focus-visible + .switch { outline: 2px solid var(--or); outline-offset: 2px; }
+
+    .qualite {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .04);
+        border: 1px solid var(--bord);
+    }
+
+    .qualite select {
+        padding: 7px 10px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        background: rgba(0, 0, 0, .25);
+        color: #fff;
+        font-family: inherit;
+        font-size: .72rem;
+        cursor: pointer;
+    }
+
+    /* ---------- Bouton principal ---------- */
+    .demarrer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 13px;
+        background: var(--or);
+        color: var(--ombre);
+        font-family: inherit;
+        font-size: .84rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background .2s, transform .2s;
+    }
+
+    .demarrer:hover { background: var(--or-clair); transform: translateY(-1px); }
+    .demarrer:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .demarrer i { font-size: .8rem; }
+
+    /* ---------- Note ---------- */
+    .note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: .66rem;
+        color: #9fb0ba;
+        line-height: 1.55;
+    }
+
+    .note i { color: var(--or); margin-top: 2px; }
+    .note strong { color: #fff; }
+
+    /* ---------- En cours ---------- */
+    .en-cours { display: flex; flex-direction: column; gap: 12px; }
+
+    .en-cours[hidden],
+    .resultat[hidden],
+    .options[hidden],
+    .demarrer[hidden],
+    .note[hidden],
+    .alerte[hidden] { display: none !important; }
+
+    .banniere {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 13px;
+        background: rgba(231, 76, 60, .1);
+        border: 1px solid rgba(231, 76, 60, .35);
+    }
+
+    .point {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #e74c3c;
+        animation: pulse 1.2s infinite;
+        flex: none;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: .3; transform: scale(.75); }
+    }
+
+    .banniere span { font-size: .82rem; font-weight: 700; }
+
+    .actions { display: flex; gap: 9px; }
+
+    .btn {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 11px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        background: rgba(255, 255, 255, .05);
+        color: #fff;
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s, border-color .2s;
+    }
+
+    .btn:hover { border-color: var(--or); background: rgba(212, 175, 55, .12); }
+
+    .btn.stop { background: #c0392b; border-color: #c0392b; }
+    .btn.stop:hover { background: #a93226; border-color: #a93226; }
+
+    /* ---------- Alerte audio ---------- */
+    .alerte {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: #fdf3f2;
+        border: 1px solid #f0c9c4;
+        color: #c0392b;
         font-size: .68rem;
-        color: #8a9aa5;
         line-height: 1.5;
-        text-align: center;
     }
 
-    .rec-page-aide strong { color: #D4AF37; }
+    .alerte i { margin-top: 2px; }
+
+    .info-audio {
+        font-size: .66rem;
+        color: #9fb0ba;
+        line-height: 1.5;
+    }
+
+    /* ---------- Résultat (aucun aperçu) ---------- */
+    .resultat { display: flex; flex-direction: column; gap: 12px; }
+
+    .valide {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 15px;
+        border-radius: 14px;
+        background: rgba(46, 125, 50, .14);
+        border: 1px solid rgba(46, 125, 50, .4);
+    }
+
+    .valide i {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(46, 125, 50, .2);
+        color: #7ddc8a;
+        font-size: .95rem;
+        flex: none;
+    }
+
+    .valide strong { display: block; font-size: .82rem; color: #fff; }
+    .valide small { display: block; font-size: .68rem; color: #9fb0ba; margin-top: 2px; line-height: 1.4; }
+
+    /* ---------- Décompte ---------- */
+    .decompte {
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        background: rgba(12, 18, 24, .9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+    }
+
+    .decompte[hidden] { display: none !important; }
+
+    .decompte span {
+        font-size: 4.8rem;
+        font-weight: 800;
+        color: var(--or);
+        animation: compter .9s ease-out;
+    }
+
+    @keyframes compter {
+        from { transform: scale(.5); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .point, .decompte span { animation: none; }
+    }
 </style>
 </head>
 <body>
 
-<div class="rec-page">
-    <div class="rec-page-titre">
-        <i class="fa-solid fa-circle-dot"></i>
-        <h1>Recorder VirtTech</h1>
-        <span>Fenêtre dédiée</span>
+<div class="boite" id="boite">
+
+    <div class="entete">
+        <span class="logo"><img src="/logorecoder.webp" alt="Logo Recorder VirtTech"></span>
+        <div>
+            <h1>Recorder VirtTech</h1>
+            <p>Enregistre ton écran, pas à pas.</p>
+        </div>
+        <span class="badge">Fenêtre dédiée</span>
     </div>
 
-    <div class="rec-boite" style="animation:none">
+    <!-- Options -->
+    <div class="options" id="options">
+        <label class="option">
+            <span class="libelle">
+                <strong>Micro</strong>
+                <small>Ta voix — pour commenter la vidéo.</small>
+            </span>
+            <input type="checkbox" id="optMicro" checked>
+            <span class="switch"></span>
+        </label>
 
-        <div class="rec-tete">
-            <span class="rec-rond"><i class="fa-solid fa-circle-dot"></i></span>
-            <div>
-                <h3>Enregistreur d'écran</h3>
-                <p>Cette fenêtre reste ouverte pendant que tu navigues sur le site dans l'autre onglet.</p>
-            </div>
+        <label class="option">
+            <span class="libelle">
+                <strong>Son de l'ordinateur</strong>
+                <small>Nécessite de partager un onglet sous Windows.</small>
+            </span>
+            <input type="checkbox" id="optSon">
+            <span class="switch"></span>
+        </label>
+
+        <label class="option">
+            <span class="libelle">
+                <strong>Décompte 3 secondes</strong>
+                <small>Un court délai avant de commencer.</small>
+            </span>
+            <input type="checkbox" id="optDecompte" checked>
+            <span class="switch"></span>
+        </label>
+
+        <label class="qualite">
+            <span class="libelle">
+                <strong>Qualité</strong>
+                <small>Plus la qualité est haute, plus le fichier est lourd.</small>
+            </span>
+            <select id="optQualite">
+                <option value="1080">1080p — Full HD</option>
+                <option value="720">720p — HD</option>
+                <option value="1440">1440p — 2K</option>
+            </select>
+        </label>
+    </div>
+
+    <button type="button" class="demarrer" id="btnDemarrer">
+        <i class="fa-solid fa-circle-dot"></i>
+        Démarrer l'enregistrement
+    </button>
+
+    <p class="note" id="note">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Une fenêtre de ton navigateur s'ouvrira pour choisir <strong>l'écran, la fenêtre ou l'onglet</strong> à enregistrer. À l'arrêt, la vidéo part dans <strong>Téléchargements</strong>.</span>
+    </p>
+
+    <!-- Enregistrement en cours -->
+    <div class="en-cours" id="enCours" hidden>
+        <div class="banniere">
+            <span class="point"></span>
+            <span>Enregistrement en cours</span>
         </div>
 
-        <div class="rec-options" id="recOptions">
-            <label class="rec-option">
-                <span><i class="fa-solid fa-microphone"></i> Enregistrer le micro</span>
-                <input type="checkbox" id="recMicro" checked>
-            </label>
+        <p class="info-audio" id="infoAudio"></p>
 
-            <label class="rec-option">
-                <span><i class="fa-solid fa-volume-high"></i> Son de l'ordinateur</span>
-                <input type="checkbox" id="recSon" checked>
-            </label>
+        <p class="alerte" id="alerteAudio" hidden>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>Aucun son capté. Coche « Son de l'ordinateur » et partage un onglet, ou autorise le micro.</span>
+        </p>
 
-            <label class="rec-option">
-                <span><i class="fa-solid fa-gauge-high"></i> Qualité</span>
-                <select id="recQualite">
-                    <option value="1080">1080p (Full HD)</option>
-                    <option value="720">720p (HD)</option>
-                    <option value="1440">1440p (2K)</option>
-                </select>
-            </label>
-
-            <label class="rec-option">
-                <span><i class="fa-solid fa-hourglass-half"></i> Décompte de 3 secondes</span>
-                <input type="checkbox" id="recDecompte" checked>
-            </label>
-
-            <p class="rec-aide">
-                <i class="fa-solid fa-circle-info"></i>
-                Une fenêtre du navigateur s'ouvrira : choisis <strong>tout l'écran</strong>, une <strong>fenêtre</strong> ou un <strong>onglet</strong>.
-                Pour le <strong>son de l'ordinateur</strong> (Windows) : prends un <strong>onglet</strong> et coche « Partager l'audio de l'onglet ».
-            </p>
-
-            <button type="button" class="rec-demarrer" id="recDemarrer">
-                <i class="fa-solid fa-circle-dot"></i> Démarrer l'enregistrement
+        <div class="actions">
+            <button type="button" class="btn" id="btnPause">
+                <i class="fa-solid fa-pause"></i> Pause
+            </button>
+            <button type="button" class="btn stop" id="btnStop">
+                <i class="fa-solid fa-stop"></i> Arrêter
             </button>
         </div>
 
-        <div class="rec-cours" id="recCours" hidden>
-            <div class="rec-chrono">
-                <span class="rec-point"></span>
-                <span id="recTemps">00:00</span>
-            </div>
-
-            <div class="rec-actions">
-                <button type="button" class="rec-btn" id="recPause">
-                    <i class="fa-solid fa-pause"></i> Pause
-                </button>
-                <button type="button" class="rec-btn rec-stop" id="recStop">
-                    <i class="fa-solid fa-stop"></i> Arrêter
-                </button>
-            </div>
-
-            <p class="rec-audio" id="recAudioAlerte" hidden>
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                Aucun son capté. Pour le son de l'ordinateur (Windows) : choisis <strong>un onglet</strong> dans la fenêtre de partage et coche <strong>« Partager l'audio de l'onglet »</strong>. Pour le micro : autorise le micro.
-            </p>
-
-                        <p class="rec-aide rec-audio-info" id="recAudioInfo"></p>
-
-<p class="rec-aide">
-                <i class="fa-solid fa-circle-info"></i>
-                Tu peux naviguer sur le site dans ton autre onglet : l'enregistrement continue ici.
-                Pour arrêter, utilise le bouton <strong>Arrêter</strong> ou la barre « Partager » du navigateur.
-            </p>
-        </div>
-
-        <div class="rec-resultat" id="recResultat" hidden>
-            <video controls playsinline id="recVideo"></video>
-
-            <p class="rec-aide" id="recMessage">
-                <i class="fa-solid fa-circle-check"></i>
-                Vidéo enregistrée et téléchargée sur ton PC.
-            </p>
-
-            <div class="rec-actions">
-                <button type="button" class="rec-btn rec-stop" id="recTelecharger">
-                    <i class="fa-solid fa-download"></i> Télécharger à nouveau
-                </button>
-                <button type="button" class="rec-btn" id="recRecommencer">
-                    <i class="fa-solid fa-rotate-left"></i> Recommencer
-                </button>
-            </div>
-        </div>
-
-        <div class="rec-decompte" id="recDecompteVoile" hidden><span>3</span></div>
+        <p class="note">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Tu peux naviguer sur le site dans ton autre onglet : l'enregistrement continue ici.</span>
+        </p>
     </div>
 
-    <button type="button" id="recInstaller" class="rec-installer" hidden>
-        <i class="fa-solid fa-download"></i> Installer sur le PC
-    </button>
+    <!-- Résultat : aucun aperçu -->
+    <div class="resultat" id="resultat" hidden>
+        <div class="valide">
+            <i class="fa-solid fa-check"></i>
+            <div>
+                <strong>Vidéo enregistrée</strong>
+                <small id="texteResultat">Envoyée dans ton dossier Téléchargements.</small>
+            </div>
+        </div>
 
-    <p class="rec-page-aide">
-        <strong>Astuce :</strong> garde cette fenêtre ouverte. Dès que l'enregistrement s'arrête, la vidéo part automatiquement sur ton PC.
-    </p>
+        <button type="button" class="demarrer" id="btnNouvelle">
+            <i class="fa-solid fa-rotate-left"></i>
+            Nouvelle vidéo
+        </button>
+    </div>
+
+    <div class="decompte" id="decompte" hidden><span>3</span></div>
 </div>
 
 <script>
 (function () {
     'use strict';
 
-    // ---------- Installation de l'application (PWA) ----------
-    let inviteInstallation = null;
-    const boutonInstaller = document.getElementById('recInstaller');
+    const $ = function (id) { return document.getElementById(id); };
 
-    window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault();
-        inviteInstallation = e;
-        if (boutonInstaller) boutonInstaller.hidden = false;
-    });
-
-    if (boutonInstaller) {
-        boutonInstaller.addEventListener('click', async function () {
-            if (!inviteInstallation) return;
-            inviteInstallation.prompt();
-            try { await inviteInstallation.userChoice; } catch (e) { /* rien */ }
-            inviteInstallation = null;
-            boutonInstaller.hidden = true;
-        });
-    }
-
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw-recorder.js', { scope: '/recorder' }).catch(function () { /* rien */ });
-    }
-})();
-</script>
-
-<script>
-(function () {
-    'use strict';
-
-    const options = document.getElementById('recOptions');
-    const zoneCours = document.getElementById('recCours');
-    const zoneResultat = document.getElementById('recResultat');
-    const temps = document.getElementById('recTemps');
-    const video = document.getElementById('recVideo');
-    const decompte = document.getElementById('recDecompteVoile');
-    const message = document.getElementById('recMessage');
+    const options = $('options');
+    const btnDemarrer = $('btnDemarrer');
+    const note = $('note');
+    const enCours = $('enCours');
+    const resultat = $('resultat');
+    const decompte = $('decompte');
+    const infoAudio = $('infoAudio');
+    const alerteAudio = $('alerteAudio');
+    const texteResultat = $('texteResultat');
 
     let flux = null;
     let fluxMicro = null;
     let audioContexte = null;
     let enregistreur = null;
     let morceaux = [];
-    let blob = null;
-    let urlVideo = null;
-    let secondes = 0;
-    let minuteur = null;
     let enPause = false;
-
-    function formater(sec) {
-        const m = String(Math.floor(sec / 60)).padStart(2, '0');
-        const s = String(sec % 60).padStart(2, '0');
-        return m + ':' + s;
-    }
-
-    function reinitialiser() {
-        secondes = 0;
-        enPause = false;
-        morceaux = [];
-        blob = null;
-
-        temps.textContent = '00:00';
-        options.hidden = false;
-        zoneCours.hidden = true;
-        zoneResultat.hidden = true;
-        decompte.hidden = true;
-
-        if (urlVideo) { URL.revokeObjectURL(urlVideo); urlVideo = null; }
-        video.removeAttribute('src');
-        video.load();
-
-        document.getElementById('recPause').innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
-    }
-
-    function arreterFlux() {
-        if (minuteur) { clearInterval(minuteur); minuteur = null; }
-
-        if (flux) {
-            flux.getTracks().forEach(function (t) { t.stop(); });
-            flux = null;
-        }
-
-        if (fluxMicro) {
-            fluxMicro.getTracks().forEach(function (t) { t.stop(); });
-            fluxMicro = null;
-        }
-
-        if (audioContexte) {
-            try { audioContexte.close(); } catch (e) { /* rien */ }
-            audioContexte = null;
-        }
-    }
+    let urlTelechargement = null;
 
     function nomFichier() {
         const d = new Date();
-        return 'virttech-tuto-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') +
+        return 'virttech-video-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') +
             String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') +
-            String(d.getMinutes()).padStart(2, '0') + '.webm';
+            String(d.getMinutes()).padStart(2, '0') + String(d.getSeconds()).padStart(2, '0') + '.webm';
     }
 
-    function telecharger() {
-        if (!urlVideo) return;
+    function nettoyer() {
+        if (flux) { flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; }
+        if (fluxMicro) { fluxMicro.getTracks().forEach(function (t) { t.stop(); }); fluxMicro = null; }
+        if (audioContexte) { try { audioContexte.close(); } catch (e) { /* rien */ } audioContexte = null; }
+        window.__virtAudio = null;
+    }
+
+    function reinitialiser() {
+        nettoyer();
+        enregistreur = null;
+        morceaux = [];
+        enPause = false;
+
+        options.hidden = false;
+        btnDemarrer.hidden = false;
+        note.hidden = false;
+        enCours.hidden = true;
+        resultat.hidden = true;
+        decompte.hidden = true;
+
+        $('btnPause').innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+
+        if (urlTelechargement) { URL.revokeObjectURL(urlTelechargement); urlTelechargement = null; }
+    }
+
+    function telecharger(blob) {
+        urlTelechargement = URL.createObjectURL(blob);
 
         const a = document.createElement('a');
-        a.href = urlVideo;
+        a.href = urlTelechargement;
         a.download = nomFichier();
         document.body.appendChild(a);
         a.click();
         a.remove();
     }
 
-    function montrerResultat() {
-        if (minuteur) { clearInterval(minuteur); minuteur = null; }
-
-        zoneCours.hidden = true;
-        zoneResultat.hidden = false;
-
-        if (!blob) return;
-
-        urlVideo = URL.createObjectURL(blob);
-        video.src = urlVideo;
-
-        // Téléchargement automatique sur le PC
-        telecharger();
-
-        if (message) {
-            message.innerHTML = '<i class="fa-solid fa-circle-check"></i> Vidéo enregistrée et envoyée sur ton PC (' +
-                (blob.size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' Mo).';
-        }
-    }
-
-    function demarrerChrono() {
-        minuteur = setInterval(function () {
-            if (!enPause) {
-                secondes++;
-                temps.textContent = formater(secondes);
-            }
-        }, 1000);
-    }
-
-    function decomter(callback) {
-        if (!document.getElementById('recDecompte').checked) {
-            callback();
-            return;
-        }
+    function decomter(fonction) {
+        if (!$('optDecompte').checked) { fonction(); return; }
 
         decompte.hidden = false;
         let n = 3;
@@ -349,7 +540,7 @@
             if (n <= 0) {
                 clearInterval(id);
                 decompte.hidden = true;
-                callback();
+                fonction();
             } else {
                 decompte.querySelector('span').textContent = String(n);
             }
@@ -358,15 +549,21 @@
 
     async function demarrer() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-            message.textContent = "L'enregistrement d'écran n'est pas disponible sur ce navigateur.";
+            texteResultat.textContent = "L'enregistrement d'écran n'est pas disponible sur ce navigateur.";
+            resultat.hidden = false;
+            options.hidden = true;
+            btnDemarrer.hidden = true;
+            note.hidden = true;
             return;
         }
 
-        const micro = document.getElementById('recMicro').checked;
-        const son = document.getElementById('recSon').checked;
-        const qualite = parseInt(document.getElementById('recQualite').value, 10) || 1080;
+        const micro = $('optMicro').checked;
+        const son = $('optSon').checked;
+        const qualite = parseInt($('optQualite').value, 10) || 1080;
         const hauteur = qualite === 1440 ? 1440 : qualite === 720 ? 720 : 1080;
         const largeur = qualite === 1440 ? 2560 : qualite === 720 ? 1280 : 1920;
+
+        btnDemarrer.disabled = true;
 
         try {
             flux = await navigator.mediaDevices.getDisplayMedia({
@@ -374,8 +571,11 @@
                 audio: son
             });
         } catch (e) {
+            btnDemarrer.disabled = false;
             return;
         }
+
+        btnDemarrer.disabled = false;
 
         if (micro) {
             try { fluxMicro = await navigator.mediaDevices.getUserMedia({ audio: true }); }
@@ -388,7 +588,6 @@
 
         let fluxFinal = flux;
 
-        // --- Mélange micro + son système (AudioContext) ---
         if (pistesMicro.length && pistesSon.length) {
             try {
                 audioContexte = new (window.AudioContext || window.webkitAudioContext)();
@@ -403,24 +602,17 @@
                 const sourceMicro = audioContexte.createMediaStreamSource(fluxMicro);
                 sourceMicro.connect(destination);
 
-                // On garde les références (sinon le moteur audio peut les libérer)
                 window.__virtAudio = { ctx: audioContexte, son: sourceSon, micro: sourceMicro, dest: destination };
 
                 fluxFinal = new MediaStream([...pistesVideo, ...destination.stream.getAudioTracks()]);
             } catch (e) {
-                // Secours : les deux pistes audio brutes, sans mélange
                 fluxFinal = new MediaStream([...pistesVideo, ...pistesSon, ...pistesMicro]);
             }
         } else if (pistesMicro.length) {
-            // Micro seul : pas besoin de mélange
             fluxFinal = new MediaStream([...pistesVideo, ...pistesMicro]);
         } else if (pistesSon.length) {
-            // Son système seul : le flux d'origine contient déjà vidéo + audio
             fluxFinal = new MediaStream([...pistesVideo, ...pistesSon]);
         }
-
-        const alerteAudio = document.getElementById('recAudioAlerte');
-        if (alerteAudio) alerteAudio.hidden = fluxFinal.getAudioTracks().length > 0;
 
         const candidats = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
         const type = candidats.find(function (t) { return MediaRecorder.isTypeSupported(t); }) || '';
@@ -428,7 +620,7 @@
         try {
             enregistreur = new MediaRecorder(fluxFinal, type ? { mimeType: type } : undefined);
         } catch (e) {
-            arreterFlux();
+            nettoyer();
             return;
         }
 
@@ -439,43 +631,45 @@
         };
 
         enregistreur.onstop = function () {
-            blob = new Blob(morceaux, { type: enregistreur.mimeType || 'video/webm' });
-            arreterFlux();
-            montrerResultat();
+            const blob = new Blob(morceaux, { type: (enregistreur && enregistreur.mimeType) || 'video/webm' });
+
+            nettoyer();
+
+            // On envoie directement dans Téléchargements — aucun aperçu.
+            telecharger(blob);
+
+            enCours.hidden = true;
+            resultat.hidden = false;
+
+            const mo = (blob.size / (1024 * 1024)).toFixed(1).replace('.', ',');
+            texteResultat.textContent = 'Envoyée dans ton dossier Téléchargements (' + mo + ' Mo).';
         };
 
-        // Arrêt depuis la barre « Partager » du navigateur → enregistre sur le PC
         flux.getVideoTracks()[0].addEventListener('ended', function () {
             if (enregistreur && enregistreur.state !== 'inactive') {
                 try { enregistreur.stop(); } catch (e) { /* rien */ }
             }
         });
 
-        function lancer() {
-            secondes = 0;
-            enPause = false;
-            temps.textContent = '00:00';
+        infoAudio.textContent = 'Audio à l\'enregistrement : micro ' + (pistesMicro.length ? '✓' : '✗') +
+            ' · son système ' + (pistesSon.length ? '✓' : '✗');
+
+        alerteAudio.hidden = fluxFinal.getAudioTracks().length > 0;
+
+        decomter(function () {
+            options.hidden = true;
+            btnDemarrer.hidden = true;
+            note.hidden = true;
+            resultat.hidden = true;
+            enCours.hidden = false;
 
             enregistreur.start(1000);
-
-                        const infoAudio = document.getElementById('recAudioInfo');
-                        if (infoAudio) {
-                            infoAudio.innerHTML = 'Audio à l\'enregistrement : micro ' + (pistesMicro.length ? '✓' : '✗') + ' · son système ' + (pistesSon.length ? '✓' : '✗');
-                        }
-
-            options.hidden = true;
-            zoneResultat.hidden = true;
-            zoneCours.hidden = false;
-
-            demarrerChrono();
-        }
-
-        decomter(lancer);
+        });
     }
 
     function basculerPause() {
         if (!enregistreur) return;
-        const bouton = document.getElementById('recPause');
+        const bouton = $('btnPause');
 
         if (enregistreur.state === 'recording') {
             enregistreur.pause();
@@ -494,11 +688,10 @@
         }
     }
 
-    document.getElementById('recDemarrer').addEventListener('click', demarrer);
-    document.getElementById('recPause').addEventListener('click', basculerPause);
-    document.getElementById('recStop').addEventListener('click', arreter);
-    document.getElementById('recTelecharger').addEventListener('click', telecharger);
-    document.getElementById('recRecommencer').addEventListener('click', reinitialiser);
+    btnDemarrer.addEventListener('click', demarrer);
+    $('btnPause').addEventListener('click', basculerPause);
+    $('btnStop').addEventListener('click', arreter);
+    $('btnNouvelle').addEventListener('click', reinitialiser);
 
     window.addEventListener('beforeunload', function (e) {
         if (enregistreur && enregistreur.state !== 'inactive') {
